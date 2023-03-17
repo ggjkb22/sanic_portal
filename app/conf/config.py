@@ -1,0 +1,56 @@
+# Author: Q
+# Date:   2023-3-17
+# Desc:   便捷导出文件
+
+import os
+from typing import Optional, Dict, Union
+from dotenv import load_dotenv, find_dotenv
+from functools import lru_cache
+from sanic.config import Config
+
+# 读取环境变量
+load_dotenv(dotenv_path=find_dotenv(), override=True)
+
+class BaseConifg(Config):
+    """ 基础配置文件
+    1. 以CUSTOM开头的配置都是我们自定义的
+    """
+    CUSTOM_HOST: str = os.getenv("MY_HOST", "127.0.0.1")
+    CUSTOM_PORT: int = int(os.getenv("MY_PORT", 8000))
+    CUSTOM_DEBUG: bool = True  # 是否开启DEBUG模式
+    ACCESS_LOG: bool = True     # 访问日志开关(关闭以获取最佳性能)
+    AUTO_RELOAD: bool = True    # 自动重载开关
+    AUTO_EXTEND: bool = True    # Sanic 拓展启用开关
+    EVENT_AUTOREGISTER: bool = True # 自动注册信号开关（开启后不存在的事件将会自动注册）
+    FALLBACK_ERROR_FORMAT: str = "html" # 异常的返回格式
+    FORWARDED_SECRET: Optional[str] =  os.getenv("My_FORWARDED_SECRET", "abcd_1234") # 代理的安全码(用于安全地识别特定的代理服务器)
+    NOISY_EXCEPTIONS: bool = False  # 强制禁止异常输出
+    PROXIES_COUNT: Optional[int] = None # 应用程序前代理服务器的数量
+    REAL_IP_HEADER: Optional[str] = None # 	客户端真实 IP： X-Real-IP
+    MOTD: bool = True   # 是否在启动时展示 MOTD 信息
+    MOTD_DISPLAY: Dict[str, str] = {} #键/值对显示 MOTD 中的附加任意数据
+
+
+class DevConfig(BaseConifg):
+    """ 开发模式配置文件"""
+    pass
+
+
+class ProConfig(BaseConifg):
+    """生产模式配置文件"""
+    CUSTOM_DEBUG: bool = False  # 是否开启DEBUG模式
+    ACCESS_LOG: bool = False     # 访问日志开关(关闭以获取最佳性能)
+    AUTO_RELOAD: bool = False    # 自动重载开关
+    MOTD: bool = False   # 是否在启动时展示 MOTD 信息
+
+
+def get_config() -> Union[ProConfig, DevConfig]:
+    """返回当前模式的配置
+    1.除了app,其他地方也会使用得到,因此使用lru_cache进行缓存
+    """
+    if os.getenv("MY_APP_MODE","dev") == "dev":
+        return DevConfig()
+    return ProConfig()
+
+
+
