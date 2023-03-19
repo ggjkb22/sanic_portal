@@ -3,7 +3,7 @@
 # Desc:   便捷导出文件
 
 import os
-from typing import Optional, Dict, Union
+from typing import Optional, Dict, Union, List
 from dotenv import load_dotenv, find_dotenv
 from functools import lru_cache
 from sanic.config import Config
@@ -32,6 +32,9 @@ class BaseConifg(Config):
     # 数据库配置
     CUSTOM_MYSQL_BIND: str = os.getenv("MY_APP_MYSQL_BIND","mysql+aiomysql://root:root@127.0.0.1/sanic_portal") # MYSQL连接字段
     CUSTOM_MYSQL_ECHO: bool = True  # 是否打印数据库操作信息
+    # 模板配置
+    CUSTOM_JINJA2_TEM_FORMAT: List = ["html",]
+    CUSTOM_JINJA2_TEM_PATH: str = f"{os.getcwd()}/jinja2_templates"
 
 
 class DevConfig(BaseConifg):
@@ -57,6 +60,3 @@ def get_config() -> Union[ProConfig, DevConfig]:
         return dev_config
     pro_config = ProConfig()
     return pro_config
-
-
-
