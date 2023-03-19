@@ -1,0 +1,5 @@
+MY_APP_MODE = "pro"
+MY_APP_HOST = "127.0.0.1"
+MY_APP_PORT = 59999
+MY_APP_FORWARDED_SECRET="sdjkhwef123322dkjaUHJKYUG7612"
+MY_APP_MYSQL_BIND = "mysql+aiomysql://root:root@127.0.0.1/sanic_portal"
