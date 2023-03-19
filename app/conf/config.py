@@ -29,6 +29,9 @@ class BaseConifg(Config):
     REAL_IP_HEADER: Optional[str] = None # 	客户端真实 IP： X-Real-IP
     MOTD: bool = True   # 是否在启动时展示 MOTD 信息
     MOTD_DISPLAY: Dict[str, str] = {} #键/值对显示 MOTD 中的附加任意数据
+    # 数据库配置
+    CUSTOM_MYSQL_BIND: str = os.getenv("MY_APP_MYSQL_BIND","mysql+aiomysql://root:root@127.0.0.1/sanic_portal") # MYSQL连接字段
+    CUSTOM_MYSQL_ECHO: bool = True  # 是否打印数据库操作信息
 
 
 class DevConfig(BaseConifg):
