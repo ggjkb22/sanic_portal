@@ -1,12 +1,16 @@
 # Author: Q
 # Date:   2023-3-17
-# Desc:   jinja2模板装饰器
+# Desc:   异步jinja2模板装饰器
 
 from jinja2 import Environment, PackageLoader, select_autoescape, FileSystemLoader
 from functools import wraps
 from sanic.response import html
 from app.conf import get_config
- 
+
+__all__ = [
+    "AsyncJinja2",
+] 
+
 custom_config = get_config()
 
 # 从指定的文件系统目录中加载模板
@@ -18,17 +22,17 @@ env = Environment(
     enable_async=True
 )
  
- 
-class Lem:
+
+class AsyncJinja2:
+    """异步jinja2"""
+    # 模板装饰器
     @staticmethod
     def template(template_name):
         def wrapper(func):
             @wraps(func)
             async def inner(request, *args, **kwargs):
-                template = env.get_template(template_name)
-                content = await func(request, *args, **kwargs)  # 注意视图函数是异步的需要await
+                template = env.get_template(template_name)  # 获取模板
+                content = await func(request, *args, **kwargs)  # 获取视图返回值
                 return html(await template.render_async(content))
- 
             return inner
- 
         return wrapper

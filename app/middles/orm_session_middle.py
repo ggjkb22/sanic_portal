@@ -9,6 +9,9 @@ from sanic.request import Request
 from sanic.response import HTTPResponse
 from app.orm import bind
 
+__all__ = [
+    "coroutine_session_ctx", "inject_session", "close_session"
+]
 
 # 定义一个用于创建session实例的对象
 _sessionmaker = sessionmaker(bind, class_=AsyncSession, expire_on_commit=False)

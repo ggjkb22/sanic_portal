@@ -34,7 +34,9 @@ class BaseConifg(Config):
     CUSTOM_MYSQL_ECHO: bool = True  # 是否打印数据库操作信息
     # 模板配置
     CUSTOM_JINJA2_TEM_FORMAT: List = ["html",]
-    CUSTOM_JINJA2_TEM_PATH: str = f"{os.getcwd()}/jinja2_templates"
+    CUSTOM_JINJA2_TEM_PATH: str = f"{os.getcwd()}/app/jinja2_templates"
+    # 最大并发数配置
+    
 
 
 class DevConfig(BaseConifg):

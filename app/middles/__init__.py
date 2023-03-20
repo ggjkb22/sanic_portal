@@ -7,5 +7,6 @@ from .orm_session_middle import inject_session, close_session
 
 
 def register_middles(app: Sanic):
+    """注册中间件"""
     app.register_middleware(inject_session, "request")
     app.register_middleware(close_session, "response")
