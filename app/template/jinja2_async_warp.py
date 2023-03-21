@@ -3,7 +3,7 @@
 # Desc:   异步jinja2模板装饰器
 
 from jinja2 import Environment, PackageLoader, select_autoescape, FileSystemLoader
-from functools import wraps
+from functools import wraps, lru_cache
 from sanic.response import html
 from app.conf import get_config
 
@@ -26,8 +26,8 @@ env = Environment(
 class AsyncJinja2:
     """异步jinja2"""
     # 模板装饰器
-    @staticmethod
-    def template(template_name):
+    # @staticmethod
+    def template(self, template_name):
         def wrapper(func):
             @wraps(func)
             async def inner(request, *args, **kwargs):
@@ -36,3 +36,9 @@ class AsyncJinja2:
                 return html(await template.render_async(content))
             return inner
         return wrapper
+
+
+@lru_cache
+def get_async_jinja2_decorate():
+    """返回jinja2异步模板装饰器"""
+    return AsyncJinja2()
