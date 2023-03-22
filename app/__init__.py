@@ -2,14 +2,15 @@
 # Date:   2023-3-17
 # Desc:   App文件,用于Sanic实例的初始化与配置
 
-from sanic import Sanic, Request
-from sanic.response import text, redirect, json
+from sanic import Sanic
 from .conf import get_config
 from .middles import register_middles
 from .listeners import register_listener
 from .template import get_async_jinja2_decorate
 from .middles.orm_session_middle import coroutine_session_ctx
 from .extends import register_extends
+from .route import register_static_route
+from .exception import register_error_handler
 
 
 # 获取定制的配置
@@ -18,51 +19,58 @@ custom_config = get_config()
 # 初始化 Sanic 实例
 app = Sanic(name="Sanic_Portal",config=custom_config)
 
-# 注册监听器
-register_listener(app)
+
 # 注册第三方拓展
 register_extends(app)
+# 注册错误处理函数
+register_error_handler(app)
+# 注册监听器
+register_listener(app)
 # 注册中间件
 register_middles(app)
+# 注册静态文件路由
+register_static_route(app)
+
 
 # 初始化异步模板装饰器
 async_jinja2 = get_async_jinja2_decorate()
 
 
-@app.route("/",methods=["GET"])
-@async_jinja2.template("aaa/aaa.html")
-async def hello(request: Request):
-    request.ctx.session["test"] = "这是个测试!"
-    request.ctx.session["test2"] = {"www":213,"eee":213,"eer":"qwesa你哈送到"}
-    temp_context = {
-        "test": "你好世界!",
-        "hello": "这是我的第一个sanic async jinja2 页面",
-        "aaa": request.ctx.__dict__,
-        "www": request.ctx.session.get("test"),
-        "www2": request.ctx.session.get("test2")
-    }
-    return temp_context
+# 测试路由部分(需删除)
+from sanic.request import Request
+from sanic.views import HTTPMethodView
+from sanic.response import text, redirect, json
+
+# 类视图测试
+class TestView(HTTPMethodView):
+    @staticmethod
+    @async_jinja2.template("test/bbb.html")
+    async def get(request: Request):
+        temp_context = {
+            "request": request,
+            "csrf": request.ctx.session["csrf_token"]
+        }
+        return temp_context
+    
+    async def post(self, request: Request):
+        return json(request.form)
+    
+app.add_route(TestView.as_view(), "/cls-test", ctx_csrf=True, name="cls_test")
 
 
-@app.route("/test",methods=["GET"])
+# 普通视图测试
+@app.route("/test",methods=["GET"], ctx_csrf=True)
 @async_jinja2.template("test/bbb.html")
 async def www(request: Request):
     temp_context = {
-        "aaa": request.ctx.session.get("test2")
+        "request": request,
+        "csrf": request.ctx.session["csrf_token"]
     }
     return temp_context
+    
+
+@app.route("/test",methods=["POST"], ctx_csrf=True)
+async def www_post(request: Request):
+    return json(request.form)
 
 
-@app.route("/clear", methods=["GET"])
-async def cccc(request: Request):
-    for i in list(request.ctx.session):
-        del request.ctx.session[i]
-    return redirect(request.app.url_for("www"))
-
-@app.route("/aaa", methods=["GET"])
-async def aaaa(request: Request):
-    result = {
-        "app_url_for": request.app.url_for("www"),
-        "req_url_for": request.url_for("www")
-    }
-    return json(result)

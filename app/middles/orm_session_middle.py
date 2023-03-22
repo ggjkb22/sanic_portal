@@ -21,8 +21,8 @@ _sessionmaker = sessionmaker(bind, class_=AsyncSession, expire_on_commit=False)
 coroutine_session_ctx = ContextVar("session")
 
 
-async def inject_session(request: Request):
-    """ ORM 请求中间件
+async def inject_orm_session(request: Request):
+    """ ORM session 请求中间件
     1. 在每次请求前将ORM的 session 注入请求上下文
     2. 同时将 session 实例的上下文变量的Token也存入请求上下文中,用于在响应中间件中reset该上下文变量,
     也用于在无request对象的情况下调用当前请求的ORM session
@@ -33,11 +33,13 @@ async def inject_session(request: Request):
     request.ctx.orm_session_ctx_token = coroutine_session_ctx.set(request.ctx.orm_session)
 
 
-async def close_session(request: Request, response: HTTPResponse):
-    """ ORM 响应中间件
+async def close_orm_session(request: Request, response: HTTPResponse):
+    """ ORM session 响应中间件
     1. 将全局上下文变量中的ORM session重置
     2. 在每次响应后关闭ORM 的session实例
     """
+    if not hasattr(request.ctx, "orm_session_ctx_token"):
+        return
     # 将全局上下文变量中的ORM session重置
     coroutine_session_ctx.reset(request.ctx.orm_session_ctx_token)
     # 关闭ORM session进而释放资源

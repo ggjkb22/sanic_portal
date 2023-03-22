@@ -6,7 +6,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
 </head>
-<body>
-    {{ aaa }}
-</body>
+<body align="center">
+    <h3>用户调查表</h3>
+        <form action="{{ request.app.url_for('cls_test') }}" method="post">
+            <p>用户名：<input type="text" name="username" autofocus></p>
+            <p>登录密码：<input type="password" name="pwd" required></p>
+            <p>请选择您的性别：<input type="radio" name="gender" value="男">男
+            <input type="radio" name="gender" value="女">女</p>
+            <p>请选择您喜欢的书籍类型：<input type="checkbox" value="古代言情">古代言情
+            <input type="checkbox" value="现代言情">现代言情
+            <input type="checkbox" value="权谋">权谋
+            <input type="checkbox" value="重生">重生
+            <input type="checkbox" value="穿越">穿越</p>
+            <p><input type="image" src="{{ request.app.url_for('static', name='static', filename='image/aaa.jpg') }}" width="100" height="150"></p>
+            <p><input type="hidden" name="csrf_token" value="{{ csrf }}"></p>
+            <p><input type="file" >
+            <input type="email">
+            <input type="color">
+            <input type="date">
+            <input type="range">
+            <input type="tel"></p>
+            <p><input type="reset" value="重置">
+            <input type="submit" value="提交">
+            <input type="bottom" value="普通"></p>
+        </form>
+    </body>
 </html>

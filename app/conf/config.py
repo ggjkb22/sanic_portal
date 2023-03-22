@@ -38,19 +38,22 @@ class BaseConifg(Config):
     REAL_IP_HEADER: Optional[str] = None # 	客户端真实 IP： X-Real-IP
     MOTD: bool = True   # 是否在启动时展示 MOTD 信息
     MOTD_DISPLAY: Dict[str, str] = {} #键/值对显示 MOTD 中的附加任意数据
-    # 数据库配置(MYSQL)
+    # Session配置
+    CUSTOM_EXPIRE_SECOND: int = 1800    # session过期时间,单位秒
+    # 关系型数据库配置(MYSQL)
     CUSTOM_MYSQL_BIND: str = os.getenv("MY_APP_MYSQL_BIND","mysql+aiomysql://root:root@127.0.0.1/sanic_portal") # MYSQL连接字段
     CUSTOM_MYSQL_ECHO: bool = True  # 是否打印数据库操作信息
-    # 模板配置
-    CUSTOM_JINJA2_TEM_FORMAT: List = ["html",]
-    CUSTOM_JINJA2_TEM_PATH: str = f"{os.getcwd()}/app/jinja2_templates"
     # Redis配置
     CUSTOM_REDIS_URL: str = os.getenv("MY_APP_REDIS_URL", "redis://127.0.0.1")   # redis的url
     CUSTOM_REDIS_PSW: str = os.getenv("MY_APP_REDIS_PSW", "123456")   # redis的password
     CUSTOM_REDIS_PORT: int = int(os.getenv("MY_APP_REDIS_PORT",6379))
     CUSTOM_REDIS_DB_ENUM: REDIS_DB_NUM = REDIS_DB_NUM # redis db的枚举类
-    # Session配置
-    CUSTOM_EXPIRE_SECOND: int = 1800    # session过期时间,单位秒
+    # 模板配置
+    CUSTOM_JINJA2_TEM_FORMAT: List = ["html",]
+    CUSTOM_JINJA2_TEM_PATH: str = f"{os.getcwd()}/app/jinja2_templates"
+    # 静态文件Path配置
+    CUSTOM_STATIC_PATH: str = f"{os.getcwd()}/app/static"
+
 
 
 class DevConfig(BaseConifg):

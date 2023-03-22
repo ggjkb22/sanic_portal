@@ -25,18 +25,40 @@ env = Environment(
 
 class AsyncJinja2:
     """异步jinja2"""
-    # 模板装饰器
+    def __init__(self):
+        # 获取全局配置
+        self.custom_config = get_config()
+        # 从指定的文件系统目录中加载模板
+        self.loader = FileSystemLoader(self.custom_config.CUSTOM_JINJA2_TEM_PATH)
+        # 配置
+        self.env = Environment(
+            loader=self.loader,
+            autoescape=select_autoescape(self.custom_config.CUSTOM_JINJA2_TEM_FORMAT),
+            enable_async=True
+        )
+
+    # 视图模板装饰器
     # @staticmethod
     def template(self, template_name):
         def wrapper(func):
             @wraps(func)
             async def inner(request, *args, **kwargs):
-                template = env.get_template(template_name)  # 获取模板
+                template = self.env.get_template(template_name)  # 获取模板
                 content = await func(request, *args, **kwargs)  # 获取视图返回值
                 return html(await template.render_async(content))
             return inner
         return wrapper
-
+    
+    # 类视图模板装饰器
+    # def cls_template(self, template_name):
+    #     def wrapper(func):
+    #         @wraps(func)
+    #         async def inner(inner_self, request, *args, **kwargs):
+    #             template = self.env.get_template(template_name)  # 获取模板
+    #             content = await func(inner_self, request, *args, **kwargs)  # 获取视图返回值
+    #             return html(await template.render_async(content))
+    #         return inner
+    #     return wrapper
 
 @lru_cache
 def get_async_jinja2_decorate():
