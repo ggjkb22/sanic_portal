@@ -5,7 +5,6 @@
 from app.conf import get_config
 from sqlalchemy.ext.asyncio import create_async_engine
 
-
 custom_config = get_config()
 
-bind = create_async_engine(custom_config.CUSTOM_MYSQL_BIND,echo=custom_config.CUSTOM_MYSQL_ECHO)
+bind = create_async_engine(custom_config.CUSTOM_ORM_BIND, echo=custom_config.CUSTOM_ORM_ECHO)

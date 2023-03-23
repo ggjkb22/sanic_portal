@@ -10,11 +10,11 @@ from sanic.response import HTTPResponse
 from app.orm import bind
 
 __all__ = [
-    "coroutine_session_ctx", "inject_session", "close_session"
+    "orm_sessionmaker", "coroutine_session_ctx", "inject_orm_session", "close_orm_session"
 ]
 
 # 定义一个用于创建session实例的对象
-_sessionmaker = sessionmaker(bind, class_=AsyncSession, expire_on_commit=False)
+orm_sessionmaker = sessionmaker(bind, class_=AsyncSession, expire_on_commit=False)
 
 # 这个全局变量主要用于在作用域中没有"请求对象(request)"的情况下使用当前协程中的ORM的session实例
 # ContextVar 在异步函数中是可以直接使用的,不需要 with Context
@@ -28,7 +28,7 @@ async def inject_orm_session(request: Request):
     也用于在无request对象的情况下调用当前请求的ORM session
     """
     # 创建 ORM 的 session实例,将其存储在请求上下文中
-    request.ctx.orm_session = _sessionmaker()
+    request.ctx.orm_session = orm_sessionmaker()
     # 将 session 实例的上下文变量的Token也存入请求上下文中,用于在响应中间件中reset该上下文变量
     request.ctx.orm_session_ctx_token = coroutine_session_ctx.set(request.ctx.orm_session)
 

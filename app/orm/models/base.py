@@ -1,7 +1,10 @@
-from sqlalchemy import INTEGER, Column, ForeignKey, String
-from sqlalchemy.orm import declarative_base,relationship
+# Author: Q
+# Date:   2023-3-23
+# Desc:   数据库模型基类
 
-Base = declarative_base()
+from sqlalchemy import INTEGER, Column, ForeignKey, String
+from sqlalchemy.orm import declarative_base, relationship
+from app.orm.models import Base
 
 
 class AbstractPKModel(Base):

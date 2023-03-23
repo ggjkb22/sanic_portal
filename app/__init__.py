@@ -12,13 +12,11 @@ from .extends import register_extends
 from .route import register_static_route
 from .exception import register_error_handler
 
-
 # 获取定制的配置
 custom_config = get_config()
 
 # 初始化 Sanic 实例
-app = Sanic(name="Sanic_Portal",config=custom_config)
-
+app = Sanic(name="Sanic_Portal", config=custom_config)
 
 # 注册第三方拓展
 register_extends(app)
@@ -31,15 +29,14 @@ register_middles(app)
 # 注册静态文件路由
 register_static_route(app)
 
-
 # 初始化异步模板装饰器
 async_jinja2 = get_async_jinja2_decorate()
-
 
 # 测试路由部分(需删除)
 from sanic.request import Request
 from sanic.views import HTTPMethodView
 from sanic.response import text, redirect, json
+
 
 # 类视图测试
 class TestView(HTTPMethodView):
@@ -51,15 +48,16 @@ class TestView(HTTPMethodView):
             "csrf": request.ctx.session["csrf_token"]
         }
         return temp_context
-    
+
     async def post(self, request: Request):
         return json(request.form)
-    
+
+
 app.add_route(TestView.as_view(), "/cls-test", ctx_csrf=True, name="cls_test")
 
 
 # 普通视图测试
-@app.route("/test",methods=["GET"], ctx_csrf=True)
+@app.route("/test", methods=["GET"], ctx_csrf=True)
 @async_jinja2.template("test/bbb.html")
 async def www(request: Request):
     temp_context = {
@@ -67,10 +65,8 @@ async def www(request: Request):
         "csrf": request.ctx.session["csrf_token"]
     }
     return temp_context
-    
 
-@app.route("/test",methods=["POST"], ctx_csrf=True)
+
+@app.route("/test", methods=["POST"], ctx_csrf=True)
 async def www_post(request: Request):
     return json(request.form)
-
-

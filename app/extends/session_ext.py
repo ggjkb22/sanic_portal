@@ -11,6 +11,7 @@ class CustomSession(Session):
     """改写Session类使其可以兼容mtv csrf代码
     主要改写部分为最后注册中间件部分的代码
     """
+
     def init_app(self, app, interface):
         self.interface = interface or InMemorySessionInterface()
         if not hasattr(app.ctx, "extensions"):
@@ -33,6 +34,7 @@ class CustomSession(Session):
         app.register_middleware(add_session_to_request, "request")
         app.register_middleware(save_session, "response")
 
+
 def create_session_redis_pool(app: Sanic):
     """创建redis连接池,用于session读写
     同时将sanic_session插件注册到
@@ -46,4 +48,4 @@ def create_session_redis_pool(app: Sanic):
     )
     # 注册插件
     session = CustomSession(app, interface=AIORedisSessionInterface(redis=redis_pool,
-                                                              expiry=app.config.CUSTOM_EXPIRE_SECOND))
+                                                                    expiry=app.config.CUSTOM_EXPIRE_SECOND))

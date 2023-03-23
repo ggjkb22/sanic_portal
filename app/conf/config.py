@@ -9,14 +9,13 @@ from functools import lru_cache
 from enum import IntEnum, unique
 from sanic.config import Config
 
-
 # 读取环境变量
 load_dotenv(dotenv_path=find_dotenv(), override=True)
 
 
 @unique
-class REDIS_DB_NUM(IntEnum):
-    """redis的枚举类"""
+class RedisDbNum(IntEnum):
+    """redis数据库db的枚举类"""
     session_db = 0
 
 
@@ -27,33 +26,33 @@ class BaseConifg(Config):
     CUSTOM_HOST: str = os.getenv("MY_APP_HOST", "127.0.0.1")
     CUSTOM_PORT: int = int(os.getenv("MY_APP_PORT", 8000))
     CUSTOM_DEBUG: bool = True  # 是否开启DEBUG模式
-    ACCESS_LOG: bool = True     # 访问日志开关(关闭以获取最佳性能)
-    AUTO_RELOAD: bool = True    # 自动重载开关
-    AUTO_EXTEND: bool = True    # Sanic 拓展启用开关
-    EVENT_AUTOREGISTER: bool = True # 自动注册信号开关（开启后不存在的事件将会自动注册）
-    FALLBACK_ERROR_FORMAT: str = "html" # 异常的返回格式
-    FORWARDED_SECRET: Optional[str] =  os.getenv("MY_APP_FORWARDED_SECRET", "abcd_1234") # 代理的安全码(用于安全地识别特定的代理服务器)
+    ACCESS_LOG: bool = True  # 访问日志开关(关闭以获取最佳性能)
+    AUTO_RELOAD: bool = True  # 自动重载开关
+    AUTO_EXTEND: bool = True  # Sanic 拓展启用开关
+    EVENT_AUTOREGISTER: bool = True  # 自动注册信号开关（开启后不存在的事件将会自动注册）
+    FALLBACK_ERROR_FORMAT: str = "html"  # 异常的返回格式
+    FORWARDED_SECRET: Optional[str] = os.getenv("MY_APP_FORWARDED_SECRET", "abcd_1234")  # 代理的安全码(用于安全地识别特定的代理服务器)
     NOISY_EXCEPTIONS: bool = False  # 强制禁止异常输出
-    PROXIES_COUNT: Optional[int] = None # 应用程序前代理服务器的数量
-    REAL_IP_HEADER: Optional[str] = None # 	客户端真实 IP： X-Real-IP
-    MOTD: bool = True   # 是否在启动时展示 MOTD 信息
-    MOTD_DISPLAY: Dict[str, str] = {} #键/值对显示 MOTD 中的附加任意数据
+    PROXIES_COUNT: Optional[int] = None  # 应用程序前代理服务器的数量
+    REAL_IP_HEADER: Optional[str] = None  # 客户端真实 IP： X-Real-IP
+    MOTD: bool = True  # 是否在启动时展示 MOTD 信息
+    MOTD_DISPLAY: Dict[str, str] = {}  # 键/值对显示 MOTD 中的附加任意数据
     # Session配置
-    CUSTOM_EXPIRE_SECOND: int = 1800    # session过期时间,单位秒
-    # 关系型数据库配置(MYSQL)
-    CUSTOM_MYSQL_BIND: str = os.getenv("MY_APP_MYSQL_BIND","mysql+aiomysql://root:root@127.0.0.1/sanic_portal") # MYSQL连接字段
-    CUSTOM_MYSQL_ECHO: bool = True  # 是否打印数据库操作信息
+    CUSTOM_EXPIRE_SECOND: int = 1800  # session过期时间,单位秒
+    # ORM配置(MYSQL)
+    CUSTOM_ORM_BIND: str = os.getenv("MY_APP_MYSQL_BIND",
+                                     "mysql+aiomysql://root:root@127.0.0.1/sanic_portal")  # MYSQL连接字段
+    CUSTOM_ORM_ECHO: bool = True  # 是否打印数据库操作信息
     # Redis配置
-    CUSTOM_REDIS_URL: str = os.getenv("MY_APP_REDIS_URL", "redis://127.0.0.1")   # redis的url
-    CUSTOM_REDIS_PSW: str = os.getenv("MY_APP_REDIS_PSW", "123456")   # redis的password
-    CUSTOM_REDIS_PORT: int = int(os.getenv("MY_APP_REDIS_PORT",6379))
-    CUSTOM_REDIS_DB_ENUM: REDIS_DB_NUM = REDIS_DB_NUM # redis db的枚举类
+    CUSTOM_REDIS_URL: str = os.getenv("MY_APP_REDIS_URL", "redis://127.0.0.1")  # redis的url
+    CUSTOM_REDIS_PSW: str = os.getenv("MY_APP_REDIS_PSW", "123456")  # redis的password
+    CUSTOM_REDIS_PORT: int = int(os.getenv("MY_APP_REDIS_PORT", 6379))
+    CUSTOM_REDIS_DB_ENUM: RedisDbNum = RedisDbNum  # redis db的枚举类
     # 模板配置
-    CUSTOM_JINJA2_TEM_FORMAT: List = ["html",]
+    CUSTOM_JINJA2_TEM_FORMAT: List = ["html", ]
     CUSTOM_JINJA2_TEM_PATH: str = f"{os.getcwd()}/app/jinja2_templates"
     # 静态文件Path配置
     CUSTOM_STATIC_PATH: str = f"{os.getcwd()}/app/static"
-
 
 
 class DevConfig(BaseConifg):
@@ -64,9 +63,10 @@ class DevConfig(BaseConifg):
 class ProConfig(BaseConifg):
     """生产模式配置文件"""
     CUSTOM_DEBUG: bool = False  # 是否开启DEBUG模式
-    ACCESS_LOG: bool = False     # 访问日志开关(关闭以获取最佳性能)
-    AUTO_RELOAD: bool = False    # 自动重载开关
-    MOTD: bool = False   # 是否在启动时展示 MOTD 信息
+    ACCESS_LOG: bool = False  # 访问日志开关(关闭以获取最佳性能)
+    AUTO_RELOAD: bool = False  # 自动重载开关
+    MOTD: bool = False  # 是否在启动时展示 MOTD 信息
+    CUSTOM_ORM_ECHO: bool = False   # 是否打印数据库操作信息
 
 
 @lru_cache
@@ -74,7 +74,7 @@ def get_config() -> Union[ProConfig, DevConfig]:
     """返回当前模式的配置
     1.除了app,其他地方也会使用得到,因此使用lru_cache进行缓存
     """
-    if os.getenv("MY_APP_MODE","dev") == "dev":
+    if os.getenv("MY_APP_MODE", "dev") == "dev":
         dev_config = DevConfig()
         return dev_config
     pro_config = ProConfig()
