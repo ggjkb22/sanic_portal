@@ -38,7 +38,6 @@ class AsyncJinja2:
         )
 
     # 视图模板装饰器
-    # @staticmethod
     def template(self, template_name):
         def wrapper(func):
             @wraps(func)
@@ -50,15 +49,15 @@ class AsyncJinja2:
         return wrapper
     
     # 类视图模板装饰器
-    # def cls_template(self, template_name):
-    #     def wrapper(func):
-    #         @wraps(func)
-    #         async def inner(inner_self, request, *args, **kwargs):
-    #             template = self.env.get_template(template_name)  # 获取模板
-    #             content = await func(inner_self, request, *args, **kwargs)  # 获取视图返回值
-    #             return html(await template.render_async(content))
-    #         return inner
-    #     return wrapper
+    def cls_template(self, template_name):
+        def wrapper(func):
+            @wraps(func)
+            async def inner(inner_self_or_cls, request, *args, **kwargs):
+                template = self.env.get_template(template_name)  # 获取模板
+                content = await func(inner_self_or_cls, request, *args, **kwargs)  # 获取视图返回值
+                return html(await template.render_async(content))
+            return inner
+        return wrapper
 
 @lru_cache
 def get_async_jinja2_decorate():

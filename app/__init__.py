@@ -40,9 +40,9 @@ from sanic.response import text, redirect, json
 
 # 类视图测试
 class TestView(HTTPMethodView):
-    @staticmethod
-    @async_jinja2.template("test/bbb.html")
-    async def get(request: Request):
+        
+    @async_jinja2.cls_template("test/bbb.html") # 类视图异步模板装饰器
+    async def get(self, request: Request):
         temp_context = {
             "request": request,
             "csrf": request.ctx.session["csrf_token"]
@@ -53,12 +53,12 @@ class TestView(HTTPMethodView):
         return json(request.form)
 
 
-app.add_route(TestView.as_view(), "/cls-test", ctx_csrf=True, name="cls_test")
+app.add_route(TestView.as_view(), "/cls-test", ctx_csrf=True, name="cls_test")  # 针对类视图的csrf保护
 
 
 # 普通视图测试
-@app.route("/test", methods=["GET"], ctx_csrf=True)
-@async_jinja2.template("test/bbb.html")
+@app.route("/test", methods=["GET"], ctx_csrf=True) # 针对普通视图的csrf保护
+@async_jinja2.template("test/bbb.html") # 普通视图异步模板装饰器
 async def www(request: Request):
     temp_context = {
         "request": request,

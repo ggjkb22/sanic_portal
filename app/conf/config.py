@@ -40,7 +40,7 @@ class BaseConifg(Config):
     # Session配置
     CUSTOM_EXPIRE_SECOND: int = 1800  # session过期时间,单位秒
     # ORM配置(MYSQL)
-    CUSTOM_ORM_BIND: str = os.getenv("MY_APP_MYSQL_BIND",
+    CUSTOM_ORM_BIND: str = os.getenv("MY_APP_ORM_BIND",
                                      "mysql+aiomysql://root:root@127.0.0.1/sanic_portal")  # MYSQL连接字段
     CUSTOM_ORM_ECHO: bool = True  # 是否打印数据库操作信息
     # Redis配置
