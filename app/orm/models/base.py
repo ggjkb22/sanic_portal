@@ -3,8 +3,11 @@
 # Desc:   数据库模型基类
 
 from sqlalchemy import INTEGER, Column, ForeignKey, String
-from sqlalchemy.orm import declarative_base, relationship
-from app.orm.models import Base
+from sqlalchemy.orm import declarative_base
+
+
+# orm模型基础
+Base = declarative_base()
 
 
 class AbstractPKModel(Base):

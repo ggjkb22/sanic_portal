@@ -32,7 +32,7 @@ register_static_route(app)
 # 初始化异步模板装饰器
 async_jinja2 = get_async_jinja2_decorate()
 
-# 测试路由部分(需删除)
+# 测试路由部分(以下需删除)
 from sanic.request import Request
 from sanic.views import HTTPMethodView
 from sanic.response import text, redirect, json
@@ -40,8 +40,8 @@ from sanic.response import text, redirect, json
 
 # 类视图测试
 class TestView(HTTPMethodView):
-        
-    @async_jinja2.cls_template("test/bbb.html") # 类视图异步模板装饰器
+
+    @async_jinja2.cls_template("test/bbb.html")  # 类视图异步模板装饰器
     async def get(self, request: Request):
         temp_context = {
             "request": request,
@@ -57,8 +57,8 @@ app.add_route(TestView.as_view(), "/cls-test", ctx_csrf=True, name="cls_test")  
 
 
 # 普通视图测试
-@app.route("/test", methods=["GET"], ctx_csrf=True) # 针对普通视图的csrf保护
-@async_jinja2.template("test/bbb.html") # 普通视图异步模板装饰器
+@app.route("/test", methods=["GET"], ctx_csrf=True)  # 针对普通视图的csrf保护
+@async_jinja2.template("test/bbb.html")  # 普通视图异步模板装饰器
 async def www(request: Request):
     temp_context = {
         "request": request,
