@@ -6,7 +6,7 @@ from sanic import Sanic
 from .conf import get_config
 from .middles import register_middles
 from .listeners import register_listener
-from .template import get_async_jinja2_decorate
+from .template import get_async_jinja2, jinja2_async_render
 from .middles.orm_session_middle import coroutine_session_ctx
 from .extends import register_extends
 from .route import register_static_route
@@ -30,7 +30,7 @@ register_middles(app)
 register_static_route(app)
 
 # 初始化异步模板装饰器
-async_jinja2 = get_async_jinja2_decorate()
+async_jinja2 = get_async_jinja2()
 
 # 测试路由部分(以下需删除)
 from sanic.request import Request
@@ -41,13 +41,12 @@ from sanic.response import text, redirect, json
 # 类视图测试
 class TestView(HTTPMethodView):
 
-    @async_jinja2.cls_template("test/bbb.html")  # 类视图异步模板装饰器
     async def get(self, request: Request):
         temp_context = {
             "request": request,
             "csrf": request.ctx.session["csrf_token"]
         }
-        return temp_context
+        return await jinja2_async_render("test/bbb.html", temp_context)
 
     async def post(self, request: Request):
         return json(request.form)

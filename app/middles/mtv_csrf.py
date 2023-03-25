@@ -21,6 +21,8 @@ async def mtv_csrf_protect(request: Request):
         if req_method == "GET":
             # 虽然生成UUID也是CPU密集型任务,但这个任务很简单,使用to_thread将其挂进线程池反而更慢
             request.ctx.session["csrf_token"] = uuid4().hex
-        elif req_method == "POST" or req_method == "DELETE":
-            if request.form.get("csrf_token") != request.ctx.session["csrf_token"]:
+        elif req_method in ["POST", "DELETE", "PUT", "PATCH"]:
+            req_form_csrf_token = request.form.get("csrf_token")
+            req_session_csrf_token = request.ctx.session.get("csrf_token")
+            if req_form_csrf_token is None or req_session_csrf_token is None or req_form_csrf_token != req_session_csrf_token:
                 raise MtvCsrfValidateException
