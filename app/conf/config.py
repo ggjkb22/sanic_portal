@@ -41,8 +41,10 @@ class BaseConifg(Config):
     CUSTOM_EXPIRE_SECOND: int = 1800  # session过期时间,单位秒
     # ORM配置(MYSQL)
     CUSTOM_ORM_BIND: str = os.getenv("MY_APP_ORM_BIND",
-                                     "mysql+aiomysql://root:root@127.0.0.1/sanic_portal")  # MYSQL连接字段
+                                    "mysql+aiomysql://root:root@127.0.0.1/sanic_portal")  # MYSQL连接字段(异步)
     CUSTOM_ORM_ECHO: bool = True  # 是否打印数据库操作信息
+    CUSTOM_ORM_SYNC_BIND: str = os.getenv("MY_APP_ORM_SYNC_BIND",
+                                    "mysql+pymysql://root:root@127.0.0.1/sanic_portal")  # MYSQL连接字段(同步)
     # Redis配置
     CUSTOM_REDIS_URL: str = os.getenv("MY_APP_REDIS_URL", "redis://127.0.0.1")  # redis的url
     CUSTOM_REDIS_PSW: str = os.getenv("MY_APP_REDIS_PSW", "123456")  # redis的password

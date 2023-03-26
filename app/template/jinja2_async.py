@@ -18,9 +18,9 @@ custom_config = get_config()
 
 class AsyncJinja2:
     """异步jinja2
-    :params
-    jinja2_tem_path: 模板的位置
-    jinja2_tem_format: 模板的格式
+    @params
+    :jinja2_tem_path: 模板的位置
+    :jinja2_tem_format: 模板的格式
     """
     def __init__(self, 
                 jinja2_tem_path: str=custom_config.CUSTOM_JINJA2_TEM_PATH,
@@ -41,8 +41,9 @@ class AsyncJinja2:
     # 异步渲染函数
     async def async_render(self, relative_path: str, ctx: Dict[str, Any]) -> HTTPResponse:
         """异步渲染模板
-        :params
-        relative_path: 模板文件的相对于jinja2_tem_path的位置
+        @params
+        :relative_path: 模板文件的相对于jinja2_tem_path的位置
+        :ctx: 模板上下文
         """
         template = self.env.get_template(relative_path)  # 获取模板文件位置
         return html(await template.render_async(ctx))

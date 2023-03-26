@@ -2,10 +2,13 @@
 # Date:   2023-3-23
 # Desc:   用户认证模块数据库模型
 
-from sqlalchemy import Column, String
+from sqlalchemy import Column, String, Integer, ForeignKey
 from sqlalchemy.orm import relationship
 from .base import AbstractPKModel
 
+__all__ = [
+    "User", "Address"
+]
 
 class User(AbstractPKModel):
     __tablename__ = "test_user"
@@ -19,7 +22,10 @@ class User(AbstractPKModel):
 class Address(AbstractPKModel):
     __tablename__ = "test_address"
 
-    email_address = Column(String(), nullable=True)
+    email_address = Column(String(60), nullable=True)
+    user_id = Column(Integer, ForeignKey("test_user.id"))
+
+    user = relationship("User", back_populates="addresses")
 
 
 

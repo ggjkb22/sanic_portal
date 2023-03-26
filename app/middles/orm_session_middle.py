@@ -38,6 +38,9 @@ async def close_orm_session(request: Request, response: HTTPResponse):
     1. 将全局上下文变量中的ORM session重置
     2. 在每次响应后关闭ORM 的session实例
     """
+    # 如果连接session没有创建则为了避免不必要的异常而直接返回
+    # 报错原因主要和中间件执行顺序有关,例如csrf保护的中间件弹出CSRF异常时
+    # inject_orm_session 请求中间件直接就不会执行,因此也就无需重置上下文和关闭session
     if not hasattr(request.ctx, "orm_session_ctx_token"):
         return
     # 将全局上下文变量中的ORM session重置

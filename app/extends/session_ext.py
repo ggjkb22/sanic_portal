@@ -37,7 +37,7 @@ class CustomSession(Session):
 
 def create_session_redis_pool(app: Sanic):
     """创建redis连接池,用于session读写
-    同时将sanic_session插件注册到
+    同时将sanic_session插件注册到应用中
     """
     # 创建连接池
     redis_pool = aioredis.from_url(

@@ -8,7 +8,7 @@ from .middles import register_middles
 from .listeners import register_listener
 from .template import get_async_jinja2, jinja2_async_render
 from .middles.orm_session_middle import coroutine_session_ctx
-from .extends import register_extends
+from .extends import create_session_redis_pool
 from .route import register_static_route
 from .exception import register_error_handler
 
@@ -18,8 +18,8 @@ custom_config = get_config()
 # 初始化 Sanic 实例
 app = Sanic(name="Sanic_Portal", config=custom_config)
 
-# 注册第三方拓展
-register_extends(app)
+# 将session注册到应用中(存储使用redis)
+create_session_redis_pool(app)
 # 注册错误处理函数
 register_error_handler(app)
 # 注册监听器
