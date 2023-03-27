@@ -3,7 +3,7 @@
 # Desc:   数据库命令行文件
 
 import click
-from sqlalchemy import create_engine, text, insert, select, delete, update, bindparam
+from sqlalchemy import create_engine, text, insert, select, delete, update, join, bindparam
 from sqlalchemy.orm import sessionmaker
 from app.conf import get_config
 from app.orm.models import *
@@ -50,7 +50,7 @@ def dbtest():
     session = orm_session()
     with session.begin():
         # insert_sql = insert(User).values(name="测试1", full_name="测试1全名")
-        # conn.execute(insert_sql)
+        # session.execute(insert_sql)
         # select_sql = select(User)
         # result = conn.execute(select_sql)
         # print(result.fetchall())
@@ -64,14 +64,34 @@ def dbtest():
         # print(delete_result.rowcount)
         # select_sub_sql = select(User.id).where(User.id != 9).order_by(User.id).limit(1).scalar_subquery()
         # update_sub_select_sql = insert(Address).values(user_id=select_sub_sql, email_address="923207736@qq.com")
-        # result = conn.execute(update_sub_select_sql)
+        # result = session.execute(update_sub_select_sql)
         # print(result.rowcount)
         # delete_sql = delete(User).where(User.id == 1)
         # delete_result = conn.execute(delete_sql)
         # print(delete_result.rowcount)
-        result = session.execute(select(User).where(User.id == 1))
-        click.echo(result.first()[0])
-        session.delete(result.first()[0])
+        # result = session.execute(select(User).where(User.id == 1))
+        # click.echo(result.first()[0])
+        # session.delete(result.first()[0])
+        res = session.query(User).first()
+        print(res.addresses)
+
+
+@cli.command()
+def async_dbtest():
+    import asyncio
+    from app.middles.orm_session_middle import orm_sessionmaker
+    from sqlalchemy import Result
+    async def aaa():
+        session = orm_sessionmaker()
+        async with session.begin():
+            # sql = select(User).where(User.id == 1)
+            # result = await session.execute(sql)
+            # res: Result = result.fetchone()[0]
+            # await res.addresses.append(Address(email_address="ada@qweq.com"))
+            res = await session.query(User).first()
+            print(res)
+
+    asyncio.run(aaa())
 
 
 if __name__ == "__main__":

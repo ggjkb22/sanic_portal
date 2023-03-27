@@ -24,6 +24,6 @@ class Address(AbstractPKModel):
     __tablename__ = "test_address"
 
     email_address = Column(String(60), nullable=True)
-    user_id = Column(Integer, ForeignKey("test_user.id"))
+    user_id = Column(Integer, ForeignKey("test_user.id", ondelete="CASCADE", onupdate="CASCADE"))
 
     user = relationship("User", back_populates="addresses")
