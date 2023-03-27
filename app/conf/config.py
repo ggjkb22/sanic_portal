@@ -56,7 +56,6 @@ class BaseConifg(Config):
     # 静态文件Path配置
     CUSTOM_STATIC_PATH: str = f"{os.getcwd()}/app/static"
 
-
 class DevConfig(BaseConifg):
     """ 开发模式配置文件"""
     pass

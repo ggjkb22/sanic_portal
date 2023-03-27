@@ -7,7 +7,6 @@ from .conf import get_config
 from .middles import register_middles
 from .listeners import register_listener
 from .template import get_async_jinja2, jinja2_async_render
-from .middles.orm_session_middle import coroutine_session_ctx
 from .extends import create_session_redis_pool
 from .route import register_static_route
 from .exception import register_error_handler

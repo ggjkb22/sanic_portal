@@ -13,4 +13,5 @@ class MtvCsrfValidateException(SanicException):
 
     @staticmethod
     def error_handler(request: Request, exception: SanicException):
+        """CSRF验证失败异常处理"""
         return text(exception.message, status=exception.status_code)
