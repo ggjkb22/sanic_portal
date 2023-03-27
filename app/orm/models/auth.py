@@ -10,13 +10,14 @@ __all__ = [
     "User", "Address"
 ]
 
+
 class User(AbstractPKModel):
     __tablename__ = "test_user"
 
     name = Column(String(30))
     full_name = Column(String(60))
 
-    addresses = relationship("Address", back_populates="user")
+    addresses = relationship("Address", back_populates="user", cascade="save-update, merge")
 
 
 class Address(AbstractPKModel):
@@ -26,7 +27,3 @@ class Address(AbstractPKModel):
     user_id = Column(Integer, ForeignKey("test_user.id"))
 
     user = relationship("User", back_populates="addresses")
-
-
-
-

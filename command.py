@@ -4,9 +4,9 @@
 
 import click
 from sqlalchemy import create_engine, text, insert, select, delete, update, bindparam
+from sqlalchemy.orm import sessionmaker
 from app.conf import get_config
 from app.orm.models import *
-
 
 # 获取应用全局配置
 custom_config = get_config()
@@ -46,7 +46,9 @@ def dropdb(init: bool):
 
 @cli.command()
 def dbtest():
-    with sync_bind.begin() as conn:
+    orm_session = sessionmaker(sync_bind, expire_on_commit=False)
+    session = orm_session()
+    with session.begin():
         # insert_sql = insert(User).values(name="测试1", full_name="测试1全名")
         # conn.execute(insert_sql)
         # select_sql = select(User)
@@ -60,10 +62,16 @@ def dbtest():
         # ]
         # delete_result = conn.execute(delete_sql, data)
         # print(delete_result.rowcount)
-        select_sub_sql = select(User.full_name).where(User.id != 9).order_by(User.id).limit(1).scalar_subquery()
-        update_sub_select_sql = insert(Address).values(user_id=9,email_address=select_sub_sql)
-        result = conn.execute(update_sub_select_sql)
-        print(result.rowcount)
+        # select_sub_sql = select(User.id).where(User.id != 9).order_by(User.id).limit(1).scalar_subquery()
+        # update_sub_select_sql = insert(Address).values(user_id=select_sub_sql, email_address="923207736@qq.com")
+        # result = conn.execute(update_sub_select_sql)
+        # print(result.rowcount)
+        # delete_sql = delete(User).where(User.id == 1)
+        # delete_result = conn.execute(delete_sql)
+        # print(delete_result.rowcount)
+        result = session.execute(select(User).where(User.id == 1))
+        click.echo(result.first()[0])
+        session.delete(result.first()[0])
 
 
 if __name__ == "__main__":
