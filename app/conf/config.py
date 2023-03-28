@@ -1,9 +1,9 @@
 # Author: Q
 # Date:   2023-3-17
-# Desc:   便捷导出文件
+# Desc:   应用配置文件
 
 import os
-from typing import Optional, Dict, Union, List
+from typing import Optional, Dict, Union, List, Any
 from dotenv import load_dotenv, find_dotenv
 from functools import lru_cache
 from enum import IntEnum, unique
@@ -39,12 +39,6 @@ class BaseConifg(Config):
     MOTD_DISPLAY: Dict[str, str] = {}  # 键/值对显示 MOTD 中的附加任意数据
     # Session配置
     CUSTOM_EXPIRE_SECOND: int = 1800  # session过期时间,单位秒
-    # ORM配置(MYSQL)
-    CUSTOM_ORM_BIND: str = os.getenv("MY_APP_ORM_BIND",
-                                    "mysql+aiomysql://root:root@127.0.0.1/sanic_portal")  # MYSQL连接字段(异步)
-    CUSTOM_ORM_ECHO: bool = True  # 是否打印数据库操作信息
-    CUSTOM_ORM_SYNC_BIND: str = os.getenv("MY_APP_ORM_SYNC_BIND",
-                                    "mysql+pymysql://root:root@127.0.0.1/sanic_portal")  # MYSQL连接字段(同步)
     # Redis配置
     CUSTOM_REDIS_URL: str = os.getenv("MY_APP_REDIS_URL", "redis://127.0.0.1")  # redis的url
     CUSTOM_REDIS_PSW: str = os.getenv("MY_APP_REDIS_PSW", "123456")  # redis的password
@@ -55,6 +49,27 @@ class BaseConifg(Config):
     CUSTOM_JINJA2_TEM_PATH: str = f"{os.getcwd()}/app/jinja2_templates"
     # 静态文件Path配置
     CUSTOM_STATIC_PATH: str = f"{os.getcwd()}/app/static"
+    # ORM配置
+    CUSTOM_ORM_MYSQL_BIND: str = os.getenv("MY_APP_ORM_MYSQL_BIND",
+                                    "mysql://root:hello_qrj@127.0.0.1:13306/sanic_portal")  # MYSQL连接字段(异步)
+    # tortoise-orm配置
+    CUSTOM_TORTOISE_ORM_CFG: Dict[str, Any] = {
+        "connections": {
+            # 可以配置多个不同的数据库连接(如主从、读写分离等)
+            "master": CUSTOM_ORM_MYSQL_BIND,
+        },
+        "apps": {
+            # 配置模型的相对位置,orm会自动进行查找
+            "all_models": {
+                "models": ["app.orm.models.auth"],
+                "default_connection": "master",
+            },
+        },
+        # use_tz为False, timezone为Asia/Shanghai时
+        # auto_now_add与auto_now参数将插入中国北京时间
+        "use_tz": False,
+        "timezone": "Asia/Shanghai",
+    }
 
 class DevConfig(BaseConifg):
     """ 开发模式配置文件"""

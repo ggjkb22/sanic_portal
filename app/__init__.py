@@ -17,11 +17,11 @@ custom_config = get_config()
 # 初始化 Sanic 实例
 app = Sanic(name="Sanic_Portal", config=custom_config)
 
+# 注册错误处理函数
+register_error_handler(app)
 # 将sanic_session注册到应用中(存储使用redis)
 # 这个注册必须要在csrf中间件之前执行,因为csrf依赖于sanic_session
 create_session_redis_pool(app)
-# 注册错误处理函数
-register_error_handler(app)
 # 注册监听器
 register_listener(app)
 # 注册中间件
