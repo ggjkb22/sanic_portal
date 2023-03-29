@@ -49,14 +49,29 @@ class BaseConifg(Config):
     CUSTOM_JINJA2_TEM_PATH: str = f"{os.getcwd()}/app/jinja2_templates"
     # 静态文件Path配置
     CUSTOM_STATIC_PATH: str = f"{os.getcwd()}/app/static"
-    # ORM配置
-    CUSTOM_ORM_MYSQL_BIND: str = os.getenv("MY_APP_ORM_MYSQL_BIND",
-                                    "mysql://root:hello_qrj@127.0.0.1:13306/sanic_portal")  # MYSQL连接字段(异步)
-    # tortoise-orm配置
+    # Tortoise-ORM 配置
+    CUSTOM_ORM_ENGINE: str = "tortoise.backends.mysql"  # ORM引擎
+    CUSTOM_ORM_HOST: str = os.getenv("MY_APP_ORM_HOST", "127.0.0.1")
+    CUSTOM_ORM_PORT: int = int(os.getenv("MY_APP_ORM_PORT", 3306))
+    CUSTOM_ORM_USER: str = os.getenv("MY_APP_ORM_USER", "username")
+    CUSTOM_ORM_PSW: str = os.getenv("MY_APP_ORM_PSW", "123456")
+    CUSTOM_ORM_DB: str = os.getenv("MY_APP_ORM_DB", "test")
+    CUSTOM_ORM_ECHO: bool = True  # 是否打印数据库操作信息
     CUSTOM_TORTOISE_ORM_CFG: Dict[str, Any] = {
         "connections": {
             # 可以配置多个不同的数据库连接(如主从、读写分离等)
-            "master": CUSTOM_ORM_MYSQL_BIND,
+            "master": {
+                # 当需要配置连接细节时,需要使用如下类型的配置(使用Url只能定义简单的数据库连接)
+                "engine": CUSTOM_ORM_ENGINE,
+                "credentials": {
+                    "host": CUSTOM_ORM_HOST,
+                    "port": CUSTOM_ORM_PORT,
+                    "user": CUSTOM_ORM_USER,
+                    "password": CUSTOM_ORM_PSW,
+                    "database": CUSTOM_ORM_DB,
+                    "echo": CUSTOM_ORM_ECHO,
+                },
+            },
         },
         "apps": {
             # 配置模型的相对位置,orm会自动进行查找
@@ -71,6 +86,7 @@ class BaseConifg(Config):
         "timezone": "Asia/Shanghai",
     }
 
+
 class DevConfig(BaseConifg):
     """ 开发模式配置文件"""
     pass
@@ -82,7 +98,7 @@ class ProConfig(BaseConifg):
     ACCESS_LOG: bool = False  # 访问日志开关(关闭以获取最佳性能)
     AUTO_RELOAD: bool = False  # 自动重载开关
     MOTD: bool = False  # 是否在启动时展示 MOTD 信息
-    CUSTOM_ORM_ECHO: bool = False   # 是否打印数据库操作信息
+    CUSTOM_ORM_ECHO: bool = False  # 是否打印数据库操作信息
 
 
 @lru_cache
