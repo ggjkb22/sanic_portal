@@ -4,8 +4,10 @@
 
 import click
 from tortoise import Tortoise, run_async
+from tortoise.manager import Manager
 from app.conf import get_config
 from app.orm.models.auth import User
+from app.orm.models.article import Artile
 
 # 获取应用全局配置
 custom_config = get_config()
@@ -51,9 +53,13 @@ def testdb():
 
     async def inner():
         await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
-        await User.create(username="你好 世界23")
-        res = await User.get(pk=1)
-        print(res.create_datetime)
+        # await User.create(username="你好 世界23")
+        user = await User.get(username="你好 世界23")
+        # article_list = [Artile(title=f"测试{i}", author=user) for i in range(10)]
+        # await Artile.bulk_create(article_list)
+        async for i in user.articles.all():
+            print(i.title, i.create_datetime)
+
 
     run_async(inner())
 
