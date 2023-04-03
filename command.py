@@ -4,10 +4,10 @@
 
 import click
 from tortoise import Tortoise, run_async
-from tortoise.manager import Manager
+from tortoise.transactions import atomic
 from app.conf import get_config
 from app.orm.models.auth import User
-from app.orm.models.article import Artile
+from app.orm.models.article import Article, Category, Tag
 
 # 获取应用全局配置
 custom_config = get_config()
@@ -25,7 +25,6 @@ def initdb():
 
     async def inner_init():
         await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
-        await User.raw("create database if not exists sanic_portal")
         await Tortoise.generate_schemas()
 
     run_async(inner_init())
@@ -42,7 +41,7 @@ def dropdb():
     async def inner():
         await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
         await Tortoise._drop_databases()
-        click.echo("数据库清空成功")
+        click.echo("数据库删除成功")
 
     run_async(inner())
 
@@ -53,13 +52,11 @@ def testdb():
 
     async def inner():
         await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
-        # await User.create(username="你好 世界23")
-        user = await User.get(username="你好 世界23")
-        # article_list = [Artile(title=f"测试{i}", author=user) for i in range(10)]
-        # await Artile.bulk_create(article_list)
-        async for i in user.articles.all():
-            print(i.title, i.create_datetime)
-
+        # category_1 = await Category.create(name="测试1")
+        user_1 = await User.create(username="你好世界")
+        article_1 = await Article.create(title="测试文章11111", author=user_1)
+        tag_1 = await Tag.create(name="测试标签")
+        article_1.tags.add(tag_1, through_default={"test_field": "测试中间表字段"})
 
     run_async(inner())
 

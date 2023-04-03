@@ -7,5 +7,6 @@ from .base import AbstractPKModel, MixinTimeFiled
 
 
 class User(AbstractPKModel, MixinTimeFiled):
-    username = fields.CharField(max_length=50, null=False,index=True, description='用户名')
-    articles: fields.ReverseRelation["Article"]
+    username = fields.CharField(max_length=50, null=False, index=True, description='用户名')
+
+    articles: fields.BackwardFKRelation["all_models.Article"]
