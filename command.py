@@ -4,10 +4,10 @@
 
 import click
 from tortoise import Tortoise, run_async
-from tortoise.transactions import atomic
+from tortoise.transactions import atomic, in_transaction
 from app.conf import get_config
 from app.orm.models.auth import User
-from app.orm.models.article import Article, Category, Tag
+from app.orm.models.article import Article, Category, Tag, ArticleTag
 
 # 获取应用全局配置
 custom_config = get_config()
@@ -49,14 +49,32 @@ def dropdb():
 @cli.command()
 def testdb():
     """测试"""
-
+    import logging
+    # logging.basicConfig()
+    # logging.getLogger('tortoise').setLevel(logging.DEBUG)
     async def inner():
+
         await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
-        # category_1 = await Category.create(name="测试1")
-        user_1 = await User.create(username="你好世界")
-        article_1 = await Article.create(title="测试文章11111", author=user_1)
-        tag_1 = await Tag.create(name="测试标签")
-        article_1.tags.add(tag_1, through_default={"test_field": "测试中间表字段"})
+        # 事务
+        # try:
+        #     async with in_transaction() as connect:
+        #         # category_1 = await Category.create(name="测试1")
+        #         user_1 = await User.create(username="你好世界")
+        #         article_1 = await Article.create(title="测试文章11111", author=user_1)
+        #         tag_1 = await Tag.create(name="测试标签")
+        #         at_1 = await ArticleTag.create(article=article_1, tag=tag_1, test_field="你好呀世界")
+        # except Exception as e:
+        #     print(e)
+        # else:
+        #     print("事务成功执行")
+        tag = await Tag.get_or_none(pk=1).select_related("articles").all()
+        if tag is not None:
+            for i in tag:
+                print(i)
+        # article = await Article.get_or_none(pk=1)
+        # if article is not None:
+        #     async for i in article.tags.all():
+        #         print(i.name, i.article_tag.test_field)
 
     run_async(inner())
 
