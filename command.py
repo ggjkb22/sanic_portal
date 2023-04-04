@@ -68,15 +68,24 @@ def testdb():
         #     print(e)
         # else:
         #     print("事务成功执行")
-        tag = await Tag.get_or_none(pk=1).prefetch_related("article_tag")
-        if tag is not None:
-            async for i in tag.article_tag:
-                i_article = await i.article
-                print(i_article.title, i.test_field)
+        # tag = await Tag.get_or_none(pk=1).prefetch_related("article_tag")
+        # if tag is not None:
+        #     async for i in tag.article_tag:
+        #         i_article = await i.article
+        #         print(i_article.title, i.test_field)
         # article = await Article.get_or_none(pk=1)
         # if article is not None:
         #     async for i in article.tags.all():
         #         print(i.name, i.article_tag.test_field)
+        # async with in_transaction():
+        #     category = await Category.create(name="初始分类")
+        #     for i in range(10):
+        #         if i == 0:
+        #             parent = await Category.get(pk=1)
+        #         else:
+        #             parent = await Category.get(name=f"分类{i-1}")
+        #         temp_category = await Category.create(name=f"分类{i}", parent_category=parent)
+        pass
 
     run_async(inner())
 
