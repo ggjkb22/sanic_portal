@@ -23,14 +23,17 @@ class Tag(AbstractPKModel, MixinTimeFiled):
 class Article(AbstractPKModel, MixinTimeFiled):
     title = fields.CharField(max_length=100, null=False, index=True, description='文章标题')
 
-    author = fields.ForeignKeyField("all_models.User", null=False, on_delete=fields.RESTRICT, related_name="articles", description="文章作者")
+    author = fields.ForeignKeyField("all_models.User", null=False, on_delete=fields.RESTRICT, related_name="articles",
+                                    description="文章作者")
 
     tags: fields.ManyToManyRelation["all_models.Tag"]
 
 
 class ArticleTag(AbstractPKModel, MixinTimeFiled):
-    article = fields.ForeignKeyField("all_models.Article", null=False, on_delete=fields.CASCADE, description="与文章关联的外键")
-    tag = fields.ForeignKeyField("all_models.Tag", null=False, on_delete=fields.CASCADE, description="与标签关联的外键")
+    article = fields.ForeignKeyField("all_models.Article", related_name="article_tag", null=False,
+                                     on_delete=fields.CASCADE, description="与文章关联的外键")
+    tag = fields.ForeignKeyField("all_models.Tag", related_name="article_tag", null=False, on_delete=fields.CASCADE,
+                                 description="与标签关联的外键")
     test_field = fields.CharField(max_length=100, null=False, description="中间表测试字段")
 
     class Meta:

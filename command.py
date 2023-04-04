@@ -49,13 +49,14 @@ def dropdb():
 @cli.command()
 def testdb():
     """测试"""
-    import logging
-    # logging.basicConfig()
-    # logging.getLogger('tortoise').setLevel(logging.DEBUG)
-    async def inner():
 
+    import logging
+    logging.basicConfig()
+    logging.getLogger('tortoise').setLevel(logging.DEBUG)
+
+    async def inner():
         await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
-        # 事务
+        # # 事务
         # try:
         #     async with in_transaction() as connect:
         #         # category_1 = await Category.create(name="测试1")
@@ -67,10 +68,11 @@ def testdb():
         #     print(e)
         # else:
         #     print("事务成功执行")
-        tag = await Tag.get_or_none(pk=1).select_related("articles").all()
+        tag = await Tag.get_or_none(pk=1).prefetch_related("article_tag")
         if tag is not None:
-            for i in tag:
-                print(i)
+            async for i in tag.article_tag:
+                i_article = await i.article
+                print(i_article.title, i.test_field)
         # article = await Article.get_or_none(pk=1)
         # if article is not None:
         #     async for i in article.tags.all():
