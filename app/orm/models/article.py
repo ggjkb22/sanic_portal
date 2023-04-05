@@ -11,7 +11,7 @@ class Category(AbstractPKModel, MixinTimeFiled):
 
     parent_category = fields.ForeignKeyField("all_models.Category", related_name="child_categories", null=True,
                                              description="父分类")
-    child_categories: fields.ReverseRelation["all_models.Category"]
+    child_categories: fields.ReverseRelation["Category"]
 
 
 class Tag(AbstractPKModel, MixinTimeFiled):
@@ -26,7 +26,7 @@ class Article(AbstractPKModel, MixinTimeFiled):
     author = fields.ForeignKeyField("all_models.User", null=False, on_delete=fields.RESTRICT, related_name="articles",
                                     description="文章作者")
 
-    tags: fields.ManyToManyRelation["all_models.Tag"]
+    tags: fields.ManyToManyRelation["Tag"]
 
 
 class ArticleTag(AbstractPKModel, MixinTimeFiled):
@@ -38,3 +38,4 @@ class ArticleTag(AbstractPKModel, MixinTimeFiled):
 
     class Meta:
         table = "article_tag"
+
