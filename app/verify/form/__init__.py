@@ -7,4 +7,5 @@ from pydantic import BaseModel
 
 class FormBaseModel(BaseModel):
     """用于解析sanic表单的pydantic基础类"""
+    
     pass

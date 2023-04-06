@@ -3,6 +3,7 @@
 # Desc:   数据库命令行文件
 
 import click
+import asyncio
 from pprint import pprint
 from tortoise import Tortoise, run_async
 from tortoise.transactions import atomic, in_transaction
@@ -59,7 +60,7 @@ def dropdb():
 
 @cli.command()
 def testdb():
-    """测试"""
+    """ORM测试"""
 
     async def inner():
         await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
@@ -115,6 +116,18 @@ def testdb():
         print(b["__root__"])
 
     run_async(inner())
+
+@cli.command()
+def test_pydantic():
+    """pydantic测试"""
+
+    async def inner():
+        print(dir(test_schema.TestForm))
+        print(test_schema.TestForm.__fields__)
+        print(test_schema.TestForm.__fields__["username"].field_info)
+
+
+    asyncio.run(inner())
 
 
 if __name__ == "__main__":

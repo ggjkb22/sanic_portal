@@ -29,6 +29,7 @@ class TestForm(BaseModel):
     username: str = Field(..., description="用户名")
     password: str = Field(..., description="密码")
     email: Optional[EmailStr] = Field(None, description="邮箱")
+    tests: Optional[List[str]] = Field(None, description="测试多选字段")
 
     
 

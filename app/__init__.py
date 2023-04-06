@@ -65,7 +65,7 @@ class TestFormView(HTTPMethodView):
         return await jinja2_async_render("aaa/test.html", temp_ctx)
     
     async def post(self, request: Request):
-        return TestForm.parse_obj(request.form).dict()
+        return TestForm(**request.form).dict()
 
 app.add_route(TestFormView.as_view(), "/form-test", ctx_csrf=True, name="form_test")  # 针对类视图的csrf保护
 
