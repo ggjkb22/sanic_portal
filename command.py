@@ -14,9 +14,9 @@ from app.orm.models.auth import User
 from app.orm.models.article import Article, Category, Tag, ArticleTag
 from app.verify import test as test_schema
 
-
 # 获取应用全局配置
 custom_config = get_config()
+
 
 # 开启SQL输出
 # import logging
@@ -61,8 +61,6 @@ def dropdb():
 def testdb():
     """测试"""
 
-
-
     async def inner():
         await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
         # # 事务
@@ -94,12 +92,13 @@ def testdb():
         #         else:
         #             parent = await Category.get(name=f"分类{i-1}")
         #         temp_category = await Category.create(name=f"分类{i}", parent_category=parent)
-        category = await Category.get_or_none(pk=1).prefetch_related("child_categories").select_related("parent_category")
+        category = await Category.get_or_none(pk=1).prefetch_related("child_categories").select_related(
+            "parent_category")
         # print(category.name)
         # print(category.parent_category)
         # print(await category.child_categories)
         # try:
-            # c = test_schema.Catesgory.from_orm(category)
+        # c = test_schema.Catesgory.from_orm(category)
         # except ValidationError as e:
         #     print("解析出错")
         #     pprint(e.errors())
@@ -110,11 +109,11 @@ def testdb():
         c = TOrmSerialize(Category)
         a = await c.from_torm_instance(category)
         # pprint(a.dict())
-        category_query_set = Category.filter(pk__lte=2).prefetch_related("child_categories").select_related("parent_category")
+        category_query_set = Category.filter(pk__lte=2).prefetch_related("child_categories").select_related(
+            "parent_category")
         cs = pydantic_queryset_creator(Category)
         b = await cs.from_queryset(category_query_set)
         print(b.dict())
-
 
     run_async(inner())
 
