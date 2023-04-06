@@ -106,14 +106,13 @@ def testdb():
         #     print(c)
         # print(Category.__dict__)
         # user = User.get_or_none(pk=1)
-        c = TOrmSerialize(Category)
+        c = TOrmSerialize(Category, include=("id", "child_categories"))
         a = await c.from_torm_instance(category)
-        # pprint(a.dict())
+        print(a)
         category_query_set = Category.filter(pk__lte=2).prefetch_related("child_categories").select_related(
             "parent_category")
-        cs = pydantic_queryset_creator(Category)
-        b = await cs.from_queryset(category_query_set)
-        print(b.dict())
+        b = await c.from_torm_queryset(category_query_set)
+        print(b["__root__"])
 
     run_async(inner())
 
