@@ -1,6 +1,5 @@
 from typing import Optional, List, Union
-from pydantic import BaseModel, Field
-
+from pydantic import BaseModel, Field, EmailStr
 
 class Catesgory(BaseModel):
     name: str
@@ -10,9 +9,11 @@ class Catesgory(BaseModel):
     class Config:
         orm_mode  = True
 
+
 class Tag(BaseModel):
     name: str
     articles: Union[List["Article"], "Article", None] = Field(default=None)
+
 
 class Article(BaseModel):
     title: str
@@ -22,4 +23,12 @@ class Article(BaseModel):
 class User(BaseModel):
     username: str
     articles: "Article"
+
+
+class TestForm(BaseModel):
+    username: str = Field(..., description="用户名")
+    password: str = Field(..., description="密码")
+    email: Optional[EmailStr] = Field(None, description="邮箱")
+
+    
 

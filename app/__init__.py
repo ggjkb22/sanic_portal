@@ -10,6 +10,7 @@ from .template import get_async_jinja2, jinja2_async_render
 from .extends import create_session_redis_pool
 from .route import register_static_route
 from .exception import register_error_handler
+from .verify.test import TestForm
 
 # 获取定制的配置
 custom_config = get_config()
@@ -53,6 +54,20 @@ class TestView(HTTPMethodView):
 
 
 app.add_route(TestView.as_view(), "/cls-test", ctx_csrf=True, name="cls_test")  # 针对类视图的csrf保护
+
+class TestFormView(HTTPMethodView):
+
+    async def get(self, request: Request):
+        temp_ctx = {
+            "request": request,
+            "csrf": request.ctx.session["csrf_token"]
+        }
+        return await jinja2_async_render("aaa/test.html", temp_ctx)
+    
+    async def post(self, request: Request):
+        return TestForm.parse_obj(request.form).dict()
+
+app.add_route(TestFormView.as_view(), "/form-test", ctx_csrf=True, name="form_test")  # 针对类视图的csrf保护
 
 
 # 普通视图测试
