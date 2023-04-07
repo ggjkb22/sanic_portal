@@ -127,7 +127,7 @@ def test_pydantic():
         print(dir(test_schema.TestForm))
         for i, v in test_schema.TestForm.__fields__.items():
             # print(v.type_, "**", v.outer_type_, "**", v.field_info, "**")
-            print(v.outer_type_, isinstance(v.outer_type_, Iterable), isinstance(v.outer_type_, Iterator))
+            print(i, v.type_)
 
     asyncio.run(inner())
 
