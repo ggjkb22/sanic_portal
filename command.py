@@ -117,15 +117,17 @@ def testdb():
 
     run_async(inner())
 
+
+from typing import Iterator, Iterable
 @cli.command()
 def test_pydantic():
     """pydantic测试"""
 
     async def inner():
         print(dir(test_schema.TestForm))
-        print(test_schema.TestForm.__fields__)
-        print(test_schema.TestForm.__fields__["username"].field_info)
-
+        for i, v in test_schema.TestForm.__fields__.items():
+            # print(v.type_, "**", v.outer_type_, "**", v.field_info, "**")
+            print(v.outer_type_, isinstance(v.outer_type_, Iterable), isinstance(v.outer_type_, Iterator))
 
     asyncio.run(inner())
 

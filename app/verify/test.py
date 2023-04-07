@@ -1,4 +1,5 @@
-from typing import Optional, List, Union
+from typing import Optional, List, Union, Set, Dict
+from datetime import datetime
 from pydantic import BaseModel, Field, EmailStr
 
 class Catesgory(BaseModel):
@@ -30,6 +31,10 @@ class TestForm(BaseModel):
     password: str = Field(..., description="密码")
     email: Optional[EmailStr] = Field(None, description="邮箱")
     tests: Optional[List[str]] = Field(None, description="测试多选字段")
+    date: Optional[datetime] = Field(None, description="时间")
+
+
+
 
     
 

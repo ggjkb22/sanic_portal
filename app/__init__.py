@@ -55,6 +55,7 @@ class TestView(HTTPMethodView):
 
 app.add_route(TestView.as_view(), "/cls-test", ctx_csrf=True, name="cls_test")  # 针对类视图的csrf保护
 
+
 class TestFormView(HTTPMethodView):
 
     async def get(self, request: Request):
@@ -63,9 +64,18 @@ class TestFormView(HTTPMethodView):
             "csrf": request.ctx.session["csrf_token"]
         }
         return await jinja2_async_render("aaa/test.html", temp_ctx)
-    
+
     async def post(self, request: Request):
-        return TestForm(**request.form).dict()
+        form_obj = {
+            "username": request.form.get("username"),
+            "password": request.form.get("password"),
+            "email": request.form.get("email"),
+            "tests": request.form.getlist("tests"),
+            "date": request.form.getlist("date"),
+        }
+        result = TestForm(**form_obj)
+        return json(result.json())
+
 
 app.add_route(TestFormView.as_view(), "/form-test", ctx_csrf=True, name="form_test")  # 针对类视图的csrf保护
 
