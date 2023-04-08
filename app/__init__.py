@@ -76,23 +76,24 @@ class TestFormView(HTTPMethodView):
         # result = TestForm(**form_obj)
         # return json(result.json())
         from pydantic import ValidationError
-        from copy import deepcopy
-        form = deepcopy(request.form)
-        try:
-            result = TestForm(**form)
-        except ValidationError as e:
-            for err in e.errors():
-                if err["type"].startswith("type_error"):
-                    form[err["loc"][0]] = request.form.get(err["loc"][0])
-            try:
-                result = TestForm(**form)
-            except ValidationError as e:
-                print(e.errors())
-                return text("出错了", status=500)
-            else:
-                return json(result.json(exclude_none=True))
-        else:
-            return json(result.json(exclude_none=True))
+        # from copy import deepcopy
+        # form = deepcopy(request.form)
+        # try:
+        #     result = TestForm(**form)
+        # except ValidationError as e:
+        #     for err in e.errors():
+        #         if err["type"].startswith("type_error"):
+        #             form[err["loc"][0]] = request.form.get(err["loc"][0])
+        #     try:
+        #         result = TestForm(**form)
+        #     except ValidationError as e:
+        #         return json(e.json(), status=500)
+        #     else:
+        #         return json(result.json(exclude_none=True))
+        # else:
+        #     return json(result.json(exclude_none=True))
+        result = TestForm.parse_sanic_form(request.form)
+        return json(result.json())
 
 
 app.add_route(TestFormView.as_view(), "/form-test", ctx_csrf=True, name="form_test")  # 针对类视图的csrf保护
