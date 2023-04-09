@@ -38,7 +38,7 @@ class BaseConifg(Config):
     MOTD: bool = True  # 是否在启动时展示 MOTD 信息
     MOTD_DISPLAY: Dict[str, str] = {}  # 键/值对显示 MOTD 中的附加任意数据
     # Session配置
-    CUSTOM_EXPIRE_SECOND: int = 1800  # session过期时间,单位秒
+    CUSTOM_SESSION_EXPIRE_SECOND: int = 1800  # session过期时间,单位秒
     # Redis配置
     CUSTOM_REDIS_URL: str = os.getenv("MY_APP_REDIS_URL", "redis://127.0.0.1")  # redis的url
     CUSTOM_REDIS_PSW: str = os.getenv("MY_APP_REDIS_PSW", "123456")  # redis的password
