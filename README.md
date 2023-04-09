@@ -1,3 +1,3 @@
-# sanic_portal
+# Sanic Portal
 ### 一个多站点CMS服务
-### 基于sanic_mtv
+### 基于Sanic More
