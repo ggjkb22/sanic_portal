@@ -1,0 +1,43 @@
+{% extends "admin/base.html" %}
+
+{% block title %}
+    用户登录
+{% endblock title %}
+
+{% block body %}
+    <div id="dig" >
+        <p>用户名:<input type="text" id="username"></p>
+        <p>密码:<input type="text" id="password" type="password"></p>
+        <input id="csrf_token" type="hidden" name="csrf_token" value="{{ csrf }}">
+    </div>
+    <div id="login-btn">
+        <button>登录</button>
+    </div>
+    
+{% endblock body %}
+
+{% block endjs %}
+<script>
+    $(function(){
+        $("#dig").dialog({
+            title: "用户登录",
+            width: 290,
+            height: 176,
+            modal: true,
+            buttons: "#login-btn",
+            iconCls: "icon-tip",
+            cls: "cl",
+        });
+        $("#login-btn").linkbutton({
+            width: 80,
+            iconCls: "icon-ok",
+            onClick: function(){
+                $.messager.progress({
+                    text: "正在登录中",
+                })
+            },
+        });
+    });
+</script>
+{% endblock endjs %}
+

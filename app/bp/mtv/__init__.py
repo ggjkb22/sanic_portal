@@ -7,9 +7,10 @@ from app.exception import register_mtv_error_handler
 from app.middles import register_mtv_middles
 from app.extends import register_session_extends
 from app.bp.form_test import ft
+from app.bp.auth import auth_bp
 
 
-mtv = Blueprint.group(ft, url_prefix="/mtv")
+mtv = Blueprint.group(ft, auth_bp, url_prefix="/mtv")
 
 # 注册MTV蓝图组全局错误验证处理器
 register_mtv_error_handler(mtv)
