@@ -16,6 +16,7 @@ Jinja2==3.1.2
 MarkupSafe==2.1.2
 multidict==6.0.4
 orjson==3.8.7
+Pillow==9.5.0
 pycparser==2.21
 pydantic==1.10.6
 pypika-tortoise==0.1.6

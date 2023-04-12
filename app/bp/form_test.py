@@ -7,8 +7,8 @@ from sanic.views import HTTPMethodView
 from app.template import jinja2_async_render
 from app.verify.test import TestForm
 
-
 ft = Blueprint("ft", url_prefix="/ft")
+
 
 # 类视图测试
 class TestFormView(HTTPMethodView):
@@ -32,6 +32,6 @@ class TestFormView(HTTPMethodView):
             }
             return await jinja2_async_render("aaa/test.html", temp_ctx)
         return json(data.json())
-        
+
 
 ft.add_route(TestFormView.as_view(), "/form-test/<test_field:str>", ctx_csrf=True, name="form_test")  # 针对类视图的csrf保护

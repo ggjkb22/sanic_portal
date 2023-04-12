@@ -8,6 +8,7 @@
     <div id="dig" >
         <p>用户名:<input type="text" id="username"></p>
         <p>密码:<input type="text" id="password" type="password"></p>
+        <img src="{{ captcha_bs64 }}" alt="验证码" width="100px">
         <input id="csrf_token" type="hidden" name="csrf_token" value="{{ csrf }}">
     </div>
     <div id="login-btn">
@@ -21,8 +22,8 @@
     $(function(){
         $("#dig").dialog({
             title: "用户登录",
-            width: 290,
-            height: 176,
+            width: 500,
+            height: 376,
             modal: true,
             buttons: "#login-btn",
             iconCls: "icon-tip",
