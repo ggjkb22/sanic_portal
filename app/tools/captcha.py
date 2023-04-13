@@ -16,10 +16,13 @@ custom_config = get_config()
 class GenerateCaptcha:
     """图形验证码生成类"""
 
-    def __init__(self, width: int = 180, height: int = 60, length: int = 4):
+    def __init__(self, width: int = custom_config.CUSTOM_CAPTCHA_WIDTH,
+                 height: int = custom_config.CUSTOM_CAPTCHA_HEIGHT, length: int = custom_config.CUSTOM_CAPTCHA_LENGTH,
+                 font: str = custom_config.CUSTOM_CAPTCHA_FONT):
         self.width = width
         self.height = height
         self.length = length
+        self.font = font
         self.char_list = string.ascii_uppercase + string.digits
 
     def _generate_char(self) -> str:
@@ -36,7 +39,7 @@ class GenerateCaptcha:
         return random.randint(0, 255), random.randint(0, 255), random.randint(0, 255)
 
     def _generate_image(self) -> None:
-        font = ImageFont.truetype(f"{custom_config.CUSTOM_STATIC_PATH}/fonts/deja.ttf", 40)
+        font = ImageFont.truetype(self.font, 40)
         self.image = Image.new('RGB', (self.width, self.height), (255, 255, 255))
         draw = ImageDraw.Draw(self.image)
         self._generate_char()
