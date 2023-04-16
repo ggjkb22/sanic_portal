@@ -6,6 +6,7 @@ import random
 import io
 import base64
 import string
+import asyncio
 from typing import Tuple
 from PIL import Image, ImageDraw, ImageFont
 from app.conf import get_config
@@ -50,7 +51,7 @@ class GenerateCaptcha:
         for x in range(random.randint(200, 600)):
             draw.point(self._random_point(), fill=(0, 0, 0))
 
-    def to_base64(self) -> (str, bytes):
+    def to_base64(self) -> Tuple[str, bytes]:
         self._generate_image()
         buffered = io.BytesIO()
         self.image.save(buffered, format="PNG")
@@ -58,6 +59,13 @@ class GenerateCaptcha:
         return self.char_res, bs64_str
 
 
-def get_captcha_base64():
-    """获取图形验证码base64的工厂函数"""
+def get_captcha_base64() -> Tuple[str, bytes]:
+    """生成图形验证码base64的工厂函数"""
     return GenerateCaptcha().to_base64()
+
+
+async def aget_captcha_base64() -> Tuple[str, bytes]:
+    """异步化生成图形验证码base64的工厂函数"""
+    coro = asyncio.to_thread(get_captcha_base64)
+    return await asyncio.create_task(coro)
+

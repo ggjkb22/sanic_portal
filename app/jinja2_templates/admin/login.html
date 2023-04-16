@@ -1,44 +1,86 @@
-{% extends "admin/base.html" %}
+{% extends 'base.html' %}
 
 {% block title %}
     用户登录
 {% endblock title %}
 
+{% block head_css %}
+<link href="{{ request.url_for('static', filename='dwz/themes/css/login.css') }}" rel="stylesheet" type="text/css" />
+{% endblock head_css %}
+
+{% block head_js %}
+<!--[if lt IE 9]><script src="{{ request.url_for('static', filename='dwz/js/speedup.js') }}" type="text/javascript"></script>
+<script src="{{ request.url_for('static', filename='dwz/js/jquery-1.12.4.js') }}" type="text/javascript"></script><![endif]-->
+<!--[if gte IE 9]><!--><script src="{{ request.url_for('static', filename='dwz/js/jquery-3.4.1.js') }}" type="text/javascript"></script><!--<![endif]-->
+{% endblock head_js %}
+
 {% block body %}
-    <div id="dig" >
-        <p>用户名:<input type="text" id="username"></p>
-        <p>密码:<input type="text" id="password" type="password"></p>
-        <img src="{{ captcha_bs64 }}" alt="验证码" width="100px">
-        <input id="csrf_token" type="hidden" name="csrf_token" value="{{ csrf }}">
+<div id="login">
+    <div id="login_header">
+        <h1 class="login_logo">
+            <a href="#"><img src="{{ request.url_for('static', filename='dwz/themes/default/images/login_logo.gif') }}" /></a>
+        </h1>
+        <div class="login_headerContent">
+            <div class="navList">
+                <ul>
+                    <li><a href="#">首页展示</a></li>
+                    <li><a href="#">反馈</a></li>
+                    <li><a href="#" target="_blank">帮助</a></li>
+                </ul>
+            </div>
+            <h2 class="login_title"><img src="{{ request.url_for('static', filename='dwz/themes/default/images/login_title.png') }}" /></h2>
+        </div>
     </div>
-    <div id="login-btn">
-        <button>登录</button>
+    <div id="login_content">
+        <div class="loginForm">
+            <form action="{{ request.url_for('auth.login') }}" method="post">
+                <p>
+                    <label>用户名：</label>
+                    <input type="text" name="username" size="16" class="login_input" />
+                </p>
+                <p>
+                    <label>密码：</label>
+                    <input type="password" name="password" size="16 class="login_input" />
+                </p>
+                <p>
+                    <label>验证码：</label>
+                    <input class="code" type="text" size="16" />
+                    <span><img id="captcha" src="{{ captcha_bs64 }}" alt="验证码" width="141" height="50" /></span>
+                </p>
+                <p>
+                    <input type="text" name="csrf_token" value="{{ csrf_token }}" hidden>
+                </p>
+                <div class="login_bar">
+                    <input class="sub" type="submit" value=" " />
+                </div>
+            </form>
+        </div>
+        <div class="login_banner"><img src="{{ request.url_for('static', filename='dwz/themes/default/images/login_banner.jpg') }}" /></div>
+        <div class="login_main">
+            <ul class="helpList">
+                <li><a href="#">用户注册</a></li>
+                <li><a href="#">忘记密码</a></li>
+            </ul>
+        </div>
     </div>
-    
+    <div id="login_footer">
+        Copyright &copy; 2023 for Qian.
+    </div>
+</div>
 {% endblock body %}
 
-{% block endjs %}
+{% block body_end_js %}
 <script>
     $(function(){
-        $("#dig").dialog({
-            title: "用户登录",
-            width: 500,
-            height: 376,
-            modal: true,
-            buttons: "#login-btn",
-            iconCls: "icon-tip",
-            cls: "cl",
-        });
-        $("#login-btn").linkbutton({
-            width: 80,
-            iconCls: "icon-ok",
-            onClick: function(){
-                $.messager.progress({
-                    text: "正在登录中",
-                })
-            },
+        $("#captcha").click(function(){
+            var this_self = $(this);
+            $.getJSON("{{ request.url_for('auth.captcha') }}",function(res_data, status){
+                if (status == "success"){
+                    this_self.attr("src", res_data["data"]["captcha_bs64"])
+                };
+            });
         });
     });
 </script>
-{% endblock endjs %}
+{% endblock body_end_js %}
 
