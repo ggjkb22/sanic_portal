@@ -5,7 +5,6 @@
 from uuid import uuid4
 from sanic.request import Request
 from app.exception.csrf_exception import MtvCsrfValidateException
-from sanic import text
 
 
 async def mtv_csrf_protect(request: Request):

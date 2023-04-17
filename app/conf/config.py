@@ -44,13 +44,16 @@ class BaseConifg(Config):
     CUSTOM_STATIC_PATH: str = f"{os.getcwd()}/app/static"
     # Session配置
     CUSTOM_SESSION_EXPIRE_SECOND: int = 10  # session过期时间,单位秒
+    # 请求响应超时时间配置
+    REQUEST_TIMEOUT: str = 30
+    RESPONSE_TIMEOUT: str = 30
     # 验证码配置
     CUSTOM_CAPTCHA_WIDTH: int = 180  # 验证码宽度
     CUSTOM_CAPTCHA_HEIGHT: int = 60  # 验证码高度
     CUSTOM_CAPTCHA_LENGTH: int = 4  # 验证码字符个数
     CUSTOM_CAPTCHA_FONT: str = f"{CUSTOM_STATIC_PATH}/fonts/deja.ttf"  # 验证码字体
     # Redis配置
-    CUSTOM_REDIS_HOST: str = "192.168.6.128"
+    CUSTOM_REDIS_HOST: str = "127.0.0.1"
     CUSTOM_REDIS_URL: str = f"redis://{CUSTOM_REDIS_HOST}"  # redis的url
     CUSTOM_REDIS_PSW: str = os.getenv("MY_APP_REDIS_PSW", "123456")  # redis的password
     CUSTOM_REDIS_PORT: int = 16379
@@ -60,7 +63,7 @@ class BaseConifg(Config):
     CUSTOM_JINJA2_TEM_PATH: str = f"{os.getcwd()}/app/jinja2_templates"
     # Tortoise-ORM 配置
     CUSTOM_ORM_ENGINE: str = "tortoise.backends.mysql"  # ORM引擎
-    CUSTOM_ORM_HOST: str = "192.168.6.128"
+    CUSTOM_ORM_HOST: str = "127.0.0.1"
     CUSTOM_ORM_PORT: int = 13306
     CUSTOM_ORM_USER: str = os.getenv("MY_APP_ORM_USER", "username")
     CUSTOM_ORM_PSW: str = os.getenv("MY_APP_ORM_PSW", "123456")
