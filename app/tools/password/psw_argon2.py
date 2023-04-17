@@ -1,6 +1,6 @@
 # Author: Q
 # Date:   2023-4-16
-# Desc:   密码哈希与验证(argon2)
+# Desc:   argon2
 
 import asyncio
 from argon2 import PasswordHasher

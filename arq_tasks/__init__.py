@@ -3,8 +3,8 @@
 # Desc:   异步队列测试
 
 
-from app.arq_tasks import arq_redis_settings
-from app.tools.psw_bcrypt import arq_hash_psw, arq_checkout_psw
+from app.conf import get_config
+from app.tools.password.psw_bcrypt import ahash_psw, acheckout_psw
 
 
 async def startup(ctx):
@@ -16,7 +16,7 @@ async def shutdown(ctx):
 
 
 class WorkerSettings:
-    redis_settings = arq_redis_settings
-    functions = [arq_hash_psw, arq_checkout_psw]
+    redis_settings = get_config().CUSTOM_ARQ_REDIS_SETTINGS
+    functions = [ahash_psw, acheckout_psw]
     on_startup = startup
     on_shutdown = shutdown

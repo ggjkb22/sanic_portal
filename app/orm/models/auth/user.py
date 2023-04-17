@@ -4,7 +4,7 @@
 
 from tortoise import fields
 from app.orm.models.base import AbstractPKModel, MixinTimeFiled
-from app.tools.psw_bcrypt import *
+from app.tools.password.psw_bcrypt import *
 
 
 class User(AbstractPKModel, MixinTimeFiled):

@@ -1,19 +1,21 @@
 # Author: Q
 # Date:   2023-4-16
-# Desc:   密码哈希与验证(Bcrypt)
+# Desc:   Bcrypt
 
 import bcrypt
 import asyncio
+from app.conf import get_config
 
 
 __all__ = [
     "hash_psw", "checkout_psw", "ahash_psw", "acheckout_psw"
 ]
 
+custom_config = get_config()
+salt = bcrypt.gensalt(rounds=custom_config.CUSTOM_BCRYPT_ROUNDS)
 
 def hash_psw(psw: str) -> str:
     """对密码进行hash"""
-    salt = bcrypt.gensalt(rounds=8)
     hashed = bcrypt.hashpw(psw.encode(), salt)
     return hashed.decode()
 
@@ -33,13 +35,3 @@ async def acheckout_psw(psw: str, hashed_psw: str) -> bool:
     """异步化密码校验"""
     coro = asyncio.to_thread(checkout_psw, psw=psw, hashed_psw=hashed_psw)
     return await asyncio.create_task(coro)
-
-
-async def arq_hash_psw(ctx, psw: str) -> str:
-    """给arq调用的hash_psw"""
-    return hash_psw(psw)
-
-
-async def arq_checkout_psw(ctx, psw: str, hashed_psw: str) -> bool:
-    """给arq调用的checkout_psw"""
-    return checkout_psw(psw, hashed_psw)

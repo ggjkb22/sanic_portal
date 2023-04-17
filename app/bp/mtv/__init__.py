@@ -6,7 +6,7 @@ from sanic import Blueprint
 from app.exception import register_mtv_error_handler
 from app.middles import register_mtv_middles
 from app.extends import register_session_extends
-from app.bp.auth import auth_bp
+from .auth import auth_bp
 
 
 mtv = Blueprint.group(auth_bp, url_prefix="/mtv")

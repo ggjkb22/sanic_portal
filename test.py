@@ -4,7 +4,7 @@
 
 
 from app.arq_tasks import arq_redis_settings
-from app.tools.psw_bcrypt import hash_psw, checkout_psw
+from app.tools.password import hash_psw, checkout_psw
 
 async def startup(ctx):
     print("异步队列开始")
