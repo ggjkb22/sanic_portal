@@ -3,7 +3,9 @@
 # Desc:   自定义CSRF异常类
 
 from sanic.exceptions import SanicException
-from sanic import Request, json
+from sanic import Request, redirect
+
+
 
 
 class MtvCsrfValidateException(SanicException):
@@ -14,4 +16,5 @@ class MtvCsrfValidateException(SanicException):
     @staticmethod
     async def error_handler(request: Request, exception: SanicException):
         """CSRF验证失败异常处理"""
-        return json({"code": exception.status_code, "msg": exception.message}, status=exception.status_code)
+
+        return redirect(request.url_for("auth.login"))

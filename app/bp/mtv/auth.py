@@ -8,6 +8,7 @@ from sanic.views import HTTPMethodView
 from app.template import jinja2_async_render
 from app.tools.captcha import aget_captcha_base64
 from app.tools.password.psw_bcrypt import *
+from app.verify.auth import LoginForm
 
 
 auth_bp = Blueprint("auth", url_prefix="/auth")
@@ -15,18 +16,26 @@ auth_bp = Blueprint("auth", url_prefix="/auth")
 
 class LoginView(HTTPMethodView):
     """用户登录视图"""
-
-    async def get(self, request: Request):
-        # asyncio.to_thread 内部其实是执行 loop.run_in_executor(None,func)
+    async def get_method_ctx(self, request: Request):
         request.ctx.session["captcha_str"], bs64_str = await aget_captcha_base64()
         temp_ctx = {
             "request": request,
             "csrf_token": request.ctx.session["csrf_token"],
             "captcha_bs64": bs64_str,
         }
+        return temp_ctx
+
+    async def get(self, request: Request):
+        # asyncio.to_thread 内部其实是执行 loop.run_in_executor(None,func)
+        temp_ctx = await self.get_method_ctx(request=request)
         return await jinja2_async_render("admin/login.html", temp_ctx)
 
     async def post(self, request: Request):
+        res, data = LoginForm.validate_sanic_form(request.form)
+        if not res:
+            temp_ctx = await self.get_method_ctx(request=request)
+            temp_ctx.update({"error": tuple(data.values())[0]})
+            return await jinja2_async_render("admin/login.html", temp_ctx)
         return json({"form": request.form})
 
 

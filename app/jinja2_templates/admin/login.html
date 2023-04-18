@@ -12,6 +12,7 @@
 <!--[if lt IE 9]><script src="{{ request.url_for('static', filename='dwz/js/speedup.js') }}" type="text/javascript"></script>
 <script src="{{ request.url_for('static', filename='dwz/js/jquery-1.12.4.js') }}" type="text/javascript"></script><![endif]-->
 <!--[if gte IE 9]><!--><script src="{{ request.url_for('static', filename='dwz/js/jquery-3.4.1.js') }}" type="text/javascript"></script><!--<![endif]-->
+<script src="{{ request.url_for('static', filename='dwz/js/jquery.validate.js') }}" type="text/javascript"></script>
 {% endblock head_js %}
 
 {% block body %}
@@ -40,16 +41,19 @@
                 </p>
                 <p>
                     <label>密码：</label>
-                    <input type="password" name="password" size="16 class="login_input" />
+                    <input type="password" name="password" size="16" class="login_input" />
                 </p>
                 <p>
                     <label>验证码：</label>
-                    <input class="code" type="text" size="16" />
+                    <input class="code" type="text" size="16" /><br>
                     <span><img id="captcha" src="{{ captcha_bs64 }}" alt="验证码" width="141" height="50" /></span>
                 </p>
                 <p>
                     <input type="text" name="csrf_token" value="{{ csrf_token }}" hidden>
                 </p>
+                {% if error %}
+                <p style="color: red">{{ error }}</p>
+                {% endif %}
                 <div class="login_bar">
                     <input class="sub" type="submit" value=" " />
                 </div>
@@ -80,6 +84,7 @@
                 };
             });
         });
+        window.history.replaceState(null, null, window.location.href);
     });
 </script>
 {% endblock body_end_js %}

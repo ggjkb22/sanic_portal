@@ -88,7 +88,7 @@ class BaseConifg(Config):
         "apps": {
             # 配置模型的相对位置,orm会自动进行查找
             "all_models": {
-                "models": ["app.orm.models.auth", "app.orm.models.article"],
+                "models": ["app.orm.models.auth", "aerich.models"],
                 "default_connection": "master",
             },
         },
