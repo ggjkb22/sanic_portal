@@ -12,7 +12,9 @@ ValidateModel = TypeVar("ValidateModel", bound="SanicFormBaseModel")
 
 
 class SanicFormBaseModel(BaseModel):
-    """可用于解析sanic表单的pydantic基础类"""
+    """可用于解析sanic表单的pydantic基础类
+    1. 子类编写字段时,请务必使用Field的description进行备注。
+    """
     @classmethod
     def validate_sanic_form(cls: Type[ValidateModel], sanic_form: RequestParameters) -> Tuple[bool, Union[ValidateModel, Dict[str, str]]]:
         """解析sanic的form"""
@@ -30,9 +32,8 @@ class SanicFormBaseModel(BaseModel):
                 err_res = {}
                 properties = cls.schema()["properties"]
                 for err in again_e.errors():
-                    print(err)
                     tmp_err_field = err["loc"][0]
-                    err_res[tmp_err_field] = f"{properties[tmp_err_field]['description']}: {err['msg']}"
+                    err_res[tmp_err_field] = f"{properties[tmp_err_field]['description']}{err['msg']}"
                 return False, err_res
             else:
                 return True, again_result 

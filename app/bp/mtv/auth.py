@@ -10,12 +10,12 @@ from app.tools.captcha import aget_captcha_base64
 from app.tools.password.psw_bcrypt import *
 from app.verify.auth import LoginForm
 
-
 auth_bp = Blueprint("auth", url_prefix="/auth")
 
 
 class LoginView(HTTPMethodView):
     """用户登录视图"""
+
     async def get_method_ctx(self, request: Request):
         request.ctx.session["captcha_str"], bs64_str = await aget_captcha_base64()
         temp_ctx = {
@@ -60,25 +60,25 @@ class CaptchaView(HTTPMethodView):
 auth_bp.add_route(CaptchaView.as_view(), "/captcha", ctx_csrf=True, name="captcha")
 
 
-class TestView(HTTPMethodView):
-    """测试视图"""
-
-    async def get(self, request: Request):
-        a = hash_psw("12345")
-        res = checkout_psw("123456", a)
-        return json({"result": res})
-
-
-auth_bp.add_route(TestView.as_view(), "/test", ctx_csrf=True, name="test")
-
-
-class ATestView(HTTPMethodView):
-    """异步测试视图"""
-
-    async def get(self, request: Request):
-        a = await ahash_psw("12345")
-        res = await acheckout_psw("123456", a)
-        return json({"result": res})
-
-
-auth_bp.add_route(ATestView.as_view(), "/atest", ctx_csrf=True, name="atest")
+# class TestView(HTTPMethodView):
+#     """测试视图"""
+#
+#     async def get(self, request: Request):
+#         a = hash_psw("12345")
+#         res = checkout_psw("123456", a)
+#         return json({"result": res})
+#
+#
+# auth_bp.add_route(TestView.as_view(), "/test", ctx_csrf=True, name="test")
+#
+#
+# class ATestView(HTTPMethodView):
+#     """异步测试视图"""
+#
+#     async def get(self, request: Request):
+#         a = await ahash_psw("12345")
+#         res = await acheckout_psw("123456", a)
+#         return json({"result": res})
+#
+#
+# auth_bp.add_route(ATestView.as_view(), "/atest", ctx_csrf=True, name="atest")
