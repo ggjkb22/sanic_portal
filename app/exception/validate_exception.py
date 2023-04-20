@@ -9,4 +9,3 @@ class XssProtectError(PydanticValueError):
     """Xss验证失败异常类"""
     code: str = "custom.xss_protect"
     msg_template: str = "{_hello}, 内容存在Xss风险!"
-

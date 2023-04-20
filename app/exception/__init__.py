@@ -6,7 +6,6 @@ from typing import Union
 from sanic import Sanic, Blueprint
 from pydantic import ValidationError
 from .csrf_exception import MtvCsrfValidateException
-from .verify_exception import mtv_verify_error_handler
 
 
 def register_mtv_error_handler(app: Union[Sanic, Blueprint]):
@@ -14,6 +13,3 @@ def register_mtv_error_handler(app: Union[Sanic, Blueprint]):
     # CSRF 验证错误处理
     # app.error_handler.add(MtvCsrfValidateException, MtvCsrfValidateException.error_handler) # 蓝图组不支持error_handler
     app.exception(MtvCsrfValidateException)(MtvCsrfValidateException.error_handler)
-
-    # Pydantic 验证错误处理(不好用,停用)
-    # app.error_handler.add(ValidationError, mtv_verify_error_handler)

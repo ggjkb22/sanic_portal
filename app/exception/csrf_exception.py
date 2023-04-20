@@ -4,14 +4,14 @@
 
 from uuid import uuid4
 from sanic.exceptions import SanicException
-from sanic import Request, redirect
-from app.template import jinja2_async_render
+from sanic import Request
+from app.tools.template import jinja2_async_render
 from app.tools.captcha import aget_captcha_base64
 
 
 class MtvCsrfValidateException(SanicException):
     """MTV模式下的CSRF验证失败异常类"""
-    status_code = 403
+    status_code = 400
     message = "CsrfToken 验证失败"
 
     @staticmethod
@@ -24,7 +24,6 @@ class MtvCsrfValidateException(SanicException):
             "request": request,
             "csrf_token": csrf_token,
             "captcha_bs64": bs64_str,
-            "error": "Token过期，请重新登陆"
+            "error": "Token验证失败, 请重新登录",
         }
-        # return redirect(request.url_for("auth.login"))
         return await jinja2_async_render("admin/login.html", ctx=temp_ctx)

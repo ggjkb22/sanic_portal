@@ -12,7 +12,7 @@ from pydantic import ValidationError
 from app.conf import get_config
 from app.orm import TOrmSerialize
 from app.orm.models.auth import *
-from app.verify.auth import LoginForm
+from app.verify.form.auth import LoginForm
 
 # 获取应用全局配置
 custom_config = get_config()
@@ -77,8 +77,11 @@ def testdb():
         #     "parent_category")
         # b = await c.from_torm_queryset(category_query_set)
         # print(b["__root__"])
-        LoginForm.validate_sanic_form()
-
+        await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
+        user = await User.get_or_none(pk=1)
+        uc = TOrmSerialize(User, include=("is_disable", "id", "username", "password", "groups"))
+        res = await uc.from_torm_instance(user)
+        print(res)
     run_async(inner())
 
 

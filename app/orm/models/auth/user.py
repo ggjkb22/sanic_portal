@@ -6,6 +6,7 @@ from tortoise import fields
 from app.orm.models.base import AbstractPKModel, MixinTimeFiled
 from app.tools.password.psw_bcrypt import *
 
+__all__ = ["User", "Group", "UserGroupRel"]
 
 class User(AbstractPKModel, MixinTimeFiled):
     """
