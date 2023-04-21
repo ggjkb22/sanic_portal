@@ -1,17 +1,15 @@
 # Author: Q
 # Date:   2023-4-8
-# Desc:   用户认证测试蓝图
+# Desc:   用户认证蓝图
 
 from typing import Dict, Any
-from sanic import Blueprint, Request, json
+from sanic import Blueprint, Request, json, redirect
 from sanic.views import HTTPMethodView
 from app.tools.template import jinja2_async_render
 from app.tools.captcha import aget_captcha_base64
-from app.tools.password.psw_bcrypt import *
 from app.tools.csrf_protect import generate_csrf_token
 from app.verify.form.auth import LoginForm
-from app.orm.models.auth import *
-from app.orm.utils import TOrmSerialize
+from app.orm.models.auth import User
 
 auth_bp = Blueprint("auth", url_prefix="/auth")
 
@@ -34,11 +32,15 @@ class LoginView(HTTPMethodView):
 
     async def get(self, request: Request):
         """获取登录表单页面"""
+        if request.ctx.session.get("current_user") is not None:
+            return redirect(request.url_for("admin.index"))
         temp_ctx = await self._get_method_ctx(request=request)
         return await jinja2_async_render("admin/login.html", temp_ctx)
 
     async def post(self, request: Request):
         """验证登录表单"""
+        if request.ctx.session.get("current_user") is not None:
+            return redirect(request.url_for("admin.index"))
         res, data = LoginForm.validate_sanic_form(request)
         if not res or data.captcha.lower() != request.ctx.session["captcha_str"].lower():
             temp_ctx = await self._get_method_ctx(request=request)
@@ -54,13 +56,10 @@ class LoginView(HTTPMethodView):
             else:
                 # 如果账号密码验证成功,则将当前用户ID写入session
                 request.ctx.session["current_user"] = user.pk
-                print(user)
-                u_serialize = TOrmSerialize(User)
-                res = await u_serialize.from_torm_instance(user)
-                return json(res)
+                return redirect(request.url_for("admin.index"))
 
 
-auth_bp.add_route(LoginView.as_view(), "/login", name="login")  # 针对类视图的csrf保护
+auth_bp.add_route(LoginView.as_view(), "/login", name="login")
 
 
 class CaptchaView(HTTPMethodView):
@@ -79,27 +78,3 @@ class CaptchaView(HTTPMethodView):
 
 
 auth_bp.add_route(CaptchaView.as_view(), "/captcha", name="captcha")
-
-
-# class TestView(HTTPMethodView):
-#     """测试视图"""
-#
-#     async def get(self, request: Request):
-#         a = hash_psw("12345")
-#         res = checkout_psw("123456", a)
-#         return json({"result": res})
-#
-#
-# auth_bp.add_route(TestView.as_view(), "/test", name="test")
-#
-#
-# class ATestView(HTTPMethodView):
-#     """异步测试视图"""
-#
-#     async def get(self, request: Request):
-#         a = await ahash_psw("12345")
-#         res = await acheckout_psw("123456", a)
-#         return json({"result": res})
-#
-#
-# auth_bp.add_route(ATestView.as_view(), "/atest", name="atest")

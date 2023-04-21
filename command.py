@@ -10,7 +10,7 @@ from tortoise.transactions import atomic, in_transaction
 from tortoise.contrib.pydantic import pydantic_model_creator, pydantic_queryset_creator
 from pydantic import ValidationError
 from app.conf import get_config
-from app.orm import TOrmSerialize
+from app.orm import t_instance_serialize, t_queryset_serialize
 from app.orm.models.auth import *
 from app.verify.form.auth import LoginForm
 
@@ -78,9 +78,12 @@ def testdb():
         # b = await c.from_torm_queryset(category_query_set)
         # print(b["__root__"])
         await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
-        user = await User.get_or_none(pk=1)
-        uc = TOrmSerialize(User, include=("is_disable", "id", "username", "password", "groups"))
-        res = await uc.from_torm_instance(user)
+        # user = User(username="qrj", description="测试管理员")
+        # await user.set_psw("hello_qrj")
+        # await user.save()
+        # user = await User.get_or_none(pk=1)
+        # res = await t_instance_serialize(User, user, exclude=("hashed_psw",))
+        res = await t_queryset_serialize(User, User.all(), exclude=("hashed_psw", ))
         print(res)
     run_async(inner())
 

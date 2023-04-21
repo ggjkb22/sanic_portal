@@ -8,6 +8,7 @@ from app.tools.password.psw_bcrypt import *
 
 __all__ = ["User", "Group", "UserGroupRel"]
 
+
 class User(AbstractPKModel, MixinTimeFiled):
     """
     权限验证系统用户模型
@@ -18,22 +19,24 @@ class User(AbstractPKModel, MixinTimeFiled):
     description = fields.CharField(max_length=300, null=True, description='备注')
     is_disable = fields.BooleanField(default=False, null=False, description='是否禁用')
 
+    # 与Group多对多关系
     groups = fields.ManyToManyField("all_models.Group", related_name="users", null=True, through="auth_user_group_rel",
                                     forward_key="group_id", backward_key="user_id", description="用户的用户组")
+    user_group_rel: fields.ReverseRelation["UserGroupRel"]  # 与auth_user_group_rel中间表一对多关系
 
     class Meta:
         table = 'auth_user'
         table_description = '权限系统中的用户数据模型'
         ordering = ('id',)
 
-    async def set_psw(self, value: str, _async:bool=True):
+    async def set_psw(self, value: str, _async: bool = True):
         """异步设置密码hash"""
         if _async:
             self.hashed_psw = await ahash_psw(value)
             return
         self.hashed_psw = hash_psw(value)
 
-    async def check_psw(self, value: str, _async: bool=True) -> bool:
+    async def check_psw(self, value: str, _async: bool = True) -> bool:
         """验证密码"""
         if _async:
             return await acheckout_psw(value, self.hashed_psw)
@@ -47,8 +50,9 @@ class Group(AbstractPKModel, MixinTimeFiled):
     """
     name = fields.CharField(max_length=50, unique=True, null=False, index=True, description="用户组名")
     description = fields.CharField(max_length=300, null=True, description="备注")
-    
-    users: fields.ManyToManyRelation["all_models.User"]
+
+    users: fields.ManyToManyRelation["User"]  # 与User多对多关系
+    user_group_rel: fields.ReverseRelation["UserGroupRel"]  # 与auth_user_group_rel中间表一对多关系
 
     class Meta:
         table = 'auth_group'
@@ -60,8 +64,9 @@ class UserGroupRel(AbstractPKModel):
     """User与Group多对多关联表"""
     user = fields.ForeignKeyField("all_models.User", related_name="user_group_rel", null=False,
                                   on_delete=fields.CASCADE, description="与用户关联的外键")
-    group = fields.ForeignKeyField("all_models.Group", related_name="user_group_rel", null=False, on_delete=fields.CASCADE,
-                                 description="与标签关联的外键")
+    group = fields.ForeignKeyField("all_models.Group", related_name="user_group_rel", null=False,
+                                   on_delete=fields.CASCADE,
+                                   description="与标签关联的外键")
     join_datetime = fields.DatetimeField(auto_now_add=True, description="用户加入用户组的时间")
 
     class Meta:
