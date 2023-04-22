@@ -10,6 +10,7 @@ from app.tools.captcha import aget_captcha_base64
 from app.tools.csrf_protect import generate_csrf_token
 from app.verify.form.auth import LoginForm
 from app.orm.models.auth import User
+from app.tools.state_check.login_state import logout_check
 
 auth_bp = Blueprint("auth", url_prefix="/auth")
 
@@ -32,15 +33,19 @@ class LoginView(HTTPMethodView):
 
     async def get(self, request: Request):
         """获取登录表单页面"""
-        if request.ctx.session.get("current_user") is not None:
-            return redirect(request.url_for("admin.index"))
+        # 登出状态检查
+        c_bool, res = await logout_check(request)
+        if not c_bool:
+            return res
         temp_ctx = await self._get_method_ctx(request=request)
         return await jinja2_async_render("admin/login.html", temp_ctx)
 
     async def post(self, request: Request):
         """验证登录表单"""
-        if request.ctx.session.get("current_user") is not None:
-            return redirect(request.url_for("admin.index"))
+        # 登出状态检查
+        c_bool, res = await logout_check(request)
+        if not c_bool:
+            return res
         res, data = LoginForm.validate_sanic_form(request)
         if not res or data.captcha.lower() != request.ctx.session["captcha_str"].lower():
             temp_ctx = await self._get_method_ctx(request=request)
@@ -55,11 +60,17 @@ class LoginView(HTTPMethodView):
                 return await jinja2_async_render("admin/login.html", temp_ctx)
             else:
                 # 如果账号密码验证成功,则将当前用户ID写入session
-                request.ctx.session["current_user"] = user.pk
+                request.ctx.session[request.app.config.CUSTOM_SESSION_CURRENT_USER] = user.pk
                 return redirect(request.url_for("admin.index"))
 
 
-auth_bp.add_route(LoginView.as_view(), "/login", name="login")
+class LogoutView(HTTPMethodView):
+    """用户登出视图"""
+
+    async def get(self, request: Request):
+        # 删除session中的current_user
+        del request.ctx.session[request.app.config.CUSTOM_SESSION_CURRENT_USER]
+        return redirect(request.url_for(request.app.config.CUSTOM_MTV_LOGIN_POINT))
 
 
 class CaptchaView(HTTPMethodView):
@@ -77,4 +88,8 @@ class CaptchaView(HTTPMethodView):
         return json(result)
 
 
+# 注册路由
+auth_bp.add_route(LoginView.as_view(), "/login", name="login")
+auth_bp.add_route(LogoutView.as_view(), "/logout", name="logout")
 auth_bp.add_route(CaptchaView.as_view(), "/captcha", name="captcha")
+

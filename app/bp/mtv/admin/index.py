@@ -7,16 +7,18 @@ from sanic.views import HTTPMethodView
 from app.orm import t_instance_serialize
 from app.orm.models.auth import User
 from app.tools.template import jinja2_async_render
+from app.tools.state_check.login_state import login_check
 
 
 class AdminIndexView(HTTPMethodView):
     """管理界面首页视图"""
 
     async def get(self, request: Request):
-        current_user = request.ctx.session.get("current_user")
-        if current_user is None:
-            return redirect(request.url_for("auth.login"))
-        user = await User.get_or_none(pk=current_user)
+        # 登录状态验证
+        c_bool, res = await login_check(request)
+        if not c_bool:
+            return res
+        user = await User.get_or_none(pk=res)
         res = await t_instance_serialize(User, user, exclude=("hashed_psw",), return_type="dict")
         temp_ctx = {
             "request": request,

@@ -19,16 +19,17 @@ HttpRes = TypeVar("HttpRes", bound="HTTPResponse")
 
 
 class AsyncJinja2:
-    """异步jinja2
-    @params
-    :jinja2_tem_path: 模板的位置
-    :jinja2_tem_format: 模板的格式
-    """
+    """异步jinja2"""
 
     def __init__(self,
                  jinja2_tem_path: str = custom_config.CUSTOM_JINJA2_TEM_PATH,
                  jinja2_tem_format: List[str] = custom_config.CUSTOM_JINJA2_TEM_FORMAT
                  ):
+        """
+        @params
+        :jinja2_tem_path: 模板的位置
+        :jinja2_tem_format: 模板的格式
+        """
         # 获取模板位置与模板格式
         self.jinja2_tem_path = jinja2_tem_path
         self.jinja2_tem_format = jinja2_tem_format
