@@ -5,6 +5,7 @@
 from sanic import Sanic
 from .orm_listeners import register_tortoise_orm
 from .arq_listeners import register_arq
+from .cache_listeners import register_cache
 
 
 def register_listener(app: Sanic):
@@ -13,6 +14,9 @@ def register_listener(app: Sanic):
     register_tortoise_orm(app)
 
     # 注册arq的redis连接池
-    app.register_listener(register_arq, "before_server_start")
+    register_arq(app)
+
+    # 注册缓存的redis连接池
+    register_cache(app)
 
     

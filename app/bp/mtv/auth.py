@@ -57,6 +57,7 @@ class LoginView(HTTPMethodView):
             else:
                 # 如果账号密码验证成功,则将当前用户ID写入session
                 request.ctx.session[request.app.config.CUSTOM_SESSION_CURRENT_USER] = user.pk
+                await request.app.ctx.cache_redis.set("test", "你好 世界")
                 return redirect(request.url_for("admin.index"))
 
 

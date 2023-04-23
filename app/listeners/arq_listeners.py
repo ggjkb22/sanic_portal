@@ -7,8 +7,10 @@ from arq import create_pool
 from app.conf import get_config
 
 
-async def register_arq(app: Sanic):
+def register_arq(app: Sanic):
     """创建arq的redis连接池"""
-    app.ctx.arq_redis = await create_pool(get_config().CUSTOM_ARQ_REDIS_SETTINGS)
+    @app.listener("before_server_start")
+    async def init_arq(app: Sanic):
+        app.ctx.arq_redis = await create_pool(get_config().CUSTOM_ARQ_REDIS_SETTINGS)
 
 
