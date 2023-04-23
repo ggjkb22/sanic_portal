@@ -15,10 +15,8 @@ class AdminIndexView(HTTPMethodView):
 
     async def get(self, request: Request):
         # 登录状态验证
-        c_bool, res = await login_check(request)
-        if not c_bool:
-            return res
-        user = await User.get_or_none(pk=res)
+        current_user = await login_check(request)
+        user = await User.get_or_none(pk=current_user)
         res = await t_instance_serialize(User, user, exclude=("hashed_psw",), return_type="dict")
         temp_ctx = {
             "request": request,

@@ -4,20 +4,20 @@
 
 from typing import Tuple, Union
 from sanic import Request, redirect, HTTPResponse
+from app.exception.login_state_exception import LoginCheckError, LogoutCheckError
 
 
-async def login_check(request: Request) -> Tuple[bool, Union[HTTPResponse, int]]:
+async def login_check(request: Request) -> int:
     """登录状态检查"""
     current_user = request.ctx.session.get(request.app.config.CUSTOM_SESSION_CURRENT_USER)
     if current_user is None:
-        return False, redirect(request.url_for(request.app.config.CUSTOM_MTV_LOGIN_POINT))
-    return True, current_user
+        raise LoginCheckError
+    return current_user
 
 
-async def logout_check(request: Request) -> Tuple[bool, Union[HTTPResponse, None]]:
+async def logout_check(request: Request):
     """登出状态检查"""
     current_user = request.ctx.session.get(request.app.config.CUSTOM_SESSION_CURRENT_USER)
     if current_user is not None:
-        return False, redirect(request.url_for(request.app.config.CUSTOM_MTV_ADMIN_INDEX_POINT))
-    return True, None
+        raise LogoutCheckError
 

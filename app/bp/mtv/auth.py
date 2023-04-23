@@ -10,7 +10,7 @@ from app.tools.captcha import aget_captcha_base64
 from app.tools.csrf_protect import generate_csrf_token
 from app.verify.form.auth import LoginForm
 from app.orm.models.auth import User
-from app.tools.state_check.login_state import logout_check
+from app.tools.state_check.login_state import logout_check, login_check
 
 auth_bp = Blueprint("auth", url_prefix="/auth")
 
@@ -34,18 +34,14 @@ class LoginView(HTTPMethodView):
     async def get(self, request: Request):
         """获取登录表单页面"""
         # 登出状态检查
-        c_bool, res = await logout_check(request)
-        if not c_bool:
-            return res
+        await logout_check(request)
         temp_ctx = await self._get_method_ctx(request=request)
         return await jinja2_async_render("admin/login.html", temp_ctx)
 
     async def post(self, request: Request):
         """验证登录表单"""
         # 登出状态检查
-        c_bool, res = await logout_check(request)
-        if not c_bool:
-            return res
+        await logout_check(request)
         res, data = LoginForm.validate_sanic_form(request)
         if not res or data.captcha.lower() != request.ctx.session["captcha_str"].lower():
             temp_ctx = await self._get_method_ctx(request=request)
@@ -68,6 +64,8 @@ class LogoutView(HTTPMethodView):
     """用户登出视图"""
 
     async def get(self, request: Request):
+        # 登录状态验证
+        await login_check(request)
         # 删除session中的current_user
         del request.ctx.session[request.app.config.CUSTOM_SESSION_CURRENT_USER]
         return redirect(request.url_for(request.app.config.CUSTOM_MTV_LOGIN_POINT))
