@@ -39,7 +39,7 @@
             DWZ.init("{{ request.url_for('static', filename='dwz/dwz.frag.xml') }}", {
                 //loginUrl: "login_dialog.html", loginTitle: "登录",	// 弹出登录对话框
                 loginUrl:"{{ request.url_for('auth.login') }}",	// 跳到登录页面
-                statusCode: {ok: 200, error: 300, timeout: 301}, //【可选】
+                statusCode: {ok: 200, error: 300, timeout: 301, notallow: 403,}, //【可选】
                 pageInfo: {
                     pageNum: "pageNum",
                     numPerPage: "numPerPage",
@@ -66,19 +66,12 @@
 			<div class="headerNav">
 				<a class="logo" href="http://j-ui.com">标志</a>
 				<ul class="nav">
-					<li id="switchEnvBox"><a href="javascript:">（<span>北京</span>）切换城市</a>
+					<li id="switchEnvBox"><a href="javascript:">您好, {{ user["username"] }}</a>
 						<ul>
-							<li><a href="sidebar_1.html">北京</a></li>
-							<li><a href="sidebar_2.html">上海</a></li>
-							<li><a href="sidebar_2.html">南京</a></li>
-							<li><a href="sidebar_2.html">深圳</a></li>
-							<li><a href="sidebar_2.html">广州</a></li>
-							<li><a href="sidebar_2.html">天津</a></li>
-							<li><a href="sidebar_2.html">杭州</a></li>
+							<li><a href="changepwd.html" target="dialog" width="600">修改密码</a></li>
+							<li><a href="{{ request.url_for('auth.logout') }}">退出登录</a></li>
 						</ul>
 					</li>
-					<li><a href="changepwd.html" target="dialog" width="600">设置</a></li>
-					<li><a href="{{ request.url_for('auth.logout') }}">退出</a></li>
 				</ul>
 				<ul class="themeList" id="themeList">
 					<li theme="default"><div class="selected">蓝色</div></li>
@@ -92,8 +85,8 @@
 
 			<div id="navMenu">
 				<ul>
-					<li class="selected"><a href="sidebar_1.html"><span>资讯管理</span></a></li>
-					<li><a href="sidebar_2.html"><span>订单管理</span></a></li>
+					<li class="selected"><a href="{{ request.url_for('admin.test') }}"><span>资讯管理</span></a></li>
+					<li><a href="{{ request.url_for('admin.test') }}?method=get" target="navTab"><span>订单管理</span></a></li>
 					<li><a href="sidebar_1.html"><span>产品管理</span></a></li>
 					<li><a href="sidebar_2.html"><span>会员管理</span></a></li>
 					<li><a href="sidebar_1.html"><span>服务管理</span></a></li>

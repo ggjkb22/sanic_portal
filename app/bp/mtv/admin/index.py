@@ -2,7 +2,7 @@
 # Date:   2023-4-8
 # Desc:   后台管理首页路由
 
-from sanic import Request, redirect
+from sanic import Request, redirect, json
 from sanic.views import HTTPMethodView
 from app.orm import t_instance_serialize
 from app.orm.models.auth import User
@@ -23,3 +23,15 @@ class AdminIndexView(HTTPMethodView):
             "user": res,
         }
         return await jinja2_async_render("admin/index.html", temp_ctx)
+
+
+class AdminTestView(HTTPMethodView):
+    async def post(self, request: Request):
+        res = {
+            "statusCode":"403",
+            "message":"这是个测试",
+            "navTabId":"",
+            "callbackType":"",
+            "forwardUrl":""
+        }
+        return json(res)
