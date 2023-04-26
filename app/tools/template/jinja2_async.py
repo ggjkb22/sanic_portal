@@ -43,7 +43,7 @@ class AsyncJinja2:
         )
 
     # 异步渲染函数
-    async def async_render(self, relative_path: str, ctx: Dict[str, Any], status: int = 200,
+    async def async_render(self, relative_path: str, ctx: Dict[str, Any] = {}, status: int = 200,
                            headers: Optional[Dict[str, str]] = None) -> HttpRes:
         """异步渲染模板
         @params

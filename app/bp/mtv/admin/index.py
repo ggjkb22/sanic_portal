@@ -26,12 +26,5 @@ class AdminIndexView(HTTPMethodView):
 
 
 class AdminTestView(HTTPMethodView):
-    async def post(self, request: Request):
-        res = {
-            "statusCode":"403",
-            "message":"这是个测试",
-            "navTabId":"",
-            "callbackType":"",
-            "forwardUrl":""
-        }
-        return json(res)
+    async def get(self, request: Request):
+        return await jinja2_async_render("admin/parts/test.html")
