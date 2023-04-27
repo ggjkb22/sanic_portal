@@ -8,6 +8,7 @@ from app.orm import t_instance_serialize
 from app.orm.models.auth import User
 from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
+from app.tools.csrf_protect import generate_csrf_token
 
 
 class AdminIndexView(HTTPMethodView):
@@ -16,6 +17,8 @@ class AdminIndexView(HTTPMethodView):
     async def get(self, request: Request):
         # 登录状态验证
         current_user = await login_check(request)
+        # 获取csrf_token
+        csrf_token = generate_csrf_token(request)
         user = await User.get_or_none(pk=current_user)
         res = await t_instance_serialize(User, user, exclude=("hashed_psw",), return_type="dict")
         temp_ctx = {
@@ -27,4 +30,9 @@ class AdminIndexView(HTTPMethodView):
 
 class AdminTestView(HTTPMethodView):
     async def get(self, request: Request):
-        return await jinja2_async_render("admin/parts/test.html")
+        return await jinja2_async_render("admin/parts/test.html", {"request": request})
+    
+
+class AdminFormTestView(HTTPMethodView):
+    async def get(self, request: Request):
+        return await jinja2_async_render("admin/parts/form.html")

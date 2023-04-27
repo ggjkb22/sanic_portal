@@ -17,7 +17,7 @@
 			tmBox$:"#calendar .tm", tmUp$:"#calendar .time .up", tmDown$:"#calendar .time .down",
 			close$:"#calendar .close", calIcon$:"a.inputDateButton",
 			main$:"#calendar .main", days$:"#calendar .days", dayNames$:"#calendar .dayNames",
-			clearBut$:"#calendar .clearBut", okBut$:"#calendar .okBut"
+			clearBut$:"#calendar .clearBut", okBut$:"#calendar .okBut", nowBut$:"#calendar .nowBut"
 		};
 
 		function changeTmMenu(sltClass){
@@ -234,6 +234,25 @@
 					}
 					
 					$this.val(dp.formatDate(date));
+					closeCalendar();
+				});
+				$(setting.nowBut$).click(function(){
+					function addZero(num) {
+						if (num < 10) {
+							return '0' + num.toString();
+						} else {
+							return num.toString();
+						}
+					};
+					var now = new Date();
+					var year = now.getFullYear();
+					var month = addZero(now.getMonth() + 1);
+					var date = addZero(now.getDate());
+					var hours = addZero(now.getHours());
+					var minutes = addZero(now.getMinutes());
+					var seconds = addZero(now.getSeconds());
+					var formattedDatetime = year + '-' + month + '-' + date + ' ' + hours + ':' + minutes + ':' + seconds;
+					$this.val(formattedDatetime);
 					closeCalendar();
 				});
 				$(document).bind("click", closeCalendar);

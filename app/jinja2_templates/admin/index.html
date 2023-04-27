@@ -31,9 +31,8 @@
     <script src="{{ request.url_for('static', filename='dwz/xheditor/xheditor_lang/zh-cn.js') }}" type="text/javascript"></script>
     <script src="{{ request.url_for('static', filename='dwz/uploadify/scripts/jquery.uploadify.js') }}" type="text/javascript"></script>
     <script type="text/javascript" src="{{ request.url_for('static', filename='dwz/chart/echarts.min.js') }}"></script>
-    <script src="{{ request.url_for('static', filename='dwz/bin/dwz.min.js') }}" type="text/javascript"></script>
+    <script src="{{ request.url_for('static', filename='dwz/bin/new_dwz.min.js') }}" type="text/javascript"></script>
     <script src="{{ request.url_for('static', filename='dwz/js/dwz.regional.zh.js') }}" type="text/javascript"></script>
-    <script src="{{ request.url_for('static', filename='dwz/js/dwz.selectedLoad.js') }}" type="text/javascript"></script>
     <script type="text/javascript">
         $(function () {
             DWZ.init("{{ request.url_for('static', filename='dwz/dwz.frag.xml') }}", {
@@ -48,7 +47,7 @@
                 }, //【可选】
                 keys: {statusCode: "statusCode", message: "message"}, //【可选】
                 ui: {hideMode: 'display'}, //【可选】hideMode:navTab组件切换的隐藏方式，支持的值有’display’，’offsets’负数偏移位置的值，默认值为’display’
-                debug: true,	// 调试模式 【true|false】
+                debug: false,	// 调试模式 【true|false】
                 callback: function () {
                     initEnv();
                     $("#themeList").theme({themeBase: "{{ request.url_for('static', filename='dwz/themes') }}"}); // themeBase 相对于index页面的主题base路径
