@@ -1,0 +1,52 @@
+<h2 class="contentTitle">表单验证</h2>
+
+<div class="pageContent">
+	
+	<form method="post" action="{{ request.url_for('admin.user_add') }}" class="pageForm required-validate" onsubmit="return validateCallback(this, navTabAjaxDone)">
+		<div class="pageFormContent nowrap" layoutH="97">
+			<dl>
+				<dt>用户名：</dt>
+				<dd>
+					<input type="text" name="username" maxlength="20" class="required" />
+				</dd>
+			</dl>
+            <dl>
+				<dt>密码：</dt>
+				<dd>
+					<input id="w_validation_pwd" type="password" name="password" class="required alphanumeric" minlength="8" maxlength="16" alt="字母、数字、特殊字符 8-16位"/>
+				</dd>
+			</dl>
+			<dl>
+				<dt>确认密码：</dt>
+				<dd>
+					<input type="password" name="repassword" class="required" equalto="#w_validation_pwd"/>
+				</dd>
+			</dl>
+            <dl>
+				<dt>描述：</dt>
+				<dd>
+                    <textarea name="descrption" class="textInput" cols="80" rows=6></textarea>
+				</dd>
+			</dl>
+			<dl>
+				<dt>是否禁用：</dt>
+				<dd>
+                    <label><input type="radio" name="r1" value="1"/>是</label>
+                    <label><input type="radio" name="r1" value="0" checked/>否</label>
+				</dd>
+			</dl>
+            <dl style="display: none">
+                <dd>
+                    <input type="text" name="csrf_token" value="{{ csrf_token }}" hidden>
+                </dd>
+			</dl>
+		</div>
+		<div class="formBar">
+			<ul>
+				<li><div class="buttonActive"><div class="buttonContent"><button type="submit">提交</button></div></div></li>
+				<li><div class="button"><div class="buttonContent"><button type="button" class="close">取消</button></div></div></li>
+			</ul>
+		</div>
+	</form>
+	
+</div>

@@ -38,7 +38,7 @@
             DWZ.init("{{ request.url_for('static', filename='dwz/dwz.frag.xml') }}", {
                 //loginUrl: "login_dialog.html", loginTitle: "登录",	// 弹出登录对话框
                 loginUrl:"{{ request.url_for('auth.login') }}",	// 跳到登录页面
-                statusCode: {ok: 200, error: 300, timeout: 301, notallow: 403,}, //【可选】
+                statusCode: {ok: 200, error: 300, timeout: 301, validateError: 406}, //【可选】
                 pageInfo: {
                     pageNum: "pageNum",
                     numPerPage: "numPerPage",
@@ -83,8 +83,8 @@
 			<!-- 菜单栏开始 -->
 			<div id="navMenu">
 				<ul>
-					<li class="selected"><a href="{{ request.url_for('admin.test') }}"><span>资讯管理</span></a></li>
-					<li><a href="{{ request.url_for('admin.test') }}?method=get" target="navTab"><span>订单管理</span></a></li>
+					<li class="selected"><a href="{asd"><span>资讯管理</span></a></li>
+					<li><a href="asdads" target="navTab"><span>订单管理</span></a></li>
 					<li><a href="sidebar_1.html"><span>产品管理</span></a></li>
 					<li><a href="sidebar_2.html"><span>会员管理</span></a></li>
 					<li><a href="sidebar_1.html"><span>服务管理</span></a></li>
@@ -111,9 +111,7 @@
 					</div>
 					<div class="accordionContent">
 						<ul class="tree treeFolder collapse">
-							<li><a href="newPage1.html" target="navTab" rel="user" title="用户列表">用户</a></li>
-							<li><a href="newPage1.html" target="navTab" rel="permission">权限</a></li>
-							<li><a href="{{ request.url_for('admin.test') }}" target="navTab" rel="test">测试</a></li>
+							<li><a href="{{ request.url_for('admin.user_table') }}" target="navTab" rel="admin_user_table">用户</a></li>
 						</ul>
 					</div>
 					<!-- 单个手风琴结束 -->
@@ -162,7 +160,7 @@
 		<!-- 右边容器结束 -->
 	</div>
 	<!-- 底部开始 -->
-	<div id="footer">Copyright &copy; 2023 <a href="demo_page2.html" target="dialog">DWZ</a></div>
+	<div id="footer">Copyright &copy; 2023 <a href="#" target="dialog">Modify By Qian</a></div>
 	<!-- 底部结束 -->
 </body>
 {% endblock body %}

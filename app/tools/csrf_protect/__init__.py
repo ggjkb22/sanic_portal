@@ -7,7 +7,6 @@ from sanic.request import Request
 from app.exception.csrf_exception import MtvCsrfValidateException
 
 
-
 def generate_csrf_token(request: Request) -> str:
     """生成csrf_token,存储在session中"""
     csrf_token = uuid4().hex
@@ -21,5 +20,3 @@ def validate_csrf_token(request: Request):
     req_session_csrf_token = request.ctx.session.get("csrf_token")
     if req_form_csrf_token is None or req_session_csrf_token is None or req_form_csrf_token != req_session_csrf_token:
         raise MtvCsrfValidateException()
-
-

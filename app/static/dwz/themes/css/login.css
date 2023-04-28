@@ -26,7 +26,7 @@ body { margin:0; text-align:center; background:#FFF url(../default/images/login_
 .navList a:hover { text-decoration:underline;}
 
 #login_content { display:block; position:relative;}
-.login_title { display:block; padding:25px 0 0 38px;}
+.login_title { display:block; padding:10px 0 0 15px;}
 .loginForm { display:block; width:240px; padding:25px 20px 0 20px; position:absolute; right:40px;}
 .loginForm p { margin:10px 0;}
 .loginForm img { margin:5px 0;}

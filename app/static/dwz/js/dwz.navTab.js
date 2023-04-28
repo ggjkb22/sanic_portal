@@ -297,10 +297,39 @@ var navTab = {
 			}
 		}
 	},
+	_reload_get: function($tab, flag){
+		flag = flag || $tab.data("reloadFlag");
+		var url = $tab.attr("url");
+		if (flag && url) {
+			$tab.data("reloadFlag", null);
+			var $panel = this.getPanel($tab.attr("tabid"));
+
+			if ($tab.hasClass("external")){
+				navTab.openExternal(url, $panel);
+			} else {
+				//获取pagerForm参数
+				var $pagerForm = $("#pagerForm", $panel);
+				var args = $pagerForm.length>0 ? $pagerForm.serializeArray() : {};
+
+				$panel.ajaxUrl({
+					type:"GET", url:url, callback:function(response){
+						navTab._loadUrlCallback($panel);
+					}
+				});
+			}
+		}
+	},
 	reloadFlag: function(tabid){
 		var $tab = this._getTab(tabid);
 		if ($tab){
 			if (this._indexTabId(tabid) == this._currentIndex) this._reload($tab, true);
+			else $tab.data("reloadFlag", 1);
+		}
+	},
+	reloadFlagGet: function(tabid){
+		var $tab = this._getTab(tabid);
+		if ($tab){
+			if (this._indexTabId(tabid) == this._currentIndex) this._reload_get($tab, true);
 			else $tab.data("reloadFlag", 1);
 		}
 	},

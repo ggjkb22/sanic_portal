@@ -1,3 +1,7 @@
+# Author: Q
+# Date:   2023-4-4
+# Desc:   Auth表单验证
+
 from typing import Optional, List, Union, Set, Dict
 from datetime import datetime
 from pydantic import Field, EmailStr, validator

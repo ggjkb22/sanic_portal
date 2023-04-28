@@ -42,6 +42,7 @@ class LoginView(HTTPMethodView):
         """验证登录表单"""
         # 登出状态检查
         await logout_check(request)
+        # 验证表单
         res, data = LoginForm.validate_sanic_form(request)
         if not res or data.captcha.lower() != request.ctx.session["captcha_str"].lower():
             temp_ctx = await self._get_method_ctx(request=request)
