@@ -399,6 +399,7 @@
 				var $this = $(this);
 				var selectedIds = $this.attr("rel") || "ids";
 				var postType = $this.attr("postType") || "map";
+				var csrfToken = $this.attr("csrfToken") || ""
 
 				$this.click(function(){
 					var targetType = $this.attr("targetType");
@@ -417,11 +418,12 @@
 							data: function(){
 								if (postType == 'map'){
 									return $.map(ids.split(','), function(val, i) {
-										return {name: selectedIds, value: val};
+										return {name: selectedIds, value: val}
 									});
 								} else {
 									var _data = {};
 									_data[selectedIds] = ids;
+									_data["csrf_token"] = csrfToken;
 									return _data;
 								}
 							}(),

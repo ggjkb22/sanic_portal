@@ -78,13 +78,13 @@ def testdb():
         # b = await c.from_torm_queryset(category_query_set)
         # print(b["__root__"])
         await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
-        # user = User(username="qrj", description="测试管理员")
-        # await user.set_psw("hello_qrj")
-        # await user.save()
+        user = User(username="qrj", description="测试管理员")
+        await user.set_psw("hello_qrj")
+        await user.save()
         # user = await User.get_or_none(pk=1)
         # res = await t_instance_serialize(User, user, exclude=("hashed_psw",))
-        res = await t_queryset_serialize(User, User.all(), exclude=("hashed_psw", ))
-        print(res)
+        # res = await t_queryset_serialize(User, User.all(), exclude=("hashed_psw", ))
+        # print(res)
     run_async(inner())
 
 

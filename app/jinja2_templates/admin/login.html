@@ -50,9 +50,6 @@
                         {% endwith %}
                         <img id="captcha" src="{{ captcha_bs64 }}" alt="验证码" width="141" height="50" />
                     </p>
-                    <p>
-                        <input type="text" name="csrf_token" value="{{ csrf_token }}" style="display: none" hidden>
-                    </p>
                     {% if error %}
                     <p style="margin: 15px 0;">
                         <span style="color: red; padding: 10px; font-size: 13px;">提示：{{ error }}</span>

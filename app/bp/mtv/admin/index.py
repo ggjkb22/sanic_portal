@@ -17,8 +17,6 @@ class AdminIndexView(HTTPMethodView):
     async def get(self, request: Request):
         # 登录状态验证
         current_user = await login_check(request)
-        # 获取csrf_token
-        csrf_token = generate_csrf_token(request)
         user = await User.get_or_none(pk=current_user)
         res = await t_instance_serialize(User, user, exclude=("hashed_psw",), return_type="dict")
         temp_ctx = {

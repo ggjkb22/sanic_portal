@@ -127,7 +127,7 @@ function navTabAjaxDone(json){
 	if (json[DWZ.keys.statusCode] == DWZ.statusCode.ok){
 		if (json.navTabId){ //把指定navTab页面标记为需要“重新载入”。注意navTabId不能是当前navTab页面的
 			if ("get" == json.reloadMethod){
-				navTab.reloadFlagGet(json.navTabId);
+				navTab.reloadGet("", {navTabId: json.navTabId});
 			}else{
 				navTab.reloadFlag(json.navTabId);
 			}
@@ -157,7 +157,17 @@ function navTabAjaxDone(json){
 			});
 		}
 	} else if (json[DWZ.keys.statusCode] == DWZ.statusCode.validateError){
-
+		if (json.validateError) {
+			for (error in json.validateError){
+				jqStr = "input[name=" + "'" + error + "'" + "]" + "," + "textarea[name=" + "'" + error + "'" + "]";
+				$(jqStr).addClass("error");
+				errSpan = "<span class=\"error\">" + json.validateError[error] +"</span>";
+				$(jqStr).after(errSpan);
+			};
+		};
+		if ("forwardError" == json.callbackType) {
+			alertMsg.error(json.errorMsg || "出现错误了,但作者并未给出明确提示")
+		};
 	}
 }
 

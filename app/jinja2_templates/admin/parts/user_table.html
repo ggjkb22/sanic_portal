@@ -27,8 +27,7 @@
 	<div class="panelBar">
 		<ul class="toolBar">
 			<li><a class="add" href="{{ request.url_for('admin.user_add') }}" target="navTab" rel="admin_user_add" title="添加用户"><span>添加</span></a></li>
-			<li><a title="确实要删除这些记录吗?" target="selectedTodo" rel="ids" href="demo/common/ajaxDone.html" class="delete"><span>批量删除默认方式</span></a></li>
-			<li><a title="确实要删除这些记录吗?" target="selectedTodo" rel="ids" postType="string" href="demo/common/ajaxDone.html" class="delete"><span>批量删除逗号分隔</span></a></li>
+			<li><a title="确实要删除这些用户吗?" target="selectedTodo" rel="user_ids" href="{{ request.url_for('admin.user_del') }}" class="delete"><span>删除选中</span></a></li>
 			<li><a class="edit" href="demo_page4.html?uid={sid_user}" target="navTab" warn="请选择一个用户"><span>修改</span></a></li>
 			<li class="line">line</li>
 			<li><a class="icon" href="demo/common/dwz-team.xls" target="dwzExport" targetType="navTab" title="实要导出这些记录吗?"><span>导出EXCEL</span></a></li>
@@ -41,24 +40,24 @@
 	<table class="table" width="1200" layoutH="138">
 		<thead>
 			<tr>
-				<th width="22"><input type="checkbox" group="ids" class="checkboxCtrl"></th>
-				<th width="70" orderField="accountNo" class="asc">用户名</th>
-				<th width="120">描述</th>
-				<th width="70">是否禁用</th>
-				<th width="70">创建日期</th>
-				<th width="70">最后修改日期</th>
+				<th width="10"><input type="checkbox" group="user_ids" class="checkboxCtrl">ID</th>
+				<th width="50" orderField="accountNo" class="asc">用户名</th>
+				<th width="70">描述</th>
+				<th width="30">是否可用</th>
+				<th width="50">创建日期</th>
+				<th width="50">最后修改日期</th>
 				<th width="70">操作</th>
 			</tr>
 		</thead>
 		<tbody>
             {% for user in users %}
 			<tr target="sid_user" rel="{{ loop.index }}">
-				<td><input name="ids" value="xxx" type="checkbox"></td>
+				<td><input name="user_ids" value="{{ user['id'] }}" type="checkbox">{{ user["id"] }}</td>
 				<td>{{ user["username"] }}</td>
-				<td>{{ user["description"] }}</td>
-				<td>{{ user["is_disable"] }}</td>
-				<td>{{ user["create_datetime"] }}</td>
-				<td>{{ user["modify_datetime"] }}</td>
+				<td>{{ user["description"] | default('', boolean=True)}}</td>
+				<td><div {% if user["can_use"] %}class="yes"{% else %}class="no"{% endif %}></div></td>
+				<td>{{ user["create_datetime"].strftime('%Y-%m-%d %H:%M:%S') }}</td>
+				<td>{{ user["modify_datetime"].strftime('%Y-%m-%d %H:%M:%S') }}</td>
 				<td>
 					<a title="删除" target="ajaxTodo" href="demo/common/ajaxDone.html?id=xxx" class="btnDel">删除</a>
 					<a title="编辑" target="navTab" href="demo_page4.html?id=xxx" class="btnEdit">编辑</a>

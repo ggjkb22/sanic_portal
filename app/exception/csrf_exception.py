@@ -20,6 +20,7 @@ class MtvCsrfValidateException(SanicException):
         csrf_token = uuid4().hex
         request.ctx.session["csrf_token"] = csrf_token
         request.ctx.session["captcha_str"], bs64_str = await aget_captcha_base64()
+        del request.ctx.session[request.app.config.CUSTOM_SESSION_CURRENT_USER]
         temp_ctx = {
             "request": request,
             "csrf_token": csrf_token,

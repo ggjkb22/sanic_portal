@@ -17,7 +17,7 @@ class User(AbstractPKModel, MixinTimeFiled):
     username = fields.CharField(max_length=20, null=False, unique=True, index=True, description='用户名')
     hashed_psw = fields.CharField(max_length=256, null=True, description='密码哈希')
     description = fields.CharField(max_length=300, null=True, description='备注')
-    is_disable = fields.BooleanField(default=False, null=False, description='是否禁用')
+    can_use = fields.BooleanField(default=True, null=False, description='是否可用')
 
     # 与Group多对多关系
     groups = fields.ManyToManyField("all_models.Group", related_name="users", null=True, through="auth_user_group_rel",

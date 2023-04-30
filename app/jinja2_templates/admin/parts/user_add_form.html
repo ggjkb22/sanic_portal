@@ -25,20 +25,15 @@
             <dl>
 				<dt>描述：</dt>
 				<dd>
-                    <textarea name="descrption" class="textInput" cols="80" rows=6></textarea>
+                    <textarea name="description" class="textInput" cols="80" rows=6></textarea>
 				</dd>
 			</dl>
 			<dl>
-				<dt>是否禁用：</dt>
+				<dt>是否可用：</dt>
 				<dd>
-                    <label><input type="radio" name="r1" value="1"/>是</label>
-                    <label><input type="radio" name="r1" value="0" checked/>否</label>
+                    <label><input type="radio" name="can_use" value="1" checked/>是</label>
+                    <label><input type="radio" name="can_use" value="0"/>否</label>
 				</dd>
-			</dl>
-            <dl style="display: none">
-                <dd>
-                    <input type="text" name="csrf_token" value="{{ csrf_token }}" hidden>
-                </dd>
 			</dl>
 		</div>
 		<div class="formBar">

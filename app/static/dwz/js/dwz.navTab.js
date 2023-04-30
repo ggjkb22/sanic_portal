@@ -310,7 +310,7 @@ var navTab = {
 				//获取pagerForm参数
 				var $pagerForm = $("#pagerForm", $panel);
 				var args = $pagerForm.length>0 ? $pagerForm.serializeArray() : {};
-
+				
 				$panel.ajaxUrl({
 					type:"GET", url:url, callback:function(response){
 						navTab._loadUrlCallback($panel);
@@ -323,13 +323,6 @@ var navTab = {
 		var $tab = this._getTab(tabid);
 		if ($tab){
 			if (this._indexTabId(tabid) == this._currentIndex) this._reload($tab, true);
-			else $tab.data("reloadFlag", 1);
-		}
-	},
-	reloadFlagGet: function(tabid){
-		var $tab = this._getTab(tabid);
-		if ($tab){
-			if (this._indexTabId(tabid) == this._currentIndex) this._reload_get($tab, true);
 			else $tab.data("reloadFlag", 1);
 		}
 	},
@@ -353,6 +346,29 @@ var navTab = {
 
 					$panel.ajaxUrl({
 						type:"POST", url:url, data:op.data, callback:function(response){
+							navTab._loadUrlCallback($panel);
+							if ($.isFunction(op.callback)) op.callback(response);
+						}
+					});
+				}
+			}
+		}
+	},
+	reloadGet: function(url, options){
+		var op = $.extend({data:{}, navTabId:"", callback:null}, options);
+		var $tab = op.navTabId ? this._getTab(op.navTabId) : this._getTabs().eq(this._currentIndex);
+		var $panel =  op.navTabId ? this.getPanel(op.navTabId) : this._getPanels().eq(this._currentIndex);
+
+		if ($panel){
+			if (!url) {
+				url = $tab.attr("url");
+			}
+			if (url) {
+				if ($tab.hasClass("external")) {
+					navTab.openExternal(url, $panel);
+				} else {
+					$panel.ajaxUrl({
+						type:"GET", url:url, callback:function(response){
 							navTab._loadUrlCallback($panel);
 							if ($.isFunction(op.callback)) op.callback(response);
 						}

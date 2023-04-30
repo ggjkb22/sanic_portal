@@ -20,13 +20,10 @@ class LoginView(HTTPMethodView):
 
     async def _get_method_ctx(self, request: Request) -> Dict[str, Any]:
         """获取共同的模板上下文"""
-        # 生成并向session中注入csrf_token
-        csrf_token = generate_csrf_token(request)
         # 生成验证码,并将验证码答案与session绑定
         request.ctx.session["captcha_str"], bs64_str = await aget_captcha_base64()
         temp_ctx = {
             "request": request,
-            "csrf_token": csrf_token,
             "captcha_bs64": bs64_str,
         }
         return temp_ctx
@@ -36,7 +33,10 @@ class LoginView(HTTPMethodView):
         # 登出状态检查
         await logout_check(request)
         temp_ctx = await self._get_method_ctx(request=request)
-        return await jinja2_async_render("admin/login.html", temp_ctx)
+        response = await jinja2_async_render("admin/login.html", temp_ctx)
+        # 生成并向session中注入csrf_token
+        response = generate_csrf_token(request, response)
+        return response
 
     async def post(self, request: Request):
         """验证登录表单"""
