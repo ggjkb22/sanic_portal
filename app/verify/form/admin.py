@@ -9,7 +9,7 @@ from app.conf import get_config
 from .base import SanicFormBaseModel
 
 
-__all__ = ["UserAddForm", "UserDelForm", "UserInfoModifyForm", "UserPswModifyForm", "SystemSeetingForm"]
+__all__ = ["UserAddForm", "UserDelForm", "UserInfoModifyForm", "UserInfoAdminModifyForm", "UserPswModifyForm", "UserPswAdminModifyForm", "SystemSeetingForm"]
 
 
 custom_config = get_config()
@@ -49,7 +49,13 @@ class UserDelForm(SanicFormBaseModel):
 
 
 class UserInfoModifyForm(SanicFormBaseModel):
-    """用户信息修改表单"""
+    """用户信息修改表单(用户自身使用)"""
+    description: str = Field(default=None, max_length=300, description='备注')
+    can_use: bool = Field(default=True, description='是否可用')
+
+
+class UserInfoAdminModifyForm(SanicFormBaseModel):
+    """用户信息修改表单(管理员使用)"""
     user_id: int = Field(default=..., gt=0, description="所选的用户ID")
     description: str = Field(default=None, max_length=300, description='备注')
     can_use: bool = Field(default=True, description='是否可用')
@@ -57,7 +63,6 @@ class UserInfoModifyForm(SanicFormBaseModel):
 
 class UserPswModifyForm(SanicFormBaseModel):
     """用户密码修改表单(用户自身使用)"""
-    user_id: int = Field(default=..., gt=0, description="所选的用户ID")
     old_password: str = Field(default=..., description="原密码")
     new_password: str = Field(default=..., min_length=custom_config.CUSTOM_MIN_PSW_LENGTH, max_length=custom_config.CUSTOM_MAX_PSW_LENGTH, description="新密码")
 

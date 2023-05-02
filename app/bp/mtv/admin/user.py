@@ -9,10 +9,23 @@ from tortoise.expressions import Q
 from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
 from app.orm.models.auth import User
-from app.orm import t_queryset_serialize, t_instance_serialize
+from app.orm import t_queryset_serialize
 from app.verify.form.admin import *
 
-__all__ = ["UserTableView", "UserAddView", "UserDelView", "UserModifyView", "UserInfoModifyView", "UserPswModifyView", "UserPswAdminModifyView"]
+__all__ = ["UserTableView", "UserAddView", "UserDelView", "UserModifyView", "UserAdminModifyView", "UserInfoModifyView", "UserInfoAdminModifyView", "UserPswModifyView", "UserPswAdminModifyView"]
+
+# 用于返回给dwz框架用于前端显示的json汇总
+res_json = {
+    "statusCode": "200",
+    "message": "",
+    "navTabId": "admin_user_table",
+    "reloadMethod": "get",
+    "rel": "",
+    "callbackType": "",
+    "forwardUrl": "",
+    "confirmMsg": "",
+    "errorMsg": ""
+}
 
 class UserTableView(HTTPMethodView):
     """用户列表视图"""
@@ -34,16 +47,9 @@ class UserTableView(HTTPMethodView):
 class UserAddView(HTTPMethodView):
     """添加用户视图"""
     def __init__(self):
-        self.res_json = {
-            "statusCode": "200",
-            "message": "用户添加成功",
-            "navTabId": "admin_user_table",
-            "reloadMethod": "get",
-            "rel": "",
-            "callbackType": "closeCurrent",
-            "forwardUrl": "",
-            "confirmMsg": ""
-        }
+        self.res_json = res_json.copy()
+        self.res_json["message"] = "用户添加成功"
+        self.res_json["callbackType"] = "closeCurrent"
 
     async def get(self, request: Request):
         # 登录状态验证
@@ -80,17 +86,8 @@ class UserAddView(HTTPMethodView):
 class UserDelView(HTTPMethodView):
     """用户删除视图"""
     def __init__(self):
-        self.res_json = {
-            "statusCode": "200",
-            "message": "用户删除成功",
-            "navTabId": "admin_user_table",
-            "reloadMethod": "get",
-            "rel": "",
-            "callbackType": "",
-            "forwardUrl": "",
-            "confirmMsg": "",
-            "errorMsg": ""
-        }
+        self.res_json = res_json.copy()
+        self.res_json["message"] = "用户删除成功"
 
     async def post(self, request: Request):
         # 登录状态验证
@@ -115,10 +112,23 @@ class UserDelView(HTTPMethodView):
         filter_q = [Q(pk=_id) for _id in data.user_ids]
         users = await User.filter(Q(*filter_q, join_type="OR")).delete()
         return json(self.res_json)
-    
+
 
 class UserModifyView(HTTPMethodView):
-    """用户修改表单视图"""
+    """用户修改表单视图(用户自身使用)"""
+    async def get(self, request: Request):
+        # 登录状态验证
+        current_user = await login_check(request)
+        user = await User.get_or_none(pk=current_user)
+        temp_ctx = {
+            "request": request,
+            "user": user,
+        }
+        return await jinja2_async_render("admin/user/user_modify_form.html", temp_ctx)
+
+
+class UserAdminModifyView(HTTPMethodView):
+    """用户修改表单视图(管理员使用)"""
     async def get(self, request: Request):
         # 登录状态验证
         await login_check(request)
@@ -133,21 +143,76 @@ class UserModifyView(HTTPMethodView):
             "request": request,
             "user": user,
         }
-        return await jinja2_async_render("admin/user/user_modify_form.html", temp_ctx)
+        return await jinja2_async_render("admin/user/user_admin_modify_form.html", temp_ctx)
     
 
 class UserInfoModifyView(HTTPMethodView):
     """用户信息修改视图(用户自身使用)"""
+    def __init__(self):
+        self.res_json = res_json.copy()
+        self.res_json["message"] = "用户信息修改成功"
+        self.res_json["callbackType"] = "closeCurrent"
+
+    async def post(self, request: Request):
+        # 登录状态验证
+        current_user = await login_check(request)
+        success, data = UserInfoModifyForm.validate_sanic_form(request)
+        if not success:
+            self.res_json["statusCode"] = "406"
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["validateError"] = data
+            return json(self.res_json)
+        user = await User.get_or_none(pk=current_user)
+        if user is None:
+            self.res_json["statusCode"] = "406"
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["validateError"] = {"user_id": "该用户不存在"}
+            return json(self.res_json)
+        # 修改信息
+        await user.update_from_dict(data.dict())
+        await user.save()
+        return json(self.res_json)
+
+
+class UserInfoAdminModifyView(HTTPMethodView):
+    """用户信息修改视图(管理员使用)"""
+    def __init__(self):
+        self.res_json = res_json.copy()
+        self.res_json["message"] = "用户信息修改成功"
+        self.res_json["callbackType"] = "closeCurrent"
+
     async def post(self, request: Request):
         # 登录状态验证
         await login_check(request)
-
+        success, data = UserInfoAdminModifyForm.validate_sanic_form(request)
+        if not success:
+            self.res_json["statusCode"] = "406"
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["validateError"] = data
+            return json(self.res_json)
+        user = await User.get_or_none(pk=data.user_id)
+        if user is None:
+            self.res_json["statusCode"] = "406"
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["validateError"] = {"user_id": "该用户不存在"}
+            return json(self.res_json)
+        # 修改信息
+        await user.update_from_dict(data.dict())
+        await user.save()
+        return json(self.res_json)
+    
 
 class UserPswModifyView(HTTPMethodView):
     """用户密码修改视图(用户自身使用)"""
-    pass
+    async def post(self, request: Request):
+        # 登录状态验证
+        current_user = await login_check(request)
+        success, data = UserPswModifyForm.validate_sanic_form(request)
 
 
 class UserPswAdminModifyView(HTTPMethodView):
     """用户密码修改视图(管理员使用)"""
-    pass
+    async def post(self, request: Request):
+        # 登录状态验证
+        await login_check(request)
+        success, data = UserPswAdminModifyForm.validate_sanic_form(request)
