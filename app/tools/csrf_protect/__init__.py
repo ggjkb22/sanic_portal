@@ -17,7 +17,7 @@ def generate_csrf_token(request: Request, response: HTTPResponse) -> HTTPRespons
         # 客户端存储在httponly的cookies中
         response.cookies["csrf_token"] = csrf_token
         response.cookies["csrf_token"]["httponly"] = True
-        response.cookies["csrf_token"]["max-age"] = request.app.config.CUSTOM_SESSION_EXPIRE_SECOND	
+        response.cookies["csrf_token"]["max-age"] = 31536000
     # 如何session中已经存在csrf_token,则直接复用该token
     req_session_csrf_token = request.ctx.session.get("csrf_token")
     if req_session_csrf_token:

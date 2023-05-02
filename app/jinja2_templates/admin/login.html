@@ -37,16 +37,16 @@
                 <form action="{{ request.url_for('auth.login') }}" method="post">
                     <p>
                         <label>用户名：</label>
-                        <input type="text" name="username" size="16" class="login_input" required minlength="3" maxlength="20" />
+                        <input type="text" name="username" class="login_input" required minlength="3" maxlength="20" />
                     </p>
                     <p>
                         <label>密码：</label>
-                        <input type="password" name="password" size="16" class="login_input" style="" required minlength="8" maxlength="16"/>
+                        <input type="password" name="password" class="login_input" maxlength="16"/>
                     </p>
                     <p>
                         <label>验证码：</label>
                         {% with captcha_length = request.app.config.CUSTOM_CAPTCHA_LENGTH %}
-                        <input class="code" type="text" name="captcha" size="16" required minlength="{{ captcha_length }}" maxlength="{{ captcha_length }}"/><br>
+                        <input class="code login_input" type="text" name="captcha" required minlength="{{ captcha_length }}" maxlength="{{ captcha_length }}"/><br>
                         {% endwith %}
                         <img id="captcha" src="{{ captcha_bs64 }}" alt="验证码" width="141" height="50" />
                     </p>

@@ -51,6 +51,12 @@ class BaseConifg(Config):
     # MTV的登录界面与管理界面首页路由端点
     CUSTOM_MTV_LOGIN_POINT: str = "auth.login"
     CUSTOM_MTV_ADMIN_INDEX_POINT: str = "admin.index"
+    # 用户名密码配置(可运行时更改)
+    CUSTOM_MIN_PSW_LENGTH: int = 8  # 最小密码长度
+    CUSTOM_MAX_PSW_LENGTH: int = 20 # 最大密码长度
+    CUSTOM_PSW_CHANGE_MAX_AGE: int = 90 # 密码使用期限(到期修改)
+    CUSTOM_USER_REGEXP: str = r"^[a-zA-Z0-9_-]+$"   # 用户名正则表达式
+    CUSTOM_PSW_REGEXP: str = r"^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$_%^&*-]).+$"    # 密码正则表达式
     # 验证码配置
     CUSTOM_CAPTCHA_WIDTH: int = 180  # 验证码宽度
     CUSTOM_CAPTCHA_HEIGHT: int = 60  # 验证码高度

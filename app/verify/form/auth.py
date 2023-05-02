@@ -3,11 +3,9 @@
 # Desc:   Auth表单验证
 
 from typing import Optional, List, Union, Set, Dict
-from datetime import datetime
-from pydantic import Field, EmailStr, validator
-from pydantic.errors import PydanticValueError
+from pydantic import Field, validator
 from .base import SanicFormBaseModel
-from app.exception.validate_exception import XssProtectError
+from .admin import validate_username
 
 
 class LoginForm(SanicFormBaseModel):
@@ -18,3 +16,6 @@ class LoginForm(SanicFormBaseModel):
     username: str = Field(..., min_length=3, max_length=20, description="用户名")
     password: str = Field(..., min_length=8, max_length=16, description="密码")
     captcha: str = Field(..., min_length=4, max_length=4, description="验证码")
+
+    # 验证器
+    _validate_username = validator("username", allow_reuse=True)(validate_username)

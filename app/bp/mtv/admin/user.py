@@ -3,15 +3,16 @@
 # Desc:   后台视图函数
 
 
-from sanic import Request, json
+from sanic import Request, json, html
 from sanic.views import HTTPMethodView
 from tortoise.expressions import Q
 from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
 from app.orm.models.auth import User
-from app.orm import t_queryset_serialize
-from app.verify.form.admin import UserAddForm, UserDelForm
+from app.orm import t_queryset_serialize, t_instance_serialize
+from app.verify.form.admin import *
 
+__all__ = ["UserTableView", "UserAddView", "UserDelView", "UserModifyView", "UserInfoModifyView", "UserPswModifyView", "UserPswAdminModifyView"]
 
 class UserTableView(HTTPMethodView):
     """用户列表视图"""
@@ -27,7 +28,7 @@ class UserTableView(HTTPMethodView):
             "users": res,
             "user_total": user_total,
         }
-        return await jinja2_async_render("admin/parts/user_table.html", temp_ctx)
+        return await jinja2_async_render("admin/user/user_table.html", temp_ctx)
 
 
 class UserAddView(HTTPMethodView):
@@ -50,7 +51,7 @@ class UserAddView(HTTPMethodView):
         temp_ctx = {
             "request": request,
         }
-        return await jinja2_async_render("admin/parts/user_add_form.html", temp_ctx)
+        return await jinja2_async_render("admin/user/user_add_form.html", temp_ctx)
 
     async def post(self, request: Request):
         # 登录状态验证
@@ -93,7 +94,10 @@ class UserDelView(HTTPMethodView):
 
     async def post(self, request: Request):
         # 登录状态验证
-        await login_check(request)
+        current_user = await login_check(request)
+        user_id = request.args.get("user_id")
+        if user_id:
+            request.form.update({"user_ids": [user_id]})
         # 验证表单
         success, data = UserDelForm.validate_sanic_form(request)
         if not success:
@@ -102,6 +106,48 @@ class UserDelView(HTTPMethodView):
             self.res_json["callbackType"] = "forwardError"
             self.res_json["errorMsg"] = "表单参数错误"
             return json(self.res_json)
+        if current_user in data.user_ids:
+            self.res_json["statusCode"] = "406"
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["callbackType"] = "forwardError"
+            self.res_json["errorMsg"] = "不能删除当前登录的用户"
+            return json(self.res_json)
         filter_q = [Q(pk=_id) for _id in data.user_ids]
         users = await User.filter(Q(*filter_q, join_type="OR")).delete()
         return json(self.res_json)
+    
+
+class UserModifyView(HTTPMethodView):
+    """用户修改表单视图"""
+    async def get(self, request: Request):
+        # 登录状态验证
+        await login_check(request)
+        # 用户ID验证
+        user_id = request.args.get("user_id")
+        if user_id is None:
+            return html("<h1 style=\"font-size:20px;\">未提供用户ID</h1>")
+        user = await User.get_or_none(pk=user_id)
+        if user is None:
+            return html("<h1 style=\"font-size:20px;\">该用户不存在</h1>")
+        temp_ctx = {
+            "request": request,
+            "user": user,
+        }
+        return await jinja2_async_render("admin/user/user_modify_form.html", temp_ctx)
+    
+
+class UserInfoModifyView(HTTPMethodView):
+    """用户信息修改视图(用户自身使用)"""
+    async def post(self, request: Request):
+        # 登录状态验证
+        await login_check(request)
+
+
+class UserPswModifyView(HTTPMethodView):
+    """用户密码修改视图(用户自身使用)"""
+    pass
+
+
+class UserPswAdminModifyView(HTTPMethodView):
+    """用户密码修改视图(管理员使用)"""
+    pass

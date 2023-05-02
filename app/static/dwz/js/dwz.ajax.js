@@ -166,7 +166,7 @@ function navTabAjaxDone(json){
 			};
 		};
 		if ("forwardError" == json.callbackType) {
-			alertMsg.error(json.errorMsg || "出现错误了,但作者并未给出明确提示")
+			alertMsg.error(json.errorMsg || "出现错误了,但研发人员并未给出明确提示")
 		};
 	}
 }
