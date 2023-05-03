@@ -8,6 +8,8 @@ from sanic import Sanic, Blueprint
 from sanic.blueprint_group import BlueprintGroup
 from sanic_session import Session, AIORedisSessionInterface, InMemorySessionInterface
 from app.conf import get_config
+from app.tools.cache_redis import CacheRedis
+
 
 custom_config = get_config()
 
@@ -47,7 +49,19 @@ class CustomAIORedisSessionInterface(AIORedisSessionInterface):
     改写AIORedisSessionInterface类使其支持动态修改Session到期时间
     主要改写部分为_set_value方法
     """
+    def __init__(self, redis, domain: str = None, expiry: int = 2592000, httponly: bool = True, cookie_name: str = "session", prefix: str = "session:", sessioncookie: bool = False, samesite: str = None, session_name: str = "session", secure: bool = False):
+        super().__init__(redis, domain, expiry, httponly, cookie_name, prefix, sessioncookie, samesite, session_name, secure)
+        self.cache_redis = CacheRedis(redis)
+        
     async def _set_value(self, key, data):
+        # 缓存测试
+        change_cache_data, change_set_cache = await self.cache_redis.auto_cache("custom_sanic_session_max_age_need_change")
+        if change_cache_data is None:
+            await change_set_cache()
+        cache_data, set_cache = await self.cache_redis.auto_cache("custom_sanic_session_max_age")
+        if cache_data is None:
+
+            await set_cache("this is a test!")
         await self.redis.setex(key, self.expiry, data)
 
 
@@ -66,8 +80,6 @@ def register_session_extends(app: Union[Sanic, Blueprint, BlueprintGroup]):
     # 对蓝图组注册插件时，需要逐个注册
     if isinstance(app, BlueprintGroup):
         for bp in app.blueprints:
-            CustomSession(bp, interface=AIORedisSessionInterface(redis=redis_pool,
-                                                                 expiry=custom_config.CUSTOM_SESSION_EXPIRE_SECOND))
+            CustomSession(bp, interface=CustomAIORedisSessionInterface(redis=redis_pool))
     else:
-        CustomSession(app, interface=AIORedisSessionInterface(redis=redis_pool,
-                                                              expiry=custom_config.CUSTOM_SESSION_EXPIRE_SECOND))
+        CustomSession(app, interface=CustomAIORedisSessionInterface(redis=redis_pool))
