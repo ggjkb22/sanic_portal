@@ -32,6 +32,12 @@ class LoginView(HTTPMethodView):
         """获取登录表单页面"""
         # 登出状态检查
         await logout_check(request)
+        # # 缓存测试
+        # cache_data, set_cache = await request.app.ctx.cache_redis.auto_cache("test")
+        # print(cache_data)
+        # if cache_data is None:
+        #     print("设置缓存的值")
+        #     await set_cache("this is a test!")
         temp_ctx = await self._get_method_ctx(request=request)
         response = await jinja2_async_render("admin/login.html", temp_ctx)
         # 生成并向session中注入csrf_token

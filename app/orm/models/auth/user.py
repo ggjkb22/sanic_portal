@@ -1,6 +1,6 @@
 # Author: Q
 # Date:   2023-4-16
-# Desc:   用户数据模型
+# Desc:   用户认证数据模型
 
 from tortoise import fields
 from app.orm.models.base import AbstractPKModel, MixinTimeFiled

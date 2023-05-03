@@ -1,18 +1,20 @@
 # Author: Q
 # Date:   2023-4-8
-# Desc:   后台视图函数
+# Desc:   后台用户相关视图函数
 
 
 from sanic import Request, json, html
 from sanic.views import HTTPMethodView
 from tortoise.expressions import Q
+from tortoise.transactions import in_transaction
 from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
 from app.orm.models.auth import User
 from app.orm import t_queryset_serialize
 from app.verify.form.admin import *
 
-__all__ = ["UserTableView", "UserAddView", "UserDelView", "UserModifyView", "UserAdminModifyView", "UserInfoModifyView", "UserInfoAdminModifyView", "UserPswModifyView", "UserPswAdminModifyView"]
+__all__ = ["UserTableView", "UserAddView", "UserDelView", "UserModifyView", "UserAdminModifyView", "UserInfoModifyView",
+           "UserInfoAdminModifyView", "UserPswModifyView", "UserPswAdminModifyView"]
 
 # 用于返回给dwz框架用于前端显示的json汇总
 res_json = {
@@ -26,6 +28,7 @@ res_json = {
     "confirmMsg": "",
     "errorMsg": ""
 }
+
 
 class UserTableView(HTTPMethodView):
     """用户列表视图"""
@@ -46,6 +49,7 @@ class UserTableView(HTTPMethodView):
 
 class UserAddView(HTTPMethodView):
     """添加用户视图"""
+
     def __init__(self):
         self.res_json = res_json.copy()
         self.res_json["message"] = "用户添加成功"
@@ -77,14 +81,16 @@ class UserAddView(HTTPMethodView):
             self.res_json["validateError"] = {"username": "该用户名已存在"}
             return json(self.res_json)
         # 创建用户
-        user = User(username=data.username, description=data.description, can_use=data.can_use)
-        await user.set_psw(data.password)
-        await user.save()
+        async with in_transaction() as connection:
+            user = User(username=data.username, description=data.description, can_use=data.can_use)
+            await user.set_psw(data.password)
+            await user.save()
         return json(self.res_json)
 
 
 class UserDelView(HTTPMethodView):
     """用户删除视图"""
+
     def __init__(self):
         self.res_json = res_json.copy()
         self.res_json["message"] = "用户删除成功"
@@ -109,13 +115,15 @@ class UserDelView(HTTPMethodView):
             self.res_json["callbackType"] = "forwardError"
             self.res_json["errorMsg"] = "不能删除当前登录的用户"
             return json(self.res_json)
-        filter_q = [Q(pk=_id) for _id in data.user_ids]
-        users = await User.filter(Q(*filter_q, join_type="OR")).delete()
+        async with in_transaction() as connection:
+            filter_q = [Q(pk=_id) for _id in data.user_ids]
+            users = await User.filter(Q(*filter_q, join_type="OR")).delete()
         return json(self.res_json)
 
 
 class UserModifyView(HTTPMethodView):
     """用户修改表单视图(用户自身使用)"""
+
     async def get(self, request: Request):
         # 登录状态验证
         current_user = await login_check(request)
@@ -129,6 +137,7 @@ class UserModifyView(HTTPMethodView):
 
 class UserAdminModifyView(HTTPMethodView):
     """用户修改表单视图(管理员使用)"""
+
     async def get(self, request: Request):
         # 登录状态验证
         await login_check(request)
@@ -144,10 +153,11 @@ class UserAdminModifyView(HTTPMethodView):
             "user": user,
         }
         return await jinja2_async_render("admin/user/user_admin_modify_form.html", temp_ctx)
-    
+
 
 class UserInfoModifyView(HTTPMethodView):
     """用户信息修改视图(用户自身使用)"""
+
     def __init__(self):
         self.res_json = res_json.copy()
         self.res_json["message"] = "用户信息修改成功"
@@ -169,13 +179,15 @@ class UserInfoModifyView(HTTPMethodView):
             self.res_json["validateError"] = {"user_id": "该用户不存在"}
             return json(self.res_json)
         # 修改信息
-        await user.update_from_dict(data.dict())
-        await user.save()
+        async with in_transaction() as connection:
+            await user.update_from_dict(data.dict())
+            await user.save()
         return json(self.res_json)
 
 
 class UserInfoAdminModifyView(HTTPMethodView):
     """用户信息修改视图(管理员使用)"""
+
     def __init__(self):
         self.res_json = res_json.copy()
         self.res_json["message"] = "用户信息修改成功"
@@ -197,13 +209,15 @@ class UserInfoAdminModifyView(HTTPMethodView):
             self.res_json["validateError"] = {"user_id": "该用户不存在"}
             return json(self.res_json)
         # 修改信息
-        await user.update_from_dict(data.dict())
-        await user.save()
+        async with in_transaction() as connection:
+            await user.update_from_dict(data.dict())
+            await user.save()
         return json(self.res_json)
-    
+
 
 class UserPswModifyView(HTTPMethodView):
     """用户密码修改视图(用户自身使用)"""
+
     async def post(self, request: Request):
         # 登录状态验证
         current_user = await login_check(request)
@@ -212,6 +226,7 @@ class UserPswModifyView(HTTPMethodView):
 
 class UserPswAdminModifyView(HTTPMethodView):
     """用户密码修改视图(管理员使用)"""
+
     async def post(self, request: Request):
         # 登录状态验证
         await login_check(request)

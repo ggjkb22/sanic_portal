@@ -11,8 +11,10 @@ from app.conf import get_config
 
 custom_config = get_config()
 
+
 class CustomSession(Session):
-    """改写Session类使其可以兼容mtv csrf代码
+    """
+    改写Session类使其可以兼容mtv csrf代码
     主要改写部分为最后注册中间件部分的代码
     """
 
@@ -40,6 +42,15 @@ class CustomSession(Session):
         # app.register_middleware(save_session, "response")
 
 
+class CustomAIORedisSessionInterface(AIORedisSessionInterface):
+    """
+    改写AIORedisSessionInterface类使其支持动态修改Session到期时间
+    主要改写部分为_set_value方法
+    """
+    async def _set_value(self, key, data):
+        await self.redis.setex(key, self.expiry, data)
+
+
 def register_session_extends(app: Union[Sanic, Blueprint, BlueprintGroup]):
     """注册sanic_session拓展(由sanic作者编写)
     创建redis连接池,用于session读写,同时将sanic_session插件注册到应用中
@@ -56,7 +67,7 @@ def register_session_extends(app: Union[Sanic, Blueprint, BlueprintGroup]):
     if isinstance(app, BlueprintGroup):
         for bp in app.blueprints:
             CustomSession(bp, interface=AIORedisSessionInterface(redis=redis_pool,
-                                                                expiry=custom_config.CUSTOM_SESSION_EXPIRE_SECOND))
+                                                                 expiry=custom_config.CUSTOM_SESSION_EXPIRE_SECOND))
     else:
         CustomSession(app, interface=AIORedisSessionInterface(redis=redis_pool,
-                                                            expiry=custom_config.CUSTOM_SESSION_EXPIRE_SECOND))
+                                                              expiry=custom_config.CUSTOM_SESSION_EXPIRE_SECOND))

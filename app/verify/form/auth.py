@@ -5,7 +5,7 @@
 from typing import Optional, List, Union, Set, Dict
 from pydantic import Field, validator
 from .base import SanicFormBaseModel
-from .admin import validate_username
+from .admin.user import validate_username
 
 
 class LoginForm(SanicFormBaseModel):

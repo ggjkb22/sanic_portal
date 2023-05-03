@@ -83,7 +83,7 @@
 			<!-- 菜单栏开始 -->
 			<div id="navMenu">
 				<ul>
-					<li class="selected"><a href="asd"><span>资讯管理</span></a></li>
+					<li class="selected"><a href="{{ request.url_for('admin.index') }}"><span>首页</span></a></li>
 					<li><a href="asdads" target="navTab"><span>订单管理</span></a></li>
 					<li><a href="sidebar_1.html"><span>产品管理</span></a></li>
 					<li><a href="sidebar_2.html"><span>会员管理</span></a></li>
@@ -102,7 +102,7 @@
 				</div>
 			</div>
 			<div id="sidebar">
-				<div class="toggleCollapse"><div>收缩</div></div>
+				<div class="toggleCollapse"><h2>菜单</h2><div>收缩</div></div>
 
 				<div class="accordion" fillSpace="sidebar">
 					<!-- 单个手风琴开始 -->

@@ -5,6 +5,7 @@
 from sanic import Blueprint
 from .index import AdminIndexView
 from .user import *
+from .system import *
 
 admin_bp = Blueprint("admin", url_prefix="/admin")
 
@@ -19,6 +20,7 @@ admin_bp.add_route(UserInfoModifyView.as_view(), "/user/info/modify", name="user
 admin_bp.add_route(UserInfoAdminModifyView.as_view(), "/user/info/admin/modify", name="user_info_admin_modify")
 admin_bp.add_route(UserPswModifyView.as_view(), "/user/psw/modify", name="user_psw_modify")
 admin_bp.add_route(UserPswAdminModifyView.as_view(), "/user/psw/admin/modify", name="user_psw_admin_modify")
+
 
 
 
