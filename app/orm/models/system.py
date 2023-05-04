@@ -5,7 +5,10 @@
 
 from tortoise import fields
 from app.orm.models.base import AbstractPKModel
+from app.conf import get_config
 
+
+custom_config = get_config()
 
 class SystemSetting(AbstractPKModel):
     """系统设置数据模型"""
@@ -20,6 +23,13 @@ class SystemSetting(AbstractPKModel):
         table = 'system_settings'
         table_description = '系统设置数据模型'
         ordering = ('id',)
+
+    @classmethod
+    async def upgrade_redis(cls, cache_redis):
+        """将系统配置更新到缓存中"""
+        change_cache_data, _ = await cache_redis.auto_cache(custom_config.CUSTOM_APP_SETTINGS_CHANGED_KEY)
+
+
     
 
 

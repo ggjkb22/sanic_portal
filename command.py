@@ -48,20 +48,16 @@ def dropdb():
     drop_confirm = click.confirm("该操作会删除整个数据库,是否继续?")
     if not drop_confirm:
         return
-
-    async def inner():
-        await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
-        await Tortoise._drop_databases()
-        click.echo("数据库删除成功")
-
-    run_async(inner())
+    click.echo("Tortoise没有内置清空数据库内表的方法,请手动删除")
 
 
 @cli.command()
-def create_amdin():
-    """创建初始管理员用户"""
+def init_app():
+    """程序初始化"""
     async def inner():
-        user = await User
+        pass
+
+    asyncio.run(inner())
 
 @cli.command()
 def testdb():

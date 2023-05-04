@@ -44,17 +44,24 @@ class BaseConifg(Config):
     CORS_ORIGINS: str = "http://127.0.0.1"
     # 静态文件Path配置
     CUSTOM_STATIC_PATH: str = f"{os.getcwd()}/app/static"
-    # Session配置
-    CUSTOM_SESSION_EXPIRE_SECOND: int = 1800  # session和cookies过期时间,单位秒
+
     # Session中的当前登录用户标识
     CUSTOM_SESSION_CURRENT_USER: str = "current_user"
     # MTV的登录界面与管理界面首页路由端点
     CUSTOM_MTV_LOGIN_POINT: str = "auth.login"
     CUSTOM_MTV_ADMIN_INDEX_POINT: str = "admin.index"
+    # 系统配置
+    CUSTOM_APP_SETTINGS_CHANGED_KEY: str = "custom_app_settings_changed"  # redis中标记系统配置改变了的键名
+    # Session配置
+    CUSTOM_SESSION_DEFAULT_MAX_AGE = 1800  # 默认的session过期时间
+    CUSTOM_SESSION_REDIS_MAX_AGE_KEY: str = "custom_sanic_session_max_age"  # redis中session过期时间的键名
     # 用户名密码配置(可运行时更改)
-    CUSTOM_MIN_PSW_LENGTH: int = 8  # 最小密码长度
-    CUSTOM_MAX_PSW_LENGTH: int = 20 # 最大密码长度
-    CUSTOM_PSW_CHANGE_MAX_AGE: int = 90 # 密码使用期限(到期修改)
+    CUSTOM_DEFAULT_MIN_PSW_LENGTH: int = 8  # 默认最小密码长度
+    CUSTOM_REDIS_MIN_PSW_LENGTH_KEY: str = "custom_min_psw_length"  # redis中默认最小密码长度的键名
+    CUSTOM_DEFAULT_MAX_PSW_LENGTH: int = 20  # 默认最大密码长度
+    CUSTOM_REDIS_MAX_PSW_LENGTH_KEY: str = "custom_max_psw_length"  # redis中默认最大密码长度的键名
+    CUSTOM_DEFAULT_PSW_CHANGE_MAX_AGE: int = 90  # 默认密码使用期限
+    CUSTOM_REDIS_PSW_CHANGE_MAX_AGE_KEY: str = "custom_psw_change_max_age"  # redis中默认密码使用期限的键名
     # 验证码配置
     CUSTOM_CAPTCHA_WIDTH: int = 180  # 验证码宽度
     CUSTOM_CAPTCHA_HEIGHT: int = 60  # 验证码高度
@@ -63,7 +70,7 @@ class BaseConifg(Config):
     # 密码加密配置
     CUSTOM_BCRYPT_ROUNDS: int = 8  # 迭代次数,越大耗时越长(好在python的bcrypt是C库)
     # Redis配置
-    CUSTOM_REDIS_HOST: str = "192.168.6.128"
+    CUSTOM_REDIS_HOST: str = "127.0.0.1"
     CUSTOM_REDIS_URL: str = f"redis://{CUSTOM_REDIS_HOST}"  # redis的url
     CUSTOM_REDIS_PSW: str = os.getenv("MY_APP_REDIS_PSW", "123456")  # redis的password
     CUSTOM_REDIS_PORT: int = 16379
@@ -73,7 +80,7 @@ class BaseConifg(Config):
     CUSTOM_JINJA2_TEM_PATH: str = f"{os.getcwd()}/app/jinja2_templates"
     # Tortoise-ORM 配置
     CUSTOM_ORM_ENGINE: str = "tortoise.backends.mysql"  # ORM引擎
-    CUSTOM_ORM_HOST: str = "192.168.6.128"
+    CUSTOM_ORM_HOST: str = "127.0.0.1"
     CUSTOM_ORM_PORT: int = 13306
     CUSTOM_ORM_USER: str = os.getenv("MY_APP_ORM_USER", "username")
     CUSTOM_ORM_PSW: str = os.getenv("MY_APP_ORM_PSW", "123456")
@@ -98,7 +105,7 @@ class BaseConifg(Config):
         "apps": {
             # 配置模型的相对位置,orm会自动进行查找
             "all_models": {
-                "models": ["app.orm.models.auth.user", "aerich.models"],
+                "models": ["app.orm.models.auth.user", "app.orm.models.system", "aerich.models"],
                 "default_connection": "master",
             },
         },

@@ -9,6 +9,7 @@ from app.tools.cache_redis import CacheRedis
 
 custom_config = get_config()
 
+
 def register_cache(app: Sanic):
     """创建缓存中间件"""
 

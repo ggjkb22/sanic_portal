@@ -14,7 +14,7 @@ class CacheRedis:
     async def _get_data(self, key: str) -> Optional[str]:
         """从缓存中读取"""
         res = await self.redis.get(key)
-        if self.auto_decode:
+        if self.auto_decode and res is not None:
             res = res.decode()
         return res
 
