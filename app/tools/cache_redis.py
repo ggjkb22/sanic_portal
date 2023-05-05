@@ -2,21 +2,19 @@
 # Date:   2023-5-3
 # Desc:   缓存便捷使用器
 
+import ujson
 from typing import Optional, Tuple, Callable
+
 
 class CacheRedis:
     """缓存系统"""
 
-    def __init__(self, redis_connect_pool, auto_decode=True):
-        self.auto_decode = auto_decode
+    def __init__(self, redis_connect_pool):
         self.redis = redis_connect_pool
 
-    async def _get_data(self, key: str) -> Optional[str]:
+    async def _get_data(self, key: str) -> Optional[bytes]:
         """从缓存中读取"""
-        res = await self.redis.get(key)
-        if self.auto_decode and res is not None:
-            res = res.decode()
-        return res
+        return await self.redis.get(key)
 
     async def _set_data(self, key: str, data: str):
         """写入缓存"""
@@ -36,7 +34,7 @@ class CacheRedis:
         if data is not None:
             await self._set_data(key, data)
 
-    async def auto_cache(self, key: str) -> Tuple[Optional[str], Callable]:
+    async def auto_cache(self, key: str, return_type: str = "bytes") -> Tuple[Optional[str], Callable]:
         """自动存取缓存(调用生成器)"""
         _cache_data = self._auto_cache(key)
 
@@ -46,7 +44,14 @@ class CacheRedis:
             except StopAsyncIteration as e:
                 pass
 
-        return await anext(_cache_data), set_cache_data_inner
+        cache_data = await anext(_cache_data)
+        # 当缓存中的值不为None时,根据return_type参数进行返回值类型转换
+        if cache_data is not None:
+            if return_type == "str":
+                cache_data = cache_data.decode()
+            elif return_type == "dict":
+                cache_data = ujson.loads(cache_data)
+        return cache_data, set_cache_data_inner
 
     async def close(self):
         """关闭redis连接池"""

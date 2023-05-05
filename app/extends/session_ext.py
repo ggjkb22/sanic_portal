@@ -52,10 +52,13 @@ class CustomAIORedisSessionInterface(AIORedisSessionInterface):
 
     def __init__(self, redis, domain: str = None, expiry: int = 2592000, httponly: bool = True,
                  cookie_name: str = "session", prefix: str = "session:", sessioncookie: bool = False,
-                 samesite: str = None, session_name: str = "session", secure: bool = False):
+                 samesite: str = None, session_name: str = "session", secure: bool = False,
+                 cache_redis: CacheRedis = None):
         super().__init__(redis, domain, expiry, httponly, cookie_name, prefix, sessioncookie, samesite, session_name,
                          secure)
-        self.cache_redis = CacheRedis(redis)
+        if cache_redis is None:
+            raise ValueError("未传入缓存器")
+        self.cache_redis = cache_redis
 
     async def _set_value(self, key, data):
         """
@@ -92,6 +95,7 @@ def register_session_extends(app: Union[Sanic, Blueprint, BlueprintGroup]):
     # 对蓝图组注册插件时，需要逐个注册
     if isinstance(app, BlueprintGroup):
         for bp in app.blueprints:
-            CustomSession(bp, interface=CustomAIORedisSessionInterface(redis=redis_pool))
+            CustomSession(bp,
+                          interface=CustomAIORedisSessionInterface(redis=redis_pool, cache_redis=app.ctx.cache_redis))
     else:
-        CustomSession(app, interface=CustomAIORedisSessionInterface(redis=redis_pool))
+        CustomSession(app, interface=CustomAIORedisSessionInterface(redis=redis_pool, cache_redis=app.ctx.cache_redis))

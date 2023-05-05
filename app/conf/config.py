@@ -51,17 +51,17 @@ class BaseConifg(Config):
     CUSTOM_MTV_LOGIN_POINT: str = "auth.login"
     CUSTOM_MTV_ADMIN_INDEX_POINT: str = "admin.index"
     # 系统配置
-    CUSTOM_APP_SETTINGS_CHANGED_KEY: str = "custom_app_settings_changed"  # redis中标记系统配置改变了的键名
-    # Session配置
-    CUSTOM_SESSION_DEFAULT_MAX_AGE = 1800  # 默认的session过期时间
-    CUSTOM_SESSION_REDIS_MAX_AGE_KEY: str = "custom_sanic_session_max_age"  # redis中session过期时间的键名
+    CUSTOM_APP_SETTINGS_KEY: str = "custom_app_settings"  # redis中系统配置的键名
+    # Session配置(可运行时更改)
+    CUSTOM_SESSION_DEFAULT_MAX_AGE = 1800  # 默认的session过期时间(秒)
     # 用户名密码配置(可运行时更改)
     CUSTOM_DEFAULT_MIN_PSW_LENGTH: int = 8  # 默认最小密码长度
-    CUSTOM_REDIS_MIN_PSW_LENGTH_KEY: str = "custom_min_psw_length"  # redis中默认最小密码长度的键名
     CUSTOM_DEFAULT_MAX_PSW_LENGTH: int = 20  # 默认最大密码长度
-    CUSTOM_REDIS_MAX_PSW_LENGTH_KEY: str = "custom_max_psw_length"  # redis中默认最大密码长度的键名
-    CUSTOM_DEFAULT_PSW_CHANGE_MAX_AGE: int = 90  # 默认密码使用期限
-    CUSTOM_REDIS_PSW_CHANGE_MAX_AGE_KEY: str = "custom_psw_change_max_age"  # redis中默认密码使用期限的键名
+    CUSTOM_DEFAULT_PSW_CHANGE_MAX_AGE: int = 90  # 默认密码使用期限(天)
+    # 用户登录失败锁定配置(可运行时更改)
+    CUSTOM_DEFAULT_LOGIN_FAILED_STATUS: bool = True  # 是否开启用户登录失败锁定
+    CUSTOM_DEFAULT_LOGIN_FAILED_LOCK_NUMBER: int = 10  # 默认用户登录失败锁定次数
+    CUSTOM_DEFAULT_LOGIN_FAILED_LOCK_MAX_AGE: int = 10  # 用户登录失败锁定时间(分钟)
     # 验证码配置
     CUSTOM_CAPTCHA_WIDTH: int = 180  # 验证码宽度
     CUSTOM_CAPTCHA_HEIGHT: int = 60  # 验证码高度
