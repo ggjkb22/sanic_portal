@@ -5,7 +5,7 @@
 from typing import Optional, List, Union, Set, Dict
 from pydantic import Field, validator
 from .base import SanicFormBaseModel
-from .admin.user import validate_username
+from .admin.user import validate_username_regexp
 
 
 class LoginForm(SanicFormBaseModel):
@@ -18,4 +18,4 @@ class LoginForm(SanicFormBaseModel):
     captcha: str = Field(..., min_length=4, max_length=4, description="验证码")
 
     # 验证器
-    _validate_username = validator("username", allow_reuse=True)(validate_username)
+    _validate_username = validator("username", allow_reuse=True)(validate_username_regexp)

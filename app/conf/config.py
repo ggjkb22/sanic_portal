@@ -53,7 +53,7 @@ class BaseConifg(Config):
     # 系统配置
     CUSTOM_APP_SETTINGS_KEY: str = "custom_app_settings"  # redis中系统配置的键名
     # Session配置(可运行时更改)
-    CUSTOM_SESSION_DEFAULT_MAX_AGE = 1800  # 默认的session过期时间(秒)
+    CUSTOM_SESSION_DEFAULT_MAX_AGE = 30  # 默认的session过期时间(分钟)
     # 用户名密码配置(可运行时更改)
     CUSTOM_DEFAULT_MIN_PSW_LENGTH: int = 8  # 默认最小密码长度
     CUSTOM_DEFAULT_MAX_PSW_LENGTH: int = 20  # 默认最大密码长度
@@ -70,7 +70,7 @@ class BaseConifg(Config):
     # 密码加密配置
     CUSTOM_BCRYPT_ROUNDS: int = 8  # 迭代次数,越大耗时越长(好在python的bcrypt是C库)
     # Redis配置
-    CUSTOM_REDIS_HOST: str = "127.0.0.1"
+    CUSTOM_REDIS_HOST: str = "192.168.6.128"
     CUSTOM_REDIS_URL: str = f"redis://{CUSTOM_REDIS_HOST}"  # redis的url
     CUSTOM_REDIS_PSW: str = os.getenv("MY_APP_REDIS_PSW", "123456")  # redis的password
     CUSTOM_REDIS_PORT: int = 16379
@@ -80,7 +80,7 @@ class BaseConifg(Config):
     CUSTOM_JINJA2_TEM_PATH: str = f"{os.getcwd()}/app/jinja2_templates"
     # Tortoise-ORM 配置
     CUSTOM_ORM_ENGINE: str = "tortoise.backends.mysql"  # ORM引擎
-    CUSTOM_ORM_HOST: str = "127.0.0.1"
+    CUSTOM_ORM_HOST: str = "192.168.6.128"
     CUSTOM_ORM_PORT: int = 13306
     CUSTOM_ORM_USER: str = os.getenv("MY_APP_ORM_USER", "username")
     CUSTOM_ORM_PSW: str = os.getenv("MY_APP_ORM_PSW", "123456")

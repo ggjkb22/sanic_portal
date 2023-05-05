@@ -4,9 +4,10 @@
 
 
 import ujson
+from sanic import Sanic
 from typing import Union, Dict
 from tortoise import fields, Model
-from tortoise.transactions import in_transaction, atomic
+from tortoise.transactions import atomic
 from app.orm.models.base import AbstractPKModel
 from app.orm.utils import t_instance_serialize
 from app.conf import get_config
@@ -31,9 +32,9 @@ class SystemSetting(AbstractPKModel):
 
     @classmethod
     @atomic()
-    async def get_or_init_setting(cls, serialize=True) -> Union[Dict[str, str], Model]:
+    async def get_or_init_settings_sql(cls, serialize=True) -> Union[Dict[str, str], Model]:
         """
-        获取系统配置
+        从sql获取系统配置
         如果未初始化则会先使用默认配置进行初始化
         """
         setting = await cls.get_or_none(pk=1)
@@ -51,22 +52,28 @@ class SystemSetting(AbstractPKModel):
 
     @classmethod
     @atomic()
-    async def update_setting(cls, **kwargs) -> Model:
-        """更新sql中的系统配置信息"""
-        setting = await cls.get_or_init_setting(serialize=False)
+    async def update_settings(cls, **kwargs) -> Model:
+        """更新sql中的系统配置信息,并将配置存入缓存中"""
+        setting = await cls.get_or_init_settings_sql(serialize=False)
         await setting.update_from_dict(kwargs)
         await setting.refresh_from_db()
+        cache_redis = Sanic.get_app().ctx.cache_redis
+        _, set_settings_cache = await cache_redis.auto_cache(custom_config.CUSTOM_APP_SETTINGS_KEY, return_type="dict")
+        setting_json = ujson.dumps(setting)
+        await set_settings_cache(setting_json)
         return setting
 
     @classmethod
-    async def auto_update_setting_cache(cls, cache_redis, setting: Model = None) -> None:
+    async def auto_get_settings(cls) -> Dict[str, str]:
         """
-        将系统配置更新到缓存中
-        @params: setting
-            如果传入SystemSetting实例,则直接将该实例写入缓存; 否则从sql中重新读取并写入缓存
+        从缓存中获取系统配置
+        缓存中没有时会先去sql中取出并存进缓存
         """
-        _, set_settings_cache = await cache_redis.auto_cache(custom_config.CUSTOM_APP_SETTINGS_KEY, return_type="dict")
-        if setting is None:
-            setting = await cls.get_or_init_setting()
-        setting = ujson.dumps(setting)
-        await set_settings_cache(setting)
+        cache_redis = Sanic.get_app().ctx.cache_redis
+        settings_cache, set_settings_cache = await cache_redis.auto_cache(custom_config.CUSTOM_APP_SETTINGS_KEY, return_type="dict")
+        if settings_cache is None:
+            setting = await cls.get_or_init_settings_sql()
+            setting_json = ujson.dumps(setting)
+            await set_settings_cache(setting_json)
+            settings_cache, _ = await cache_redis.auto_cache(custom_config.CUSTOM_APP_SETTINGS_KEY, return_type="dict")
+        return settings_cache
