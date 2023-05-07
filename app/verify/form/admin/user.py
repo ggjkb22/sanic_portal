@@ -3,14 +3,13 @@
 # Desc:   后台用户表单验证
 
 import re
-from typing import Set
+from typing import Set, Tuple, Optional
 from pydantic import Field, conint, validator
-from tortoise import run_async
 from app.verify.form.base import SanicFormBaseModel
 from app.orm.models.system import SystemSetting
 
 __all__ = ["UserAddForm", "UserDelForm", "UserInfoModifyForm", "UserInfoAdminModifyForm", "UserPswModifyForm",
-           "UserPswAdminModifyForm", "validate_username_regexp"]
+           "UserPswAdminModifyForm", "validate_username_regexp", "validate_password_length"]
 
 
 def validate_username_regexp(username: str):
@@ -20,20 +19,21 @@ def validate_username_regexp(username: str):
         raise ValueError("只能包含字母数字下划线与横线")
     return username
 
-def validate_password_length(psw: str):
-    """密码长度验证"""
+
+async def validate_password_length(psw: str) -> Tuple[bool, Optional[str]]:
+    """
+    密码长度验证
+    因无法兼容异步(使用asyncio.run、create_task等会报错或存在无法等待的问题)
+    所以使用classmethod的方式手动调用
+    """
     psw_length = len(psw)
-    min_psw_length = 0
-    max_psw_length = 0
-    async def inner():
-        nonlocal min_psw_length, max_psw_length
-        system_setting = await SystemSetting.auto_get_settings()
-        min_psw_length = system_setting["min_psw_length"]
-        max_psw_length = system_setting["max_psw_length"]
-    run_async(inner())
+    system_setting = await SystemSetting.auto_get_settings()
+    min_psw_length = system_setting["min_psw_length"]
+    max_psw_length = system_setting["max_psw_length"]
     if psw_length < min_psw_length or psw_length > max_psw_length:
-        raise ValueError("长度应为{min_psw_length}-{max_psw_length}个字符")
-    return psw
+        return False, f"密码长度应为{min_psw_length}-{max_psw_length}个字符"
+    return True, None
+
 
 def validate_password_strength(psw: str):
     """密码强度正则匹配"""
@@ -52,7 +52,6 @@ class UserAddForm(SanicFormBaseModel):
 
     # 验证器
     _validate_username_regexp = validator("username", allow_reuse=True)(validate_username_regexp)
-    _validate_password_length = validator("password", allow_reuse=True)(validate_password_length)
     _validate_password_strength = validator("password", allow_reuse=True)(validate_password_strength)
 
 
@@ -80,7 +79,6 @@ class UserPswModifyForm(SanicFormBaseModel):
     new_password: str = Field(default=..., description="新密码")
 
     # 验证器
-    _validate_new_password_length = validator("new_password", allow_reuse=True)(validate_password_length)
     _validate_new_password_strength = validator("new_password", allow_reuse=True)(validate_password_strength)
 
 
@@ -90,6 +88,5 @@ class UserPswAdminModifyForm(SanicFormBaseModel):
     password: str = Field(default=..., description="新密码")
 
     # 验证器
-    _validate_password_length = validator("password", allow_reuse=True)(validate_password_length)
     _validate_password_strength = validator("password", allow_reuse=True)(validate_password_strength)
 

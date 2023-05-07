@@ -3,8 +3,9 @@
 # Desc:   后台系统设置表单验证
 
 
+from pydantic import Field, validator
 from app.verify.form.base import SanicFormBaseModel
-from pydantic import Field, conint, validator
+from app.tools.state_check.login_fialed_lock import LoginFieldLockPolicy
 
 __all__ = ["SystemSettingForm", ]
 
@@ -15,6 +16,7 @@ class SystemSettingForm(SanicFormBaseModel):
     max_psw_length: int = Field(default=..., gt=0, le=16, description="密码最大长度")
     psw_change_max_age: int = Field(default=..., ge=0, le=90, description="密码使用期限")  # 单位:天
     session_idle_logout_max_age: int = Field(default=..., gt=1, description="会话空闲登出时间")  # 单位:分钟
+    login_failed_lock_policy: LoginFieldLockPolicy = Field(default=..., description="用户登录失败锁定策略")
     login_failed_lock_number: int = Field(default=..., gt=1, le=20, description="用户登录失败锁定次数")
     login_failed_lock_max_age: int = Field(default=..., gt=1, le=60, description="用户登录失败锁定时间")  # 单位:分钟
 

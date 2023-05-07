@@ -73,6 +73,13 @@ class UserAddView(HTTPMethodView):
             self.res_json["message"] = "表单验证失败"
             self.res_json["validateError"] = data
             return json(self.res_json)
+        # 手动验证密码长度
+        success, res = await validate_password_length(data.password)
+        if not success:
+            self.res_json["statusCode"] = "406"
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["validateError"] = {"password": res}
+            return json(self.res_json)
         # 验证用户名是否存在
         user_exists = await User.exists(username=data.username)
         if user_exists:
@@ -166,12 +173,14 @@ class UserInfoModifyView(HTTPMethodView):
     async def post(self, request: Request):
         # 登录状态验证
         current_user = await login_check(request)
+        # 表单验证
         success, data = UserInfoModifyForm.validate_sanic_form(request)
         if not success:
             self.res_json["statusCode"] = "406"
             self.res_json["message"] = "表单验证失败"
             self.res_json["validateError"] = data
             return json(self.res_json)
+        # 用户是否存在
         user = await User.get_or_none(pk=current_user)
         if user is None:
             self.res_json["statusCode"] = "406"
@@ -196,12 +205,14 @@ class UserInfoAdminModifyView(HTTPMethodView):
     async def post(self, request: Request):
         # 登录状态验证
         await login_check(request)
+        # 表单验证
         success, data = UserInfoAdminModifyForm.validate_sanic_form(request)
         if not success:
             self.res_json["statusCode"] = "406"
             self.res_json["message"] = "表单验证失败"
             self.res_json["validateError"] = data
             return json(self.res_json)
+        # 用户是否存在
         user = await User.get_or_none(pk=data.user_id)
         if user is None:
             self.res_json["statusCode"] = "406"
@@ -217,11 +228,43 @@ class UserInfoAdminModifyView(HTTPMethodView):
 
 class UserPswModifyView(HTTPMethodView):
     """用户密码修改视图(用户自身使用)"""
+    def __init__(self):
+        self.res_json = res_json.copy()
+        self.res_json["message"] = "用户密码修改成功"
+        self.res_json["callbackType"] = "closeCurrent"
 
     async def post(self, request: Request):
         # 登录状态验证
         current_user = await login_check(request)
         success, data = UserPswModifyForm.validate_sanic_form(request)
+        if not success:
+            self.res_json["statusCode"] = "406"
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["validateError"] = data
+            return json(self.res_json)
+        # 手动验证密码长度
+        success, res = await validate_password_length(data.new_password)
+        if not success:
+            self.res_json["statusCode"] = "406"
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["validateError"] = {"new_password": res}
+            return json(self.res_json)
+        # 用户是否存在
+        user = await User.get_or_none(pk=current_user)
+        if user is None:
+            self.res_json["statusCode"] = "406"
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["validateError"] = {"user_id": "该用户不存在"}
+            return json(self.res_json)
+        # 验证旧密码是否正确
+        if not await user.check_psw(data.old_password):
+            self.res_json["statusCode"] = "406"
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["validateError"] = {"old_password": "旧密码错误"}
+            return json(self.res_json)
+        # 修改密码
+        await user.set_psw(data.new_password)
+        await user.save()
 
 
 class UserPswAdminModifyView(HTTPMethodView):
@@ -231,3 +274,25 @@ class UserPswAdminModifyView(HTTPMethodView):
         # 登录状态验证
         await login_check(request)
         success, data = UserPswAdminModifyForm.validate_sanic_form(request)
+        if not success:
+            self.res_json["statusCode"] = "406"
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["validateError"] = data
+            return json(self.res_json)
+        # 手动验证密码长度
+        success, res = await validate_password_length(data.password)
+        if not success:
+            self.res_json["statusCode"] = "406"
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["validateError"] = {"password": res}
+            return json(self.res_json)
+        # 用户是否存在
+        user = await User.get_or_none(pk=data.user_id)
+        if user is None:
+            self.res_json["statusCode"] = "406"
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["validateError"] = {"user_id": "该用户不存在"}
+            return json(self.res_json)
+        # 修改密码
+        await user.set_psw(data.password)
+        await user.save()

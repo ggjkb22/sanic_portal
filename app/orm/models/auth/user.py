@@ -2,7 +2,9 @@
 # Date:   2023-4-16
 # Desc:   用户认证数据模型
 
+from datetime import datetime
 from tortoise import fields
+from tortoise.transactions import atomic
 from app.orm.models.base import AbstractPKModel, MixinTimeFiled
 from app.tools.password.psw_bcrypt import *
 
@@ -14,10 +16,11 @@ class User(AbstractPKModel, MixinTimeFiled):
     权限验证系统用户模型
         1.与Group多对多关系
     """
-    username = fields.CharField(max_length=20, null=False, unique=True, index=True, description='用户名')
-    hashed_psw = fields.CharField(max_length=256, null=True, description='密码哈希')
-    description = fields.CharField(max_length=300, null=True, description='备注')
-    can_use = fields.BooleanField(default=True, null=False, description='是否可用')
+    username = fields.CharField(max_length=20, null=False, unique=True, index=True, description="用户名")
+    hashed_psw = fields.CharField(max_length=256, null=True, description="密码哈希")
+    description = fields.CharField(max_length=300, null=True, description="备注")
+    can_use = fields.BooleanField(default=True, null=False, description="是否可用")
+    psw_last_modified_datetime = fields.DatetimeField(null=False, description="密码最后更新时间")
 
     # 与Group多对多关系
     groups = fields.ManyToManyField("all_models.Group", related_name="users", null=True, through="auth_user_group_rel",
@@ -29,8 +32,11 @@ class User(AbstractPKModel, MixinTimeFiled):
         table_description = '权限系统中的用户数据模型'
         ordering = ('id',)
 
+    @atomic()
     async def set_psw(self, value: str, _async: bool = True):
         """异步设置密码hash"""
+        # 更改密码最后更新时间
+        self.psw_last_modified_datetime = datetime.now()
         if _async:
             self.hashed_psw = await ahash_psw(value)
             return

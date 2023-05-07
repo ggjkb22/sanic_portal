@@ -4,12 +4,16 @@
 
 from uuid import uuid4
 from sanic.request import Request
+from sanic.exceptions import SanicException
 from sanic.response import HTTPResponse
-from app.exception.csrf_exception import MtvCsrfValidateException
+from app.tools.template import jinja2_async_render
+from app.tools.captcha import aget_captcha_base64
+
 
 
 def generate_csrf_token(request: Request, response: HTTPResponse) -> HTTPResponse:
-    """生成csrf_token
+    """
+    生成csrf_token
     服务端存储在session中
     客户端存储在httponly cookie中
     """
@@ -34,6 +38,27 @@ def generate_csrf_token(request: Request, response: HTTPResponse) -> HTTPRespons
     return response
 
 
+class MtvCsrfValidateException(SanicException):
+    """MTV模式下的CSRF验证失败异常类"""
+    status_code = 400
+    message = "CsrfToken 验证失败"
+
+    @staticmethod
+    async def error_handler(request: Request, exception: SanicException):
+        """CSRF验证失败异常处理"""
+        del request.ctx.session[request.app.config.CUSTOM_SESSION_CURRENT_USER]
+        request.ctx.session["captcha_str"], bs64_str = await aget_captcha_base64()
+        temp_ctx = {
+            "request": request,
+            "captcha_bs64": bs64_str,
+            "error": "Token验证失败, 请重新登录",
+        }
+        response = await jinja2_async_render("admin/login.html", ctx=temp_ctx)
+        # 生成并向session中注入csrf_token
+        generate_csrf_token(request, response)
+        return response
+
+
 def validate_csrf_token(request: Request):
     """验证csrf_token
     将客户端cookie中的csrf_token与服务器端session中的csrf_token进行比较
@@ -42,3 +67,5 @@ def validate_csrf_token(request: Request):
     req_session_csrf_token = request.ctx.session.get("csrf_token")
     if req_csrf_token is None or req_session_csrf_token is None or req_csrf_token != req_session_csrf_token:
         raise MtvCsrfValidateException()
+
+

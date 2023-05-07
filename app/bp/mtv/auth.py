@@ -53,12 +53,11 @@ class LoginView(HTTPMethodView):
             user = await User.get_or_none(username=data.username)
             if user is None or not (await user.check_psw(data.password)):
                 temp_ctx = await self._get_method_ctx(request=request)
-                temp_ctx.update({"error": "用户名或密码错误"})
+                temp_ctx.update({"error": f"用户名或密码错误, {request.ip}---{request.remote_addr}"})
                 return await jinja2_async_render("admin/login.html", temp_ctx)
             else:
                 # 如果账号密码验证成功,则将当前用户ID写入session
                 request.ctx.session[request.app.config.CUSTOM_SESSION_CURRENT_USER] = user.pk
-                await request.app.ctx.cache_redis.set("test", "你好 世界")
                 return redirect(request.url_for("admin.index"))
 
 

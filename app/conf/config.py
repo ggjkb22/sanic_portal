@@ -36,27 +36,31 @@ class BaseConifg(Config):
     FALLBACK_ERROR_FORMAT: str = "html"  # 异常的返回格式
     FORWARDED_SECRET: Optional[str] = os.getenv("MY_APP_FORWARDED_SECRET", "abcd_1234")  # 代理的安全码(用于安全地识别特定的代理服务器)
     NOISY_EXCEPTIONS: bool = False  # 强制禁止异常输出
-    PROXIES_COUNT: Optional[int] = None  # 应用程序前代理服务器的数量
-    REAL_IP_HEADER: Optional[str] = None  # 客户端真实 IP： X-Real-IP
     MOTD: bool = True  # 是否在启动时展示 MOTD 信息
     MOTD_DISPLAY: Dict[str, str] = {}  # 键/值对显示 MOTD 中的附加任意数据
+    # 代理配置
+    CUSTOM_PROXIES_ENABLE: bool = True  # 用于给动态获取客户端IP(开启时会通过request.remote_addr获取,否则通过request.ip获取)
+    PROXIES_COUNT: Optional[int] = None  # 应用程序前代理服务器的数量
+    REAL_IP_HEADER: Optional[str] = None  # 客户端真实 IP： X-Real-IP
     # CORS配置
     CORS_ORIGINS: str = "http://127.0.0.1"
     # 静态文件Path配置
     CUSTOM_STATIC_PATH: str = f"{os.getcwd()}/app/static"
-
     # Session中的当前登录用户标识
     CUSTOM_SESSION_CURRENT_USER: str = "current_user"
     # MTV的登录界面与管理界面首页路由端点
     CUSTOM_MTV_LOGIN_POINT: str = "auth.login"
     CUSTOM_MTV_ADMIN_INDEX_POINT: str = "admin.index"
+    # 初始管理员用户名与密码
+    CUSTOM_DEFAULT_ADMIN_USERNAME: str = os.getenv("MY_APP_DEFAULT_ADMIN_USERNAME", "qrj")
+    CUSTOM_DEFAULT_ADMIN_PSW: str = os.getenv("MY_APP_DEFAULT_ADMIN_PSW", "hello_qrj")
     # 系统配置
     CUSTOM_APP_SETTINGS_KEY: str = "custom_app_settings"  # redis中系统配置的键名
     # Session配置(可运行时更改)
     CUSTOM_SESSION_DEFAULT_MAX_AGE = 30  # 默认的session过期时间(分钟)
     # 用户名密码配置(可运行时更改)
     CUSTOM_DEFAULT_MIN_PSW_LENGTH: int = 8  # 默认最小密码长度
-    CUSTOM_DEFAULT_MAX_PSW_LENGTH: int = 20  # 默认最大密码长度
+    CUSTOM_DEFAULT_MAX_PSW_LENGTH: int = 16  # 默认最大密码长度
     CUSTOM_DEFAULT_PSW_CHANGE_MAX_AGE: int = 90  # 默认密码使用期限(天)
     # 用户登录失败锁定配置(可运行时更改)
     CUSTOM_DEFAULT_LOGIN_FAILED_STATUS: bool = True  # 是否开启用户登录失败锁定
