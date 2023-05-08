@@ -21,6 +21,13 @@ class RedisDbNum(IntEnum):
     arq_work_db = 1
     cache_db = 2
 
+@unique
+class LoginFieldLockPolicy(IntEnum):
+    """用户登录失败锁定策略"""
+    no_lock = 0     # 不锁定
+    lock_user = 1   # 锁定用户
+    lock_ip = 2     # 锁定IP
+
 
 class BaseConifg(Config):
     """ 基础配置文件

@@ -5,7 +5,7 @@
 
 from pydantic import Field, validator
 from app.verify.form.base import SanicFormBaseModel
-from app.tools.state_check.login_fialed_lock import LoginFieldLockPolicy
+from app.conf import LoginFieldLockPolicy
 
 __all__ = ["SystemSettingForm", ]
 

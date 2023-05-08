@@ -23,13 +23,6 @@
 					<textarea name="description" class="textInput" cols="80" rows=6>{{ user.description }}</textarea>
 				</dd>
 			</dl>
-			<dl>
-				<dt>是否可用：</dt>
-				<dd>
-					<label><input type="radio" name="can_use" value="1" {% if user.can_use %}checked{% endif %}/>是</label>
-					<label><input type="radio" name="can_use" value="0" {% if not user.can_use %}checked{% endif %}/>否</label>
-				</dd>
-			</dl>
 		</div>
 		<div class="formBar">
 			<ul>

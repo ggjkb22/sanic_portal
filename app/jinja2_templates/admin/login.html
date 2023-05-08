@@ -37,11 +37,11 @@
                 <form action="{{ request.url_for('auth.login') }}" method="post">
                     <p>
                         <label>用户名：</label>
-                        <input type="text" name="username" class="login_input" required minlength="3" maxlength="20" />
+                        <input type="text" name="username" class="login_input" required minlength="3" maxlength="20" {% if error %}value="{{ username }}"{% endif %} />
                     </p>
                     <p>
                         <label>密码：</label>
-                        <input type="password" name="password" class="login_input" maxlength="16"/>
+                        <input type="password" name="password" class="login_input" maxlength="16" {% if error %}value="{{ password }}"{% endif %}/>
                     </p>
                     <p>
                         <label>验证码：</label>

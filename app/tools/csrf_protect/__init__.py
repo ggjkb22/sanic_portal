@@ -22,6 +22,7 @@ def generate_csrf_token(request: Request, response: HTTPResponse) -> HTTPRespons
         response.cookies["csrf_token"] = csrf_token
         response.cookies["csrf_token"]["httponly"] = True
         response.cookies["csrf_token"]["max-age"] = 31536000
+        
     # 如何session中已经存在csrf_token,则直接复用该token
     req_session_csrf_token = request.ctx.session.get("csrf_token")
     if req_session_csrf_token:
@@ -46,7 +47,10 @@ class MtvCsrfValidateException(SanicException):
     @staticmethod
     async def error_handler(request: Request, exception: SanicException):
         """CSRF验证失败异常处理"""
-        del request.ctx.session[request.app.config.CUSTOM_SESSION_CURRENT_USER]
+        try:
+            del request.ctx.session[request.app.config.CUSTOM_SESSION_CURRENT_USER]
+        except KeyError as e:
+            pass
         request.ctx.session["captcha_str"], bs64_str = await aget_captcha_base64()
         temp_ctx = {
             "request": request,

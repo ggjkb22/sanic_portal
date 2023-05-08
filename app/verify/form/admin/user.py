@@ -63,7 +63,6 @@ class UserDelForm(SanicFormBaseModel):
 class UserInfoModifyForm(SanicFormBaseModel):
     """用户信息修改表单(用户自身使用)"""
     description: str = Field(default=None, max_length=300, description='备注')
-    can_use: bool = Field(default=True, description='是否可用')
 
 
 class UserInfoAdminModifyForm(SanicFormBaseModel):

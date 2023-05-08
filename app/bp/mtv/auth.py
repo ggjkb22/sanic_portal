@@ -11,6 +11,7 @@ from app.tools.csrf_protect import generate_csrf_token
 from app.verify.form.auth import LoginForm
 from app.orm.models.auth import User
 from app.tools.state_check.login_state import logout_check, login_check
+from app.conf import LoginFieldLockPolicy
 
 auth_bp = Blueprint("auth", url_prefix="/auth")
 
@@ -47,13 +48,14 @@ class LoginView(HTTPMethodView):
         if not res or data.captcha.lower() != request.ctx.session["captcha_str"].lower():
             temp_ctx = await self._get_method_ctx(request=request)
             error_msg = tuple(data.values())[0] if not res else "验证码错误"
-            temp_ctx.update({"error": error_msg})
+            temp_ctx.update({"error": error_msg, "username": request.form.get("username"), "password": request.form.get("password")})
             return await jinja2_async_render("admin/login.html", temp_ctx)
         else:
+            cache_redis = request.app.ctx.cache_redis
             user = await User.get_or_none(username=data.username)
             if user is None or not (await user.check_psw(data.password)):
                 temp_ctx = await self._get_method_ctx(request=request)
-                temp_ctx.update({"error": f"用户名或密码错误, {request.ip}---{request.remote_addr}"})
+                temp_ctx.update({"error": f"用户名或密码错误", "username": data.username, "password": data.password})
                 return await jinja2_async_render("admin/login.html", temp_ctx)
             else:
                 # 如果账号密码验证成功,则将当前用户ID写入session

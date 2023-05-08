@@ -135,6 +135,8 @@ class UserModifyView(HTTPMethodView):
         # 登录状态验证
         current_user = await login_check(request)
         user = await User.get_or_none(pk=current_user)
+        if user is None:
+            return html("<h1 style=\"font-size:20px;\">该用户不存在</h1>")
         temp_ctx = {
             "request": request,
             "user": user,
@@ -262,13 +264,24 @@ class UserPswModifyView(HTTPMethodView):
             self.res_json["message"] = "表单验证失败"
             self.res_json["validateError"] = {"old_password": "旧密码错误"}
             return json(self.res_json)
+        # 验证新密码与旧密码是否相同
+        if data.new_password == data.old_password:
+            self.res_json["statusCode"] = "406"
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["validateError"] = {"new_password": "新密码不能与旧密码相同"}
+            return json(self.res_json)
         # 修改密码
         await user.set_psw(data.new_password)
         await user.save()
+        return json(self.res_json)
 
 
 class UserPswAdminModifyView(HTTPMethodView):
     """用户密码修改视图(管理员使用)"""
+    def __init__(self):
+        self.res_json = res_json.copy()
+        self.res_json["message"] = "用户密码修改成功"
+        self.res_json["callbackType"] = "closeCurrent"
 
     async def post(self, request: Request):
         # 登录状态验证
@@ -296,3 +309,4 @@ class UserPswAdminModifyView(HTTPMethodView):
         # 修改密码
         await user.set_psw(data.password)
         await user.save()
+        return json(self.res_json)

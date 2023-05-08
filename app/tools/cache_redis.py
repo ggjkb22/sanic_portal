@@ -3,7 +3,7 @@
 # Desc:   缓存便捷使用器
 
 import ujson
-from typing import Optional, Tuple, Callable
+from typing import Optional, Tuple, Callable, Union
 
 
 class CacheRedis:
@@ -16,8 +16,11 @@ class CacheRedis:
         """从缓存中读取"""
         return await self.redis.get(key)
 
-    async def _set_data(self, key: str, data: str):
+    async def _set_data(self, key: str, data: str, expiry: Optional[int] = None):
         """写入缓存"""
+        if expiry:
+            await self.redis.setex(key, expiry, data)
+            return
         await self.redis.set(key, data)
 
     async def del_cache(self, key: str):
@@ -31,14 +34,21 @@ class CacheRedis:
         传入data则会从sql中更新数据到缓存中
         """
         data = yield await self._get_data(key)
-        if data is not None:
+        if isinstance(data, str):
             await self._set_data(key, data)
+        elif isinstance(data, tuple):
+            data_value, expiry = data
+            await self._set_data(key, data_value, expiry=expiry)
 
     async def auto_cache(self, key: str, return_type: str = "bytes") -> Tuple[Optional[str], Callable]:
         """自动存取缓存(调用生成器)"""
         _cache_data = self._auto_cache(key)
 
-        async def set_cache_data_inner(set_data: str):
+        async def set_cache_data_inner(set_data: Union[str, Tuple[str, int]]):
+            """
+            设置缓存值
+            传入str类型则调用set, 传入str与expiry的元组则调用setex
+            """
             try:
                 await _cache_data.asend(set_data)
             except StopAsyncIteration as e:

@@ -11,7 +11,7 @@ from tortoise.transactions import atomic
 from app.orm.models.base import AbstractPKModel
 from app.orm.utils import t_instance_serialize
 from app.conf import get_config
-from app.tools.state_check.login_fialed_lock import LoginFieldLockPolicy
+from app.conf import LoginFieldLockPolicy
 
 custom_config = get_config()
 
@@ -23,7 +23,6 @@ class SystemSetting(AbstractPKModel):
     psw_change_max_age = fields.SmallIntField(default=custom_config.CUSTOM_DEFAULT_PSW_CHANGE_MAX_AGE, null=False, description='密码使用期限(单位:天)')
     session_idle_logout_max_age = fields.SmallIntField(default=custom_config.CUSTOM_SESSION_DEFAULT_MAX_AGE, null=False, description='会话空闲登出时间(单位:分钟)')
     login_failed_lock_policy = fields.IntEnumField(LoginFieldLockPolicy, default=LoginFieldLockPolicy.no_lock ,null=False, description="用户登录失败锁定策略")
-    login_failed_status = fields.BooleanField(default=custom_config.CUSTOM_DEFAULT_LOGIN_FAILED_STATUS, null=False, description="是否开启用户登录失败锁定")
     login_failed_lock_number = fields.SmallIntField(default=custom_config.CUSTOM_DEFAULT_LOGIN_FAILED_LOCK_NUMBER, null=False, description='用户登录失败锁定次数')
     login_failed_lock_max_age = fields.SmallIntField(default=custom_config.CUSTOM_DEFAULT_LOGIN_FAILED_LOCK_MAX_AGE, null=False, description='用户登录失败锁定时间(单位:分钟)')
 
