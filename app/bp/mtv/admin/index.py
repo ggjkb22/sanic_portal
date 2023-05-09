@@ -24,4 +24,3 @@ class AdminIndexView(HTTPMethodView):
             "user": res,
         }
         return await jinja2_async_render("admin/index.html", temp_ctx)
-

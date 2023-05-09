@@ -47,7 +47,7 @@ class CacheRedis:
         async def set_cache_data_inner(set_data: Union[str, Tuple[str, int]]):
             """
             设置缓存值
-            传入str类型则调用set, 传入str与expiry的元组则调用setex
+            传入str类型则调用set, 传入str与expiry(单位:秒)的元组则调用setex
             """
             try:
                 await _cache_data.asend(set_data)

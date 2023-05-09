@@ -12,6 +12,7 @@ from app.verify.form.auth import LoginForm
 from app.orm.models.auth import User
 from app.tools.state_check.login_state import logout_check, login_check
 from app.conf import LoginFieldLockPolicy
+from app.orm.models.system import SystemSetting
 
 auth_bp = Blueprint("auth", url_prefix="/auth")
 
@@ -48,12 +49,29 @@ class LoginView(HTTPMethodView):
         if not res or data.captcha.lower() != request.ctx.session["captcha_str"].lower():
             temp_ctx = await self._get_method_ctx(request=request)
             error_msg = tuple(data.values())[0] if not res else "验证码错误"
-            temp_ctx.update({"error": error_msg, "username": request.form.get("username"), "password": request.form.get("password")})
+            temp_ctx.update({"error": error_msg, "username": request.form.get("username"),
+                             "password": request.form.get("password")})
             return await jinja2_async_render("admin/login.html", temp_ctx)
         else:
-            cache_redis = request.app.ctx.cache_redis
             user = await User.get_or_none(username=data.username)
             if user is None or not (await user.check_psw(data.password)):
+                # 用户登录失败锁定
+                # 从缓存或sql中获取系统配置
+                system_settings = await SystemSetting.auto_get_settings()
+                lock_policy = system_settings.get("login_failed_lock_policy")
+                if lock_policy != LoginFieldLockPolicy.no_lock.value:
+                    # 如果策略开启,再去获取缓存对象等
+                    lock_number = system_settings.get("login_failed_lock_number")
+                    lock_max_age = system_settings.get("login_failed_lock_max_age")
+                    cache_redis = request.app.ctx.cache_redis
+                    if request.app.config.CUSTOM_PROXIES_ENABLE:
+                        req_ip = request.remote_addr
+                    else:
+                        req_ip = request.ip
+                    if lock_policy == LoginFieldLockPolicy.lock_ip_user.value:
+                        # 锁定ip和用户名的策略
+                        await cache_redis.auto_cache(f"{req_ip}_{data.username}_lock_number")
+                        print("锁定策略未开启")
                 temp_ctx = await self._get_method_ctx(request=request)
                 temp_ctx.update({"error": f"用户名或密码错误", "username": data.username, "password": data.password})
                 return await jinja2_async_render("admin/login.html", temp_ctx)
@@ -93,4 +111,3 @@ class CaptchaView(HTTPMethodView):
 auth_bp.add_route(LoginView.as_view(), "/login", name="login")
 auth_bp.add_route(LogoutView.as_view(), "/logout", name="logout")
 auth_bp.add_route(CaptchaView.as_view(), "/captcha", name="captcha")
-
