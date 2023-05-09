@@ -11,8 +11,7 @@ from app.tools.csrf_protect import generate_csrf_token
 from app.verify.form.auth import LoginForm
 from app.orm.models.auth import User
 from app.tools.state_check.login_state import logout_check, login_check
-from app.conf import LoginFieldLockPolicy
-from app.orm.models.system import SystemSetting
+from app.tools.state_check.login_failed_lock import LoginFailedLock
 
 auth_bp = Blueprint("auth", url_prefix="/auth")
 
@@ -53,31 +52,33 @@ class LoginView(HTTPMethodView):
                              "password": request.form.get("password")})
             return await jinja2_async_render("admin/login.html", temp_ctx)
         else:
+            # 用户登录失败锁定验证
+            login_failed = await LoginFailedLock.auto_init(request, data.username)
+            if login_failed:
+                # 如果已开启锁定策略, 则进行锁定验证
+                has_lock, err_msg = await login_failed.validate_lock()
+                if has_lock:
+                    # 如果已被锁定, 则返回错误信息
+                    temp_ctx = await self._get_method_ctx(request=request)
+                    temp_ctx.update({"error": err_msg, "username": data.username, "password": data.password})
+                    return await jinja2_async_render("admin/login.html", temp_ctx)
             user = await User.get_or_none(username=data.username)
             if user is None or not (await user.check_psw(data.password)):
-                # 用户登录失败锁定
-                # 从缓存或sql中获取系统配置
-                system_settings = await SystemSetting.auto_get_settings()
-                lock_policy = system_settings.get("login_failed_lock_policy")
-                if lock_policy != LoginFieldLockPolicy.no_lock.value:
-                    # 如果策略开启,再去获取缓存对象等
-                    lock_number = system_settings.get("login_failed_lock_number")
-                    lock_max_age = system_settings.get("login_failed_lock_max_age")
-                    cache_redis = request.app.ctx.cache_redis
-                    if request.app.config.CUSTOM_PROXIES_ENABLE:
-                        req_ip = request.remote_addr
-                    else:
-                        req_ip = request.ip
-                    if lock_policy == LoginFieldLockPolicy.lock_ip_user.value:
-                        # 锁定ip和用户名的策略
-                        await cache_redis.auto_cache(f"{req_ip}_{data.username}_lock_number")
-                        print("锁定策略未开启")
                 temp_ctx = await self._get_method_ctx(request=request)
-                temp_ctx.update({"error": f"用户名或密码错误", "username": data.username, "password": data.password})
+                # 用户登录失败锁定缓存更新
+                if login_failed:
+                    # 如果已开启锁定策略, 则进行锁定验证缓存更新
+                    lock_msg = await login_failed.update_lock_num()
+                    temp_ctx.update({"error": "用户名或密码错误，" + lock_msg, "username": data.username, "password": data.password})
+                else:
+                    temp_ctx.update({"error": "用户名或密码错误", "username": data.username, "password": data.password})
                 return await jinja2_async_render("admin/login.html", temp_ctx)
             else:
                 # 如果账号密码验证成功,则将当前用户ID写入session
                 request.ctx.session[request.app.config.CUSTOM_SESSION_CURRENT_USER] = user.pk
+                # 用户登录失败锁定缓存更新
+                if login_failed:
+                    await login_failed.delete_lock_num()
                 return redirect(request.url_for("admin.index"))
 
 

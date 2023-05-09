@@ -26,7 +26,7 @@ class SystemSetting(AbstractPKModel):
                                               description='密码使用期限(单位:天)')
     session_idle_logout_max_age = fields.SmallIntField(default=custom_config.CUSTOM_SESSION_DEFAULT_MAX_AGE, null=False,
                                                        description='会话空闲登出时间(单位:分钟)')
-    login_failed_lock_policy = fields.IntEnumField(LoginFieldLockPolicy, default=LoginFieldLockPolicy.no_lock,
+    login_failed_lock_policy = fields.IntEnumField(LoginFieldLockPolicy, default=LoginFieldLockPolicy.lock_ip_user,
                                                    null=False, description="用户登录失败锁定策略")
     login_failed_lock_number = fields.SmallIntField(default=custom_config.CUSTOM_DEFAULT_LOGIN_FAILED_LOCK_NUMBER,
                                                     null=False, description='用户登录失败锁定次数')

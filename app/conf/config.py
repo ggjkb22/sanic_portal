@@ -33,7 +33,7 @@ class BaseConifg(Config):
     """ 基础配置文件
     1. 以CUSTOM开头的配置都是我们自定义的
     """
-    CUSTOM_HOST: str = "127.0.0.1"
+    CUSTOM_HOST: str = "0.0.0.0"
     CUSTOM_PORT: int = 59999
     CUSTOM_DEBUG: bool = True  # 是否开启DEBUG模式
     ACCESS_LOG: bool = True  # 访问日志开关(关闭以获取最佳性能)
@@ -46,7 +46,6 @@ class BaseConifg(Config):
     MOTD: bool = True  # 是否在启动时展示 MOTD 信息
     MOTD_DISPLAY: Dict[str, str] = {}  # 键/值对显示 MOTD 中的附加任意数据
     # 代理配置
-    CUSTOM_PROXIES_ENABLE: bool = True  # 用于给动态获取客户端IP(开启时会通过request.remote_addr获取,否则通过request.ip获取)
     PROXIES_COUNT: Optional[int] = None  # 应用程序前代理服务器的数量
     REAL_IP_HEADER: Optional[str] = None  # 客户端真实 IP： X-Real-IP
     # CORS配置
@@ -81,7 +80,7 @@ class BaseConifg(Config):
     # 密码加密配置
     CUSTOM_BCRYPT_ROUNDS: int = 8  # 迭代次数,越大耗时越长(好在python的bcrypt是C库)
     # Redis配置
-    CUSTOM_REDIS_HOST: str = "127.0.0.1"
+    CUSTOM_REDIS_HOST: str = "192.168.6.128"
     CUSTOM_REDIS_URL: str = f"redis://{CUSTOM_REDIS_HOST}"  # redis的url
     CUSTOM_REDIS_PSW: str = os.getenv("MY_APP_REDIS_PSW", "123456")  # redis的password
     CUSTOM_REDIS_PORT: int = 16379
@@ -91,7 +90,7 @@ class BaseConifg(Config):
     CUSTOM_JINJA2_TEM_PATH: str = f"{os.getcwd()}/app/jinja2_templates"
     # Tortoise-ORM 配置
     CUSTOM_ORM_ENGINE: str = "tortoise.backends.mysql"  # ORM引擎
-    CUSTOM_ORM_HOST: str = "127.0.0.1"
+    CUSTOM_ORM_HOST: str = "192.168.6.128"
     CUSTOM_ORM_PORT: int = 13306
     CUSTOM_ORM_USER: str = os.getenv("MY_APP_ORM_USER", "username")
     CUSTOM_ORM_PSW: str = os.getenv("MY_APP_ORM_PSW", "123456")
