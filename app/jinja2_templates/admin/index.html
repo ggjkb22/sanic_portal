@@ -69,7 +69,7 @@
 				<a class="logo" href="http://j-ui.com">标志</a>
 				<ul class="nav">
 					<li id="switchEnvBox" style="color: white">您好, {{ user["username"] }}</li>
-					<li><a href="changepwd.html" target="dialog" width="600">修改密码</a></li>
+					<li><a href="{{ request.url_for('admin.user_modify') }}" target="navTab" rel="user_modify">修改信息</a></li>
 					<li><a href="{{ request.url_for('auth.logout') }}">退出登录</a></li>
 				</ul>
 				<ul class="themeList" id="themeList">

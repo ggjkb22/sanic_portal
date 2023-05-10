@@ -1,6 +1,6 @@
 {% set min_psw = request.app.config.CUSTOM_MIN_PSW_LENGTH %}
 {% set max_psw = request.app.config.CUSTOM_MAX_PSW_LENGTH %}
-<h2 class="contentTitle">修改用户</h2>
+<h2 class="contentTitle">修改指定用户信息</h2>
 <div style="display:block; overflow:hidden; padding:0 10px; line-height:21px;">
 
     <div class="tabs">
@@ -12,12 +12,11 @@
                 </ul>
             </div>
         </div>
-        <div class="tabsContent" layoutH="100">
-
+        <div class="tabsContent">
             <div>
                 <form method="post" action="{{ request.url_for('admin.user_info_admin_modify') }}"
                       class="pageForm required-validate" onsubmit="return validateCallback(this, navTabAjaxDone)">
-                    <div class="pageFormContent nowrap" layoutH="97">
+                    <div class="pageFormContent nowrap" layoutH="150">
                         <dl>
                             <dt>用户ID：</dt>
                             <dd>
@@ -48,24 +47,24 @@
                                               {% if not user.can_use %}checked{% endif %}/>否</label>
                             </dd>
                         </dl>
-                        <div class="formBar">
-                            <ul>
-                                <li>
-                                    <div class="buttonActive">
-                                        <div class="buttonContent">
-                                            <button type="submit">提交</button>
-                                        </div>
+                    </div>
+                    <div class="formBar">
+                        <ul>
+                            <li>
+                                <div class="buttonActive">
+                                    <div class="buttonContent">
+                                        <button type="submit">提交</button>
                                     </div>
-                                </li>
-                                <li>
-                                    <div class="button">
-                                        <div class="buttonContent">
-                                            <button type="button" class="close">取消</button>
-                                        </div>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="button">
+                                    <div class="buttonContent">
+                                        <button type="button" class="close">取消</button>
                                     </div>
-                                </li>
-                            </ul>
-                        </div>
+                                </div>
+                            </li>
+                        </ul>
                     </div>
 
                 </form>
@@ -74,7 +73,7 @@
             <div>
                 <form method="post" action="{{ request.url_for('admin.user_psw_admin_modify') }}"
                       class="pageForm required-validate" onsubmit="return validateCallback(this, navTabAjaxDone)">
-                    <div class="pageFormContent nowrap" layoutH="97">
+                    <div class="pageFormContent nowrap">
                         <dl>
                             <dt>用户ID：</dt>
                             <dd>
@@ -103,32 +102,30 @@
                                 <input type="password" name="repassword" class="required" equalto="#w_validation_pwd"/>
                             </dd>
                         </dl>
-                        <div class="formBar">
-                            <ul>
-                                <li>
-                                    <div class="buttonActive">
-                                        <div class="buttonContent">
-                                            <button type="submit">提交</button>
-                                        </div>
+                    </div>
+                    <div class="formBar">
+                        <ul>
+                            <li>
+                                <div class="buttonActive">
+                                    <div class="buttonContent">
+                                        <button type="submit">提交</button>
                                     </div>
-                                </li>
-                                <li>
-                                    <div class="button">
-                                        <div class="buttonContent">
-                                            <button type="button" class="close">取消</button>
-                                        </div>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="button">
+                                    <div class="buttonContent">
+                                        <button type="button" class="close">取消</button>
                                     </div>
-                                </li>
-                            </ul>
-                        </div>
+                                </div>
+                            </li>
+                        </ul>
                     </div>
                 </form>
             </div>
-
         </div>
         <div class="tabsFooter">
             <div class="tabsFooterContent"></div>
         </div>
     </div>
-
 </div>

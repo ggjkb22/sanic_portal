@@ -169,7 +169,7 @@ class UserInfoModifyView(HTTPMethodView):
 
     def __init__(self):
         self.res_json = res_json.copy()
-        self.res_json["message"] = "用户信息修改成功"
+        self.res_json["message"] = "个人信息修改成功"
         self.res_json["callbackType"] = "closeCurrent"
 
     async def post(self, request: Request):
@@ -232,7 +232,7 @@ class UserPswModifyView(HTTPMethodView):
     """用户密码修改视图(用户自身使用)"""
     def __init__(self):
         self.res_json = res_json.copy()
-        self.res_json["message"] = "用户密码修改成功"
+        self.res_json["message"] = "密码修改成功"
         self.res_json["callbackType"] = "closeCurrent"
 
     async def post(self, request: Request):
