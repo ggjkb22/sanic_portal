@@ -51,8 +51,8 @@
                         <img id="captcha" src="{{ captcha_bs64 }}" alt="验证码" width="141" height="50" />
                     </p>
                     {% if error %}
-                    <p style="margin: 5px 0;">
-                        <span style="color: red; padding: 10px; font-size: 13px; line-height:20px;">提示：{{ error }}</span>
+                    <p style="margin-left: 12px;">
+                        <span style="color: red; font-size: 13px; line-height:20px;">提示：{{ error }}</span>
                     </p>
                     {% endif %}
                     <div class="login_bar">
@@ -62,7 +62,7 @@
             </div>
             <div class="login_banner"><img style="width: 950px; height: 270px;" src="{{ request.url_for('static', filename='dwz/themes/default/images/new_login_banner4.jpg') }}" /></div>
             <div class="login_main">
-                <ul class="helpList">
+                <ul class="helpList" style="margin-top: 30px;">
                     <li><a href="#">用户注册</a></li>
                     <li><a href="#">忘记密码</a></li>
                 </ul>
