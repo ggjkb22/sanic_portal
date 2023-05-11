@@ -7,7 +7,7 @@ import ujson
 from sanic import Sanic
 from typing import Union, Dict
 from tortoise import fields, Model
-from tortoise.transactions import atomic
+from tortoise.transactions import in_transaction
 from app.orm.models.base import AbstractPKModel
 from app.orm.utils import t_instance_serialize
 from app.conf import get_config
@@ -39,31 +39,31 @@ class SystemSetting(AbstractPKModel):
         ordering = ('id',)
 
     @classmethod
-    @atomic()
     async def get_or_init_settings_sql(cls, serialize=True) -> Union[Dict[str, str], Model]:
         """
         从sql获取系统配置
         如果未初始化则会先使用默认配置进行初始化
         """
-        setting = await cls.get_or_none(pk=1)
+        setting = await cls.first()
         if setting is None:
-            setting = await cls.create()
+            async with in_transaction() as connection:
+                setting = await cls.create()
         if serialize:
             setting = await t_instance_serialize(cls, setting)
         return setting
 
     @classmethod
-    @atomic()
     async def update_settings(cls, **kwargs) -> Model:
         """更新sql中的系统配置信息,并将配置存入缓存中"""
         setting = await cls.get_or_init_settings_sql(serialize=False)
-        await setting.update_from_dict(kwargs)
-        await setting.refresh_from_db()
-        cache_redis = Sanic.get_app().ctx.cache_redis
-        _, set_settings_cache = await cache_redis.auto_cache(custom_config.CUSTOM_APP_SETTINGS_KEY, return_type="dict")
-        setting_json = ujson.dumps(setting)
-        await set_settings_cache(setting_json)
-        return setting
+        async with in_transaction() as connection:
+            setting = await setting.update_from_dict(kwargs)
+            await setting.save()
+            cache_redis = Sanic.get_app().ctx.cache_redis
+            _, set_settings_cache = await cache_redis.auto_cache(custom_config.CUSTOM_APP_SETTINGS_KEY, return_type="dict")
+            setting_json = await t_instance_serialize(cls, setting, return_type="json")
+            await set_settings_cache(setting_json)
+            return setting
 
     @classmethod
     async def auto_get_settings(cls) -> Dict[str, str]:

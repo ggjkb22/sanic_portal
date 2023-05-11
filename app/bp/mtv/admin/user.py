@@ -13,8 +13,8 @@ from app.orm.models.auth import User
 from app.orm import t_queryset_serialize
 from app.verify.form.admin import *
 
-__all__ = ["UserTableView", "UserAddView", "UserDelView", "UserModifyView", "UserAdminModifyView", "UserInfoModifyView",
-           "UserInfoAdminModifyView", "UserPswModifyView", "UserPswAdminModifyView"]
+__all__ = ("UserMenuView", "UserTableView", "UserAddView", "UserDelView", "UserModifyView", "UserAdminModifyView",
+           "UserInfoModifyView", "UserInfoAdminModifyView", "UserPswModifyView", "UserPswAdminModifyView")
 
 # 用于返回给dwz框架用于前端显示的json汇总
 res_json = {
@@ -28,6 +28,18 @@ res_json = {
     "confirmMsg": "",
     "errorMsg": ""
 }
+
+
+class UserMenuView(HTTPMethodView):
+    """用户侧边栏菜单视图"""
+
+    async def post(self, request: Request):
+        # 登录状态验证
+        await login_check(request)
+        temp_ctx = {
+            "request": request,
+        }
+        return await jinja2_async_render("admin/user/user_menu.html", temp_ctx)
 
 
 class UserTableView(HTTPMethodView):
@@ -230,6 +242,7 @@ class UserInfoAdminModifyView(HTTPMethodView):
 
 class UserPswModifyView(HTTPMethodView):
     """用户密码修改视图(用户自身使用)"""
+
     def __init__(self):
         self.res_json = res_json.copy()
         self.res_json["message"] = "密码修改成功"
@@ -278,6 +291,7 @@ class UserPswModifyView(HTTPMethodView):
 
 class UserPswAdminModifyView(HTTPMethodView):
     """用户密码修改视图(管理员使用)"""
+
     def __init__(self):
         self.res_json = res_json.copy()
         self.res_json["message"] = "用户密码修改成功"

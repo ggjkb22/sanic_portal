@@ -7,6 +7,7 @@ from sanic import Sanic, Request
 from app.conf import LoginFieldLockPolicy
 from app.orm.models.system import SystemSetting
 
+
 class LoginFailedLock:
     """用户登录失败锁定处理器"""
 
@@ -21,12 +22,12 @@ class LoginFailedLock:
         # 判断锁定策略是否开启
         if lock_policy == LoginFieldLockPolicy.no_lock.value:
             return False
-        #如果锁定策略开启才对该类进行实例化等操作
+        # 如果锁定策略开启才对该类进行实例化等操作
         _self = cls()
         cache_redis = Sanic.get_app().ctx.cache_redis
         real_ip = request.remote_addr if request.remote_addr else request.ip
         username = username
-        
+
         # 根据具体的锁定策略进行判断
         _self.lock_number = system_settings.get("login_failed_lock_number")
         lock_max_age = system_settings.get("login_failed_lock_max_age")
@@ -41,7 +42,7 @@ class LoginFailedLock:
             _self.cache_key = f"{real_ip}_lock_number"
             lock_num, _self.set_lock_num = await cache_redis.auto_cache(_self.cache_key, return_type="str")
             _self.will_lock_msg = "已尝试 {} 次，剩余 {} 次！"
-            _self.validate_err_msg = "当前IP的登录行为被限制，请{_self.lock_max_age}分钟后再试!"
+            _self.validate_err_msg = f"当前IP的登录行为被限制，请{lock_max_age}分钟后再试!"
 
         _self.lock_num = int(lock_num) if lock_num is not None else 0
         _self.lock_max_age = lock_max_age * 60
@@ -56,7 +57,7 @@ class LoginFailedLock:
         if self.lock_num >= self.lock_number:
             return True, self.validate_err_msg
         return False, None
-    
+
     async def update_lock_num(self) -> str:
         """用户登录失败锁定缓存更新"""
         new_lock_num = self.lock_num + 1
@@ -70,8 +71,3 @@ class LoginFailedLock:
         在登录成功后使用
         """
         await self.cache_redis.del_cache(self.cache_key)
-
-
-
-
-

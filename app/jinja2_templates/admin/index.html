@@ -66,7 +66,7 @@
 		<div id="header">
 			<!-- 右侧导航栏开始 -->
 			<div class="headerNav">
-				<a class="logo" href="http://j-ui.com">标志</a>
+				<a class="logo" href="javascript:;">标志</a>
 				<ul class="nav">
 					<li id="switchEnvBox" style="color: white">您好, {{ user["username"] }}</li>
 					<li><a href="{{ request.url_for('admin.user_modify') }}" target="navTab" rel="user_modify">修改信息</a></li>
@@ -85,12 +85,9 @@
 			<!-- 菜单栏开始 -->
 			<div id="navMenu">
 				<ul>
-					<li class="selected"><a href="{{ request.url_for('admin.index') }}"><span>首页</span></a></li>
-					<li><a href="asdads" target="navTab"><span>订单管理</span></a></li>
-					<li><a href="sidebar_1.html"><span>产品管理</span></a></li>
-					<li><a href="sidebar_2.html"><span>会员管理</span></a></li>
-					<li><a href="sidebar_1.html"><span>服务管理</span></a></li>
-					<li><a href="sidebar_2.html"><span>系统设置</span></a></li>
+					<li class="selected"><a href="{{ request.url_for('admin.index_menu') }}"><span>首页</span></a></li>
+					<li><a href="{{ request.url_for('admin.user_menu') }}"><span>用户管理</span></a></li>
+					<li><a href="{{ request.url_for('admin.system_menu') }}"><span>基础配置</span></a></li>
 				</ul>
 			</div>
 			<!-- 菜单栏结束 -->
@@ -105,19 +102,9 @@
 			</div>
 			<div id="sidebar">
 				<div class="toggleCollapse"><h2>菜单</h2><div>收缩</div></div>
-
-				<div class="accordion" fillSpace="sidebar">
-					<!-- 单个手风琴开始 -->
-					<div class="accordionHeader">
-						<h2><span>Folder</span>用户管理</h2>
-					</div>
-					<div class="accordionContent">
-						<ul class="tree treeFolder collapse">
-							<li><a href="{{ request.url_for('admin.user_table') }}" target="navTab" rel="admin_user_table">用户</a></li>
-						</ul>
-					</div>
-					<!-- 单个手风琴结束 -->
-				</div>
+                <!-- menu替换部分开始 -->
+				{% include "admin/index_menu.html" %}
+                <!-- menu替换部分开始 -->
 			</div>
 		</div>
 		<!-- 左侧边栏结束 -->
@@ -128,6 +115,7 @@
 					<div class="tabsPageHeaderContent tabsPageHeaderMargin"><!-- 显示左右控制时添加 class="tabsPageHeaderMargin" -->
 						<ul class="navTab-tab">
 							<!-- 打开的NavID会动态地加载在这边 -->
+                            <li tabid="main" class="main"><a href="javascript:;"><span><span class="home_icon">我的主页</span></span></a></li>
 						</ul>
 					</div>
 					<div class="tabsLeft">left</div><!-- 禁用只需要添加一个样式 class="tabsLeft tabsLeftDisabled" -->
@@ -137,11 +125,13 @@
 				<!-- Tab的侧边汇总开始 -->
 				<ul class="tabsMoreList">
 					<!-- 打开的NavID也会动态地加载在这边 -->
+                    <li><a href="javascript:;">我的主页</a></li>
 				</ul>
 				<!-- Tab的侧边汇总结束 -->
 				<!-- 动态更新区域开始 -->
 				<div class="navTab-panel tabsPageContent layoutBox">
 					<!-- 打开的Nav会动态地加载在这边 -->
+                    <div class="pageContent"></div>
 				</div>
 				<!-- 动态更新区域结束 -->
 			</div>
@@ -151,6 +141,11 @@
 	<!-- 底部开始 -->
 	<div id="footer">Copyright &copy; 2023 <a href="#" target="dialog">Modify By Qian</a></div>
 	<!-- 底部结束 -->
+    {% block body_end_js %}
+    <script>
+
+    </script>
+    {% endblock body_end_js %}
 </body>
 {% endblock body %}
 

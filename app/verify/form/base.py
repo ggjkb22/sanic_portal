@@ -18,7 +18,10 @@ class SanicFormBaseModel(BaseModel):
     """
     @classmethod
     def validate_sanic_form(cls: Type[ValidateModel], request: Request) -> Tuple[bool, Union[ValidateModel, Dict[str, str]]]:
-        """解析sanic的form"""
+        """
+        解析sanic的form
+        解析失败则返回错误信息, 解析成功则返回pydantic实例
+        """
         # 验证csrf_token
         validate_csrf_token(request)
         sanic_form = request.form

@@ -511,7 +511,7 @@ body { overflow:hidden;}
 .pageFormContent span.info{color:#7F7F7F;display:block;line-height:21px;float:left;}
 
 .pageFormContent dl { float:left; display:block; width:380px; height:21px; margin:0; padding:5px 0; position:relative;}
-.pageFormContent dt { float:left; width:120px; padding:0 5px; line-height:21px;}
+.pageFormContent dt { float:left; width:140px; padding:0 5px; line-height:30px;}
 .pageFormContent dd {display:block;line-height:21px;width:220px;float:left;}
 .pageFormContent dl.nowrap, .nowrap dl{width:100%; height:auto; clear: both;}
 .pageFormContent dl.nowrap dd, .nowrap dd {width: 560px;}

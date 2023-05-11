@@ -10,6 +10,8 @@ from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
 from app.tools.csrf_protect import generate_csrf_token
 
+__all__ = ("AdminIndexView", "AdminIndexMenuView")
+
 
 class AdminIndexView(HTTPMethodView):
     """管理界面首页视图"""
@@ -24,3 +26,15 @@ class AdminIndexView(HTTPMethodView):
             "user": res,
         }
         return await jinja2_async_render("admin/index.html", temp_ctx)
+
+
+class AdminIndexMenuView(HTTPMethodView):
+    """管理界面首页侧边栏菜单视图"""
+
+    async def post(self, request: Request):
+        # 登录状态验证
+        await login_check(request)
+        temp_ctx = {
+            "request": request,
+        }
+        return await jinja2_async_render("admin/index_menu.html", temp_ctx)
