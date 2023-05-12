@@ -153,6 +153,8 @@ class UserModifyView(HTTPMethodView):
             "request": request,
             "user": user,
         }
+        if request.args.get("mode") == "expired":
+            return await jinja2_async_render("admin/user/user_psw_expired_modify.html", temp_ctx)
         return await jinja2_async_render("admin/user/user_modify_form.html", temp_ctx)
 
 

@@ -10,19 +10,19 @@ from app.tools.template import jinja2_async_render
 from app.tools.captcha import aget_captcha_base64
 
 
-
 def generate_csrf_token(request: Request, response: HTTPResponse) -> HTTPResponse:
     """
     生成csrf_token
     服务端存储在session中
     客户端存储在httponly cookie中
     """
+
     def set_csrf_token(csrf_token):
         # 客户端存储在httponly的cookies中
         response.cookies["csrf_token"] = csrf_token
         response.cookies["csrf_token"]["httponly"] = True
         response.cookies["csrf_token"]["max-age"] = 31536000
-        
+
     # 如何session中已经存在csrf_token,则直接复用该token
     req_session_csrf_token = request.ctx.session.get("csrf_token")
     if req_session_csrf_token:
@@ -71,5 +71,3 @@ def validate_csrf_token(request: Request):
     req_session_csrf_token = request.ctx.session.get("csrf_token")
     if req_csrf_token is None or req_session_csrf_token is None or req_csrf_token != req_session_csrf_token:
         raise MtvCsrfValidateException()
-
-

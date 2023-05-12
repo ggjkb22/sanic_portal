@@ -2,13 +2,15 @@
 # Date:   2023-4-8
 # Desc:   后台管理首页路由
 
-from sanic import Request
+from datetime import datetime
+from sanic import Request, redirect
 from sanic.views import HTTPMethodView
 from app.orm import t_instance_serialize
 from app.orm.models.auth import User
 from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
-from app.tools.csrf_protect import generate_csrf_token
+from app.orm.models.system import SystemSetting
+
 
 __all__ = ("AdminIndexView", "AdminIndexMenuView")
 
@@ -20,10 +22,19 @@ class AdminIndexView(HTTPMethodView):
         # 登录状态验证
         current_user = await login_check(request)
         user = await User.get_or_none(pk=current_user)
+        if user is None:
+            return redirect(request.url_for("auth.logout"))
+        # 检查密码是否过期
+        psw_expired = False
+        psw_used = datetime.now() - user.psw_last_modified_datetime.replace(tzinfo=None)
+        settings = await SystemSetting.auto_get_settings()
+        if psw_used.days >= settings["psw_change_max_age"]:
+            psw_expired = True
         res = await t_instance_serialize(User, user, exclude=("hashed_psw",), return_type="dict")
         temp_ctx = {
             "request": request,
             "user": res,
+            "psw_expired": psw_expired,
         }
         return await jinja2_async_render("admin/index.html", temp_ctx)
 
