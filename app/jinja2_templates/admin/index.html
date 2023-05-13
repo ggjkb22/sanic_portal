@@ -54,15 +54,15 @@
                 callback: function () {
                     initEnv();
                     $("#themeList").theme({themeBase: "{{ request.url_for('static', filename='dwz/themes') }}"}); // themeBase 相对于index页面的主题base路径
-                    {% if psw_expired %}
-                        setTimeout('$("#user_psw_expired_modify").trigger("click");', 1000)
-                    {% endif %}
                 }
             });
-
         });
-
     </script>
+	{% if psw_expired %}
+	<script>
+		setTimeout('$("#user_psw_expired_modify").trigger("click");', 1000)
+	</script>
+	{% endif %}
 {% endblock head_js %}
 
 {% block body %}
@@ -81,7 +81,7 @@
                 -->
 				<ul class="nav">
 					<li style="color: white">您好, {{ user["username"] }}</li>
-					<li style="display: none;"><a id="user_psw_expired_modify" href="{{ request.url_for('admin.user_modify') }}?mode=expired" target="dialog" mask="true" minable="false" maxable="false" resizable="false" drawable="false" width="575" height="252" rel="user_psw_expired_modify">密码过期修改</a></li>
+					<li style="display: none;"><a id="user_psw_expired_modify" href="{{ request.url_for('admin.user_modify') }}?mode=expired" target="dialog" mask="true" minable="false" maxable="false" resizable="false" drawable="false" width="580" height="275" rel="user_psw_expired_modify">密码过期修改</a></li>
 					<li><a href="{{ request.url_for('admin.user_modify') }}" target="navTab" rel="user_modify">修改信息</a></li>
 					<li><a href="{{ request.url_for('auth.logout') }}">退出登录</a></li>
 				</ul>

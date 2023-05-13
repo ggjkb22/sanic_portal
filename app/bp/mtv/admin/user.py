@@ -10,6 +10,7 @@ from tortoise.transactions import in_transaction
 from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
 from app.orm.models.auth import User
+from app.orm.models.system import SystemSetting
 from app.orm import t_queryset_serialize
 from app.verify.form.admin import *
 
@@ -70,8 +71,11 @@ class UserAddView(HTTPMethodView):
     async def get(self, request: Request):
         # 登录状态验证
         await login_check(request)
+        settings = await SystemSetting.auto_get_settings()
         temp_ctx = {
             "request": request,
+            "min_psw": settings["min_psw_length"],
+            "max_psw": settings["max_psw_length"],
         }
         return await jinja2_async_render("admin/user/user_add_form.html", temp_ctx)
 
@@ -149,9 +153,12 @@ class UserModifyView(HTTPMethodView):
         user = await User.get_or_none(pk=current_user)
         if user is None:
             return html("<h1 style=\"font-size:20px;\">该用户不存在</h1>")
+        settings = await SystemSetting.auto_get_settings()
         temp_ctx = {
             "request": request,
             "user": user,
+            "min_psw": settings["min_psw_length"],
+            "max_psw": settings["max_psw_length"],
         }
         if request.args.get("mode") == "expired":
             return await jinja2_async_render("admin/user/user_psw_expired_modify.html", temp_ctx)
@@ -171,9 +178,12 @@ class UserAdminModifyView(HTTPMethodView):
         user = await User.get_or_none(pk=user_id)
         if user is None:
             return html("<h1 style=\"font-size:20px;\">该用户不存在</h1>")
+        settings = await SystemSetting.auto_get_settings()
         temp_ctx = {
             "request": request,
             "user": user,
+            "min_psw": settings["min_psw_length"],
+            "max_psw": settings["max_psw_length"],
         }
         return await jinja2_async_render("admin/user/user_admin_modify_form.html", temp_ctx)
 

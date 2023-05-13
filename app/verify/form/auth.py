@@ -14,7 +14,7 @@ class LoginForm(SanicFormBaseModel):
     字段声明的顺序和验证器的pre参数都是决定字段验证的关键,需要合理使用
     """
     username: str = Field(..., min_length=3, max_length=20, description="用户名")
-    password: str = Field(..., min_length=8, max_length=16, description="密码")
+    password: str = Field(..., min_length=6, max_length=16, description="密码")
     captcha: str = Field(..., min_length=4, max_length=4, description="验证码")
 
     # 验证器

@@ -69,8 +69,8 @@ class BaseConifg(Config):
     CUSTOM_DEFAULT_MAX_PSW_LENGTH: int = 16  # 默认最大密码长度
     CUSTOM_DEFAULT_PSW_CHANGE_MAX_AGE: int = 90  # 默认密码使用期限(天)
     # 用户登录失败锁定配置(可运行时更改)
-    CUSTOM_DEFAULT_LOGIN_FAILED_LOCK_NUMBER: int = 2  # 默认用户登录失败锁定次数
-    CUSTOM_DEFAULT_LOGIN_FAILED_LOCK_MAX_AGE: int = 1  # 用户登录失败锁定时间(分钟)
+    CUSTOM_DEFAULT_LOGIN_FAILED_LOCK_NUMBER: int = 10  # 默认用户登录失败锁定次数
+    CUSTOM_DEFAULT_LOGIN_FAILED_LOCK_MAX_AGE: int = 5  # 用户登录失败锁定时间(分钟)
     # 验证码配置
     CUSTOM_CAPTCHA_WIDTH: int = 180  # 验证码宽度
     CUSTOM_CAPTCHA_HEIGHT: int = 60  # 验证码高度
@@ -79,7 +79,7 @@ class BaseConifg(Config):
     # 密码加密配置
     CUSTOM_BCRYPT_ROUNDS: int = 8  # 迭代次数,越大耗时越长(好在python的bcrypt是C库)
     # Redis配置
-    CUSTOM_REDIS_HOST: str = "127.0.0.1"
+    CUSTOM_REDIS_HOST: str = "192.168.6.131"
     CUSTOM_REDIS_URL: str = f"redis://{CUSTOM_REDIS_HOST}"  # redis的url
     CUSTOM_REDIS_PSW: str = os.getenv("MY_APP_REDIS_PSW", "123456")  # redis的password
     CUSTOM_REDIS_PORT: int = 16379
@@ -89,7 +89,7 @@ class BaseConifg(Config):
     CUSTOM_JINJA2_TEM_PATH: str = f"{os.getcwd()}/app/jinja2_templates"
     # Tortoise-ORM 配置
     CUSTOM_ORM_ENGINE: str = "tortoise.backends.mysql"  # ORM引擎
-    CUSTOM_ORM_HOST: str = "127.0.0.1"
+    CUSTOM_ORM_HOST: str = "192.168.6.131"
     CUSTOM_ORM_PORT: int = 13306
     CUSTOM_ORM_USER: str = os.getenv("MY_APP_ORM_USER", "username")
     CUSTOM_ORM_PSW: str = os.getenv("MY_APP_ORM_PSW", "123456")

@@ -26,10 +26,11 @@ class AdminIndexView(HTTPMethodView):
             return redirect(request.url_for("auth.logout"))
         # 检查密码是否过期
         psw_expired = False
-        psw_used = datetime.now() - user.psw_last_modified_datetime.replace(tzinfo=None)
         settings = await SystemSetting.auto_get_settings()
-        if psw_used.days >= settings["psw_change_max_age"]:
-            psw_expired = True
+        if settings["psw_change_max_age_enable"]:
+            psw_used = datetime.now() - user.psw_last_modified_datetime.replace(tzinfo=None)
+            if psw_used.days >= settings["psw_change_max_age"]:
+                psw_expired = True
         res = await t_instance_serialize(User, user, exclude=("hashed_psw",), return_type="dict")
         temp_ctx = {
             "request": request,

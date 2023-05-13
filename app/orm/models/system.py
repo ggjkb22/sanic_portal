@@ -22,6 +22,7 @@ class SystemSetting(AbstractPKModel):
                                           description='密码最小长度')
     max_psw_length = fields.SmallIntField(default=custom_config.CUSTOM_DEFAULT_MAX_PSW_LENGTH, null=False,
                                           description='密码最大长度')
+    psw_change_max_age_enable = fields.BooleanField(default=True, null=False, description='开启密码使用期限')
     psw_change_max_age = fields.SmallIntField(default=custom_config.CUSTOM_DEFAULT_PSW_CHANGE_MAX_AGE, null=False,
                                               description='密码使用期限(单位:天)')
     session_idle_logout_max_age = fields.SmallIntField(default=custom_config.CUSTOM_SESSION_DEFAULT_MAX_AGE, null=False,
