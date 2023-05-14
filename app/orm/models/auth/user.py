@@ -29,6 +29,7 @@ class User(AbstractPKModel, MixinTimeFiled):
     # 与Role多对多关系
     roles = fields.ManyToManyField("all_models.Role", related_name="users", null=True, through="auth_user_role_rel",
                                    forward_key="role_id", backward_key="user_id", description="用户的角色")
+    user_role_rel = fields.ReverseRelation["UserRoleRel"]
 
     class Meta:
         table = 'auth_user'
