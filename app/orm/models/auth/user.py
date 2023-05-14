@@ -1,10 +1,9 @@
 # Author: Q
 # Date:   2023-4-16
-# Desc:   用户认证数据模型
+# Desc:   用户数据模型
 
 from datetime import datetime
 from tortoise import fields
-from tortoise.transactions import atomic
 from app.orm.models.base import AbstractPKModel, MixinTimeFiled
 from app.tools.password.psw_bcrypt import *
 
@@ -27,12 +26,15 @@ class User(AbstractPKModel, MixinTimeFiled):
                                     forward_key="group_id", backward_key="user_id", description="用户的用户组")
     user_group_rel: fields.ReverseRelation["UserGroupRel"]  # 与auth_user_group_rel中间表一对多关系
 
+    # 与Role多对多关系
+    roles = fields.ManyToManyField("all_models.Role", related_name="users", null=True, through="auth_user_role_rel",
+                                   forward_key="role_id", backward_key="user_id", description="用户的角色")
+
     class Meta:
         table = 'auth_user'
         table_description = '权限系统中的用户数据模型'
         ordering = ('id',)
 
-    @atomic()
     async def set_psw(self, value: str, _async: bool = True):
         """异步设置密码hash"""
         # 更改密码最后更新时间
