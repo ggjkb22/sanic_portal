@@ -3,6 +3,7 @@
 # Desc:   用户认证蓝图
 
 from typing import Dict, Any
+from datetime import datetime
 from sanic import Blueprint, Request, json, redirect
 from sanic.views import HTTPMethodView
 from app.tools.template import jinja2_async_render
@@ -74,11 +75,20 @@ class LoginView(HTTPMethodView):
                     temp_ctx.update({"error": "用户名或密码错误", "username": data.username, "password": data.password})
                 return await jinja2_async_render("admin/login.html", temp_ctx)
             else:
+                # 如果用户不可用则不允许登录
+                if not user.can_use:
+                    temp_ctx = await self._get_method_ctx(request=request)
+                    temp_ctx.update({"error": "该用户已被禁用，请联系管理员启用"})
+                    return await jinja2_async_render("admin/login.html", temp_ctx)
                 # 如果账号密码验证成功,则将当前用户ID写入session
                 request.ctx.session[request.app.config.CUSTOM_SESSION_CURRENT_USER] = user.pk
                 # 用户登录失败锁定缓存更新
                 if login_failed:
                     await login_failed.delete_lock_num()
+                real_ip = request.remote_addr if request.remote_addr else request.ip
+                user.last_login_ip = real_ip
+                user.last_login_dt = datetime.now()
+                await user.save()
                 return redirect(request.url_for("admin.index"))
 
 

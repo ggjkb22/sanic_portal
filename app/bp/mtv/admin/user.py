@@ -3,6 +3,7 @@
 # Desc:   后台用户相关视图函数
 
 
+from datetime import datetime
 from sanic import Request, json, html
 from sanic.views import HTTPMethodView
 from tortoise.expressions import Q
@@ -213,9 +214,10 @@ class UserInfoModifyView(HTTPMethodView):
             self.res_json["message"] = "表单验证失败"
             self.res_json["validateError"] = {"user_id": "该用户不存在"}
             return json(self.res_json)
-        # 修改信息
+        # 修改信息与信息最后更改时间
         async with in_transaction() as connection:
             await user.update_from_dict(data.dict())
+            user.info_last_modified_datetime = datetime.now()
             await user.save()
         return json(self.res_json)
 
@@ -245,9 +247,10 @@ class UserInfoAdminModifyView(HTTPMethodView):
             self.res_json["message"] = "表单验证失败"
             self.res_json["validateError"] = {"user_id": "该用户不存在"}
             return json(self.res_json)
-        # 修改信息
+        # 修改信息与信息最后更改时间
         async with in_transaction() as connection:
             await user.update_from_dict(data.dict())
+            user.info_last_modified_datetime = datetime.now()
             await user.save()
         return json(self.res_json)
 

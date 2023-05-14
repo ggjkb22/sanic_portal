@@ -45,7 +45,10 @@
 				<th width="70">描述</th>
 				<th width="30">是否可用</th>
 				<th width="50">创建日期</th>
-				<th width="50">最后修改日期</th>
+				<th width="50">密码最后修改日期</th>
+				<th width="50">信息最后修改日期</th>
+				<th width="50">最后登录IP</th>
+				<th width="50">最后登录日期</th>
 				<th width="70">操作</th>
 			</tr>
 		</thead>
@@ -57,7 +60,18 @@
 				<td>{{ user["description"] | default('', boolean=True)}}</td>
 				<td><div {% if user["can_use"] %}class="yes"{% else %}class="no"{% endif %}></div></td>
 				<td>{{ user["create_datetime"].strftime('%Y-%m-%d %H:%M:%S') }}</td>
-				<td>{{ user["modify_datetime"].strftime('%Y-%m-%d %H:%M:%S') }}</td>
+				<td>{{ user["psw_last_modified_datetime"].strftime('%Y-%m-%d %H:%M:%S') }}</td>
+				<td>
+                    {% if user["info_last_modified_datetime"] %}
+                        {{ user["info_last_modified_datetime"].strftime('%Y-%m-%d %H:%M:%S') }}
+                    {% endif %}
+                </td>
+				<td>{{ user["last_login_ip"] | default('', boolean=True) }}</td>
+				<td>
+                    {% if user["last_login_dt"] %}
+                        {{ user["last_login_dt"].strftime('%Y-%m-%d %H:%M:%S') }}
+                    {% endif %}
+                </td>
 				<td>
 					<a title="删除" target="ajaxTodo" href="{{ request.url_for('admin.user_del') }}?user_id={{ user['id'] }}" class="btnDel">删除</a>
 					<a title="修改用户" target="navTab" rel="user_admin_modify" href="{{ request.url_for('admin.user_admin_modify') }}?user_id={{ user['id'] }}" class="btnEdit">编辑</a>
