@@ -6,6 +6,7 @@ from sanic import Blueprint
 from .index import *
 from .user import *
 from .system import *
+from .role import *
 
 admin_bp = Blueprint("admin", url_prefix="/admin")
 
@@ -24,6 +25,10 @@ admin_bp.add_route(UserInfoModifyView.as_view(), "/user/info/modify", name="user
 admin_bp.add_route(UserInfoAdminModifyView.as_view(), "/user/info/admin/modify", name="user_info_admin_modify")
 admin_bp.add_route(UserPswModifyView.as_view(), "/user/psw/modify", name="user_psw_modify")
 admin_bp.add_route(UserPswAdminModifyView.as_view(), "/user/psw/admin/modify", name="user_psw_admin_modify")
+
+#角色
+admin_bp.add_route(RoleTestView.as_view(), "/role/test", name="role_test")
+
 # 系统设置
 admin_bp.add_route(SystemSettingsMenuView.as_view(), "/system/menu", name="system_menu")
 admin_bp.add_route(SystemAuthSettingsView.as_view(), "/system/auth/modify", name="system_auth_modify")
