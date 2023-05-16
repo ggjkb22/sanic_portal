@@ -52,12 +52,46 @@ def dropdb():
     click.echo("Tortoise没有内置清空数据库内表的方法,请手动删除")
 
 
+async def init_menu_permission():
+    """创建固定不变的菜单权限"""
+    # 全站管理
+    all_site_manager_permission = await MenuPermission.get_or_create(name="全站管理")
+    if not all_site_manager_permission[1]:
+        return True
+    all_site_manager_permission = all_site_manager_permission[0]
+    # 用户管理
+    user_manager_permission = await MenuPermission.create(name="用户管理", parent=all_site_manager_permission)
+    # 用户管理及其子权限
+    user2_manager_permission = await MenuPermission.create(name="用户管理", parent=user_manager_permission)
+    await MenuPermission.create(name="添加用户", parent=user2_manager_permission)
+    await MenuPermission.create(name="删除用户", parent=user2_manager_permission)
+    await MenuPermission.create(name="修改用户", parent=user2_manager_permission)
+    # 角色管理及其子权限
+    role_manager_permission = await MenuPermission.create(name="角色管理", parent=user_manager_permission)
+    await MenuPermission.create(name="添加角色", parent=role_manager_permission)
+    await MenuPermission.create(name="删除角色", parent=role_manager_permission)
+    await MenuPermission.create(name="修改角色", parent=role_manager_permission)
+    # 系统设置及其子权限
+    system_settings_permission = await MenuPermission.create(name="系统配置", parent=all_site_manager_permission)
+    await MenuPermission.create(name="认证配置", parent=system_settings_permission)
+
+
 @cli.command()
 def init_app():
     """程序初始化"""
+
     async def inner():
         custom_config = get_config()
         await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
+        click.echo("正在创建固定不变的菜单权限")
+        # 创建固定不变的菜单权限
+        permission_inited = await init_menu_permission()
+        if permission_inited:
+            click.echo("菜单权限无需初始化")
+        click.echo("正在创建初始管理员角色")
+        menu_permissions = await MenuPermission.all()
+        Role.create()
+
         # 使用事务
         async with in_transaction() as connect:
             # 创建初始管理员
@@ -72,16 +106,16 @@ def init_app():
                 if reset_psw_confirm:
                     await user.set_psw(custom_config.CUSTOM_DEFAULT_ADMIN_PSW)
                     await user.save()
-            # 初始化系统设置(这个要用到cache_redis)
-            # await SystemSetting.auto_get_settings()
 
     asyncio.run(inner())
+
 
 @cli.command()
 def testdb():
     """ORM测试"""
     min_psw_length = 0
     max_psw_length = 0
+
     async def inner():
         nonlocal min_psw_length, max_psw_length
         custom_config = get_config()
@@ -90,30 +124,9 @@ def testdb():
         min_psw_length = system_setting["min_psw_length"]
         max_psw_length = system_setting["max_psw_length"]
         print(min_psw_length, max_psw_length)
+
     run_async(inner())
     print(min_psw_length, max_psw_length)
-
-
-    # async def inner():
-    #     custom_config = get_config()
-    #     # category = await Category.get_or_none(pk=1).prefetch_related("child_categories").select_related(
-    #     #     "parent_category")
-    #     # c = TOrmSerialize(Category, include=("id", "child_categories"))
-    #     # a = await c.from_torm_instance(category)
-    #     # print(a)
-    #     # category_query_set = Category.filter(pk__lte=2).prefetch_related("child_categories").select_related(
-    #     #     "parent_category")
-    #     # b = await c.from_torm_queryset(category_query_set)
-    #     # print(b["__root__"])
-    #     await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
-    #     user = User(username="qrj", description="测试管理员")
-    #     await user.set_psw("hello_qrj")
-    #     await user.save()
-    #     # user = await User.get_or_none(pk=1)
-    #     # res = await t_instance_serialize(User, user, exclude=("hashed_psw",))
-    #     # res = await t_queryset_serialize(User, User.all(), exclude=("hashed_psw", ))
-    #     # print(res)
-    # run_async(inner())
 
 
 if __name__ == "__main__":

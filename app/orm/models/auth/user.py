@@ -7,7 +7,7 @@ from tortoise import fields
 from app.orm.models.base import AbstractPKModel, MixinTimeFiled
 from app.tools.password.psw_bcrypt import *
 
-__all__ = ("User", )
+__all__ = ("User",)
 
 
 class User(AbstractPKModel):
@@ -27,8 +27,9 @@ class User(AbstractPKModel):
 
     # 与Role多对多关系
     roles = fields.ManyToManyField("all_models.Role", related_name="users", null=True, through="auth_user_role_rel",
-                                   forward_key="role_id", backward_key="user_id", description="用户的角色")
-    user_role_rel = fields.ReverseRelation["UserRoleRel"]
+                                   forward_key="role_id", backward_key="user_id", on_delete="CASCADE",
+                                   description="用户的角色")
+    user_role_rel: fields.ReverseRelation["UserRoleRel"]
 
     class Meta:
         table = 'auth_user'
@@ -49,4 +50,3 @@ class User(AbstractPKModel):
         if _async:
             return await acheckout_psw(value, self.hashed_psw)
         return checkout_psw(value, self.hashed_psw)
-

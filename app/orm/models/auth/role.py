@@ -12,11 +12,14 @@ class Role(AbstractPKModel, MixinTimeFiled):
     """
     权限验证系统角色数据模型
     """
-    name = fields.CharField(max_length=20, null=False, unique=True, index=True, description="角色名称")
+    name = fields.CharField(max_length=50, null=False, unique=True, index=True, description="角色名称")
     description = fields.CharField(max_length=300, null=True, description="备注")
 
     users: fields.ManyToManyRelation["User"]  # 与User多对多关系
-    user_role_rel: fields.ReverseRelation["UserRoleRel"]  # 与auth_user_group_rel中间表一对多关系
+    user_role_rel: fields.ReverseRelation["UserRoleRel"]  # 与auth_user_role_rel中间表一对多关系
+    # 与 MenuPermission 多对多关系(默认中间表)
+    menu_permissions = fields.ManyToManyField("all_models.MenuPermission", related_name="roles", on_delete="CASCADE",
+                                              description="角色的菜单权限")  # 与 MenuPermission多对多关系
 
     class Meta:
         table = 'auth_role'
