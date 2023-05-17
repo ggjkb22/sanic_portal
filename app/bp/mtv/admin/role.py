@@ -13,6 +13,18 @@ from app.tools.state_check.menu_permission_check import menu_permission_check
 __all__ = ("RoleTestView", "RoleTableView")
 
 
+res_json = {
+    "statusCode": "200",
+    "message": "",
+    "navTabId": "admin_user_table",
+    "reloadMethod": "get",
+    "rel": "",
+    "callbackType": "closeCurrent",
+    "forwardUrl": "",
+    "confirmMsg": "",
+    "errorMsg": ""
+}
+
 class RoleTestView(HTTPMethodView):
     """角色测试视图"""
 
@@ -22,6 +34,10 @@ class RoleTestView(HTTPMethodView):
 
 class RoleTableView(HTTPMethodView):
     """角色列表视图"""
+    def __init__(self):
+        self.res_json = res_json.copy()
+        self.res_json["statusCode"] = "300"
+        self.res_json["message"] = "当前用户权限不足"
 
     async def get(self, request: Request):
         # 登录状态验证
@@ -29,7 +45,7 @@ class RoleTableView(HTTPMethodView):
         current_user = await User.get_or_none(pk=current_user)
         allow = await menu_permission_check(current_user, request.name)
         if not allow:
-            return html("<h1 style=\"font-size:20px; margin:10px;\">当前用户权限不足</h1>")
+            return json(self.res_json)
         roles = Role.all()
         role_total = await roles.count()
         res = await t_queryset_serialize(Role, roles, exclude=("users", "user_role_rel", "menu_permissions"))

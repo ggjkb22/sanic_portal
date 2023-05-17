@@ -16,6 +16,7 @@ async def t_instance_serialize(t_model: Type['TModel'], instance: TModel, *,
                                exclude: Tuple[str, ...] = (), include: Tuple[str, ...] = (),
                                computed: Tuple[str, ...] = (), return_type: str = "dict") -> Union[Dict, str]:
     """序列化ORM实例的工厂函数"""
+    # 将name参数设置为一个随机值，使每次调用本方法时数据模型的PydanticModel不会冲突
     tem_pydantic_model = pydantic_model_creator(t_model, name=uuid1().hex, include=include, exclude=exclude,
                                                 computed=computed, allow_cycles=True)
     result = await tem_pydantic_model.from_tortoise_orm(instance)

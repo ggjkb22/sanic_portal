@@ -25,7 +25,7 @@ res_json = {
     "navTabId": "admin_user_table",
     "reloadMethod": "get",
     "rel": "",
-    "callbackType": "",
+    "callbackType": "closeCurrent",
     "forwardUrl": "",
     "confirmMsg": "",
     "errorMsg": ""
@@ -147,13 +147,17 @@ class UserDelView(HTTPMethodView):
 
 class UserModifyView(HTTPMethodView):
     """用户修改表单视图(用户自身使用)"""
+    def __init__(self):
+        self.res_json = res_json.copy()
+        self.res_json["statusCode"] = "300"
+        self.res_json["message"] = "该用户不存在"
 
     async def get(self, request: Request):
         # 登录状态验证
         current_user = await login_check(request)
         user = await User.get_or_none(pk=current_user)
         if user is None:
-            return html("<h1 style=\"font-size:20px; margin:10px;\">该用户不存在</h1>")
+            return json(self.res_json)
         settings = await SystemSetting.auto_get_settings()
         temp_ctx = {
             "request": request,
@@ -168,6 +172,10 @@ class UserModifyView(HTTPMethodView):
 
 class UserAdminModifyView(HTTPMethodView):
     """用户修改表单视图(管理员使用)"""
+    def __init__(self):
+        self.res_json = res_json.copy()
+        self.res_json["statusCode"] = "300"
+        self.res_json["message"] = "该用户不存在"
 
     async def get(self, request: Request):
         # 登录状态验证
@@ -175,10 +183,11 @@ class UserAdminModifyView(HTTPMethodView):
         # 用户ID验证
         user_id = request.args.get("user_id")
         if user_id is None:
-            return html("<h1 style=\"font-size:20px; margin:10px;\">未提供用户ID</h1>")
+            self.res_json["message"] = "未提供用户ID"
+            return json(self.res_json)
         user = await User.get_or_none(pk=user_id)
         if user is None:
-            return html("<h1 style=\"font-size:20px; margin:10px;\">该用户不存在</h1>")
+            return json(self.res_json)
         settings = await SystemSetting.auto_get_settings()
         temp_ctx = {
             "request": request,
