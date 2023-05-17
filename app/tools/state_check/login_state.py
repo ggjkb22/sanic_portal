@@ -22,7 +22,7 @@ class LoginCheckError(SanicException):
 
 class LogoutCheckError(SanicException):
     """登出状态验证失败错误"""
-    status_code = 200
+    status_code = 403
     message = "用户已登录"
 
     @staticmethod

@@ -153,7 +153,7 @@ class UserModifyView(HTTPMethodView):
         current_user = await login_check(request)
         user = await User.get_or_none(pk=current_user)
         if user is None:
-            return html("<h1 style=\"font-size:20px;\">该用户不存在</h1>")
+            return html("<h1 style=\"font-size:20px; margin:10px;\">该用户不存在</h1>")
         settings = await SystemSetting.auto_get_settings()
         temp_ctx = {
             "request": request,
@@ -175,10 +175,10 @@ class UserAdminModifyView(HTTPMethodView):
         # 用户ID验证
         user_id = request.args.get("user_id")
         if user_id is None:
-            return html("<h1 style=\"font-size:20px;\">未提供用户ID</h1>")
+            return html("<h1 style=\"font-size:20px; margin:10px;\">未提供用户ID</h1>")
         user = await User.get_or_none(pk=user_id)
         if user is None:
-            return html("<h1 style=\"font-size:20px;\">该用户不存在</h1>")
+            return html("<h1 style=\"font-size:20px; margin:10px;\">该用户不存在</h1>")
         settings = await SystemSetting.auto_get_settings()
         temp_ctx = {
             "request": request,

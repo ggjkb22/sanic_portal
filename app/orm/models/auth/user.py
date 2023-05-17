@@ -2,19 +2,21 @@
 # Date:   2023-4-16
 # Desc:   用户数据模型
 
+import ujson
+from typing import Set
 from datetime import datetime
 from tortoise import fields
-from app.orm.models.base import AbstractPKModel, MixinTimeFiled
+from sanic import Sanic
+from app.orm.models.base import AbstractPKModel
 from app.tools.password.psw_bcrypt import *
+from app.orm.utils import t_queryset_serialize
+from app.orm.models.auth.role import Role
 
 __all__ = ("User",)
 
 
 class User(AbstractPKModel):
-    """
-    权限验证系统用户模型
-        1.与Group多对多关系
-    """
+    """权限验证系统用户模型"""
     username = fields.CharField(max_length=20, null=False, unique=True, index=True, description="用户名")
     hashed_psw = fields.CharField(max_length=256, null=True, description="密码哈希")
     description = fields.CharField(max_length=300, null=True, description="备注")
@@ -50,3 +52,33 @@ class User(AbstractPKModel):
         if _async:
             return await acheckout_psw(value, self.hashed_psw)
         return checkout_psw(value, self.hashed_psw)
+
+    async def auto_get_menu_permissions(self) -> Set[str]:
+        """
+        获取用户的菜单权限
+        为了利于缓存的更新，菜单权限缓存分为角色缓存和菜单权限缓存
+        """
+        # 读取用户的角色
+        cache_redis = Sanic.get_app().ctx.cache_redis
+        # 从缓存中读取用户的角色
+        roles_cache, set_roles_cache = await cache_redis.auto_cache(f"user_{self.pk}_roles", return_type="dict")
+        if roles_cache is None:
+            roles_cache = await self.roles.all().values_list("id", flat=True)
+            res_json = ujson.dumps(roles_cache)
+            await set_roles_cache(res_json)
+        # 从缓存中读取角色权限并整合
+        temp_menu_permissions_set = set()
+        for role in roles_cache:
+            menu_permission_cache, set_menu_permission_cache = await cache_redis.auto_cache(
+                f"role_{role}_menu_permissions", return_type="dict")
+            if menu_permission_cache is None:
+                role_ins = await Role.get_or_none(pk=role)
+                if role_ins is None:
+                    continue
+                menu_permission_cache = await role_ins.menu_permissions.all().values_list("code", flat=True)
+                menu_permission_json = ujson.dumps(menu_permission_cache)
+                await set_menu_permission_cache(menu_permission_json)
+            temp_menu_permissions_set.update(menu_permission_cache)
+        return temp_menu_permissions_set
+
+

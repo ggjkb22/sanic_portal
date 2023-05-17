@@ -48,6 +48,8 @@ class BaseConifg(Config):
     # 代理配置
     PROXIES_COUNT: Optional[int] = None  # 应用程序前代理服务器的数量
     REAL_IP_HEADER: Optional[str] = None  # 客户端真实 IP： X-Real-IP
+    # 应用名称
+    CUSTOM_APP_NAME = "SanicPortal"
     # CORS配置
     CORS_ORIGINS: str = "http://127.0.0.1"
     # 静态文件Path配置

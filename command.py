@@ -8,12 +8,11 @@ import asyncio
 from pprint import pprint
 from tortoise import Tortoise, run_async
 from tortoise.transactions import in_transaction
-from tortoise.contrib.pydantic import pydantic_model_creator, pydantic_queryset_creator
-from pydantic import ValidationError
-from app.conf import get_config
+from tortoise.exceptions import IntegrityError
 from app.orm import t_instance_serialize, t_queryset_serialize
 from app.orm.models.auth import *
 from app.orm.models.system import SystemSetting
+from app.conf import get_config
 
 
 # 开启SQL输出
@@ -54,26 +53,51 @@ def dropdb():
 
 async def init_menu_permission():
     """创建固定不变的菜单权限"""
-    # 全站管理
-    all_site_manager_permission = await MenuPermission.get_or_create(name="全站管理")
-    if not all_site_manager_permission[1]:
-        return True
-    all_site_manager_permission = all_site_manager_permission[0]
-    # 用户管理
-    user_manager_permission = await MenuPermission.create(name="用户管理", parent=all_site_manager_permission)
-    # 用户管理及其子权限
-    user2_manager_permission = await MenuPermission.create(name="用户管理", parent=user_manager_permission)
-    await MenuPermission.create(name="添加用户", parent=user2_manager_permission)
-    await MenuPermission.create(name="删除用户", parent=user2_manager_permission)
-    await MenuPermission.create(name="修改用户", parent=user2_manager_permission)
-    # 角色管理及其子权限
-    role_manager_permission = await MenuPermission.create(name="角色管理", parent=user_manager_permission)
-    await MenuPermission.create(name="添加角色", parent=role_manager_permission)
-    await MenuPermission.create(name="删除角色", parent=role_manager_permission)
-    await MenuPermission.create(name="修改角色", parent=role_manager_permission)
-    # 系统设置及其子权限
-    system_settings_permission = await MenuPermission.create(name="系统配置", parent=all_site_manager_permission)
-    await MenuPermission.create(name="认证配置", parent=system_settings_permission)
+    custom_config = get_config()
+    try:
+        async with in_transaction() as connector:
+            # 全站管理
+            all_site_manager_permission = await MenuPermission.create(name="全站管理",
+                                                                      code=f"{custom_config.CUSTOM_APP_NAME}.admin.all_site_manager")
+            # 用户管理
+            user_manager_permission = await MenuPermission.create(name="用户管理",
+                                                                  code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_menu",
+                                                                  parent=all_site_manager_permission)
+            # 用户管理及其子权限
+            user2_manager_permission = await MenuPermission.create(name="用户管理",
+                                                                   code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_table",
+                                                                   parent=user_manager_permission)
+            await MenuPermission.create(name="添加用户", code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_add",
+                                        parent=user2_manager_permission)
+            await MenuPermission.create(name="删除用户", code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_del",
+                                        parent=user2_manager_permission)
+            user_admin_modify_permission = await MenuPermission.create(name="修改用户",
+                                                                       code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_admin_modify",
+                                                                       parent=user2_manager_permission)
+            await MenuPermission.create(name="修改用户信息",
+                                        code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_info_admin_modify",
+                                        parent=user_admin_modify_permission)
+            await MenuPermission.create(name="修改用户密码",
+                                        code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_psw_admin_modify",
+                                        parent=user_admin_modify_permission)
+            # 角色管理及其子权限
+            role_manager_permission = await MenuPermission.create(name="角色管理",
+                                                                  code=f"{custom_config.CUSTOM_APP_NAME}.admin.role_table",
+                                                                  parent=user_manager_permission)
+            await MenuPermission.create(name="添加角色", code=f"{custom_config.CUSTOM_APP_NAME}.admin.role_add",
+                                        parent=role_manager_permission)
+            await MenuPermission.create(name="删除角色", code=f"{custom_config.CUSTOM_APP_NAME}.admin.role_del",
+                                        parent=role_manager_permission)
+            await MenuPermission.create(name="修改角色", code=f"{custom_config.CUSTOM_APP_NAME}.admin.role_modify",
+                                        parent=role_manager_permission)
+            # 系统设置及其子权限
+            system_settings_permission = await MenuPermission.create(name="系统配置",
+                                                                     code=f"{custom_config.CUSTOM_APP_NAME}.admin.system_menu",
+                                                                     parent=all_site_manager_permission)
+            await MenuPermission.create(name="认证配置", code=f"{custom_config.CUSTOM_APP_NAME}.admin.system_auth_modify",
+                                        parent=system_settings_permission)
+    except IntegrityError as e:
+        click.echo("初始化权限失败，已有需初始化的权限存在")
 
 
 @cli.command()
@@ -86,21 +110,25 @@ def init_app():
         click.echo("正在创建固定不变的菜单权限")
         # 创建固定不变的菜单权限
         permission_inited = await init_menu_permission()
-        if permission_inited:
-            click.echo("菜单权限无需初始化")
-        click.echo("正在创建初始管理员角色")
-        menu_permissions = await MenuPermission.all()
-        Role.create()
-
         # 使用事务
         async with in_transaction() as connect:
+            click.echo("正在创建初始管理员角色")
+            init_super_admin_role = await Role.get_or_create(name="初始超级管理员", description="init-app初始化时创建的超级管理员")
+            if init_super_admin_role[1]:
+                click.echo("正在添加初始管理员角色权限")
+                menu_permissions = await MenuPermission.all()
+                await init_super_admin_role[0].menu_permissions.add(*menu_permissions)
+            else:
+                click.echo("初始管理员角色已存在")
             # 创建初始管理员
             user = await User.get_or_none(username=custom_config.CUSTOM_DEFAULT_ADMIN_USERNAME)
             if user is None:
                 click.echo("正在创建初始管理员")
-                user = User(username=custom_config.CUSTOM_DEFAULT_ADMIN_USERNAME, description="初始管理员")
+                user = User(username=custom_config.CUSTOM_DEFAULT_ADMIN_USERNAME, description="初始超级管理员")
                 await user.set_psw(custom_config.CUSTOM_DEFAULT_ADMIN_PSW)
                 await user.save()
+                await user.refresh_from_db()
+                await init_super_admin_role[0].users.add(user)
             else:
                 reset_psw_confirm = click.confirm("初始管理员已存在,是否需要重置其密码?")
                 if reset_psw_confirm:

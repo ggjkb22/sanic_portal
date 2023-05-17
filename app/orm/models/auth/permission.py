@@ -11,6 +11,7 @@ __all__ = ("MenuPermission",)
 class MenuPermission(AbstractPKModel):
     """权限系统中的菜单权限数据模型"""
     name = fields.CharField(max_length=50, null=False, description="权限名称")
+    code = fields.CharField(max_length=100, null=False, unique=True, index=True, description="权限代码")
 
     # 自关联(父子)
     parent = fields.ForeignKeyField("all_models.MenuPermission", related_name="children", on_delete="CASCADE",
