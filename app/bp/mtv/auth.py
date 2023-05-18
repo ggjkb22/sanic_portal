@@ -70,7 +70,8 @@ class LoginView(HTTPMethodView):
                 if login_failed:
                     # 如果已开启锁定策略, 则进行锁定验证缓存更新
                     lock_msg = await login_failed.update_lock_num()
-                    temp_ctx.update({"error": "用户名或密码错误，" + lock_msg, "username": data.username, "password": data.password})
+                    temp_ctx.update(
+                        {"error": "用户名或密码错误，" + lock_msg, "username": data.username, "password": data.password})
                 else:
                     temp_ctx.update({"error": "用户名或密码错误", "username": data.username, "password": data.password})
                 return await jinja2_async_render("admin/login.html", temp_ctx)
@@ -122,4 +123,3 @@ class CaptchaView(HTTPMethodView):
 auth_bp.add_route(LoginView.as_view(), "/login", name="login")
 auth_bp.add_route(LogoutView.as_view(), "/logout", name="logout")
 auth_bp.add_route(CaptchaView.as_view(), "/captcha", name="captcha")
-

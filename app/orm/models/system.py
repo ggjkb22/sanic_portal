@@ -50,7 +50,7 @@ class SystemSetting(AbstractPKModel):
             async with in_transaction() as connection:
                 setting = await cls.create()
         if serialize:
-            setting = await t_instance_serialize(cls, setting)
+            setting = await t_instance_serialize(cls, setting, name="system_get_or_init_settings_sql")
         return setting
 
     @classmethod
@@ -61,8 +61,9 @@ class SystemSetting(AbstractPKModel):
             setting = await setting.update_from_dict(kwargs)
             await setting.save()
             cache_redis = Sanic.get_app().ctx.cache_redis
-            _, set_settings_cache = await cache_redis.auto_cache(custom_config.CUSTOM_APP_SETTINGS_KEY, return_type="dict")
-            setting_json = await t_instance_serialize(cls, setting, return_type="json")
+            _, set_settings_cache = await cache_redis.auto_cache(custom_config.CUSTOM_APP_SETTINGS_KEY,
+                                                                 return_type="dict")
+            setting_json = await t_instance_serialize(cls, setting, name="system_update_settings", return_type="json")
             await set_settings_cache(setting_json)
             return setting
 

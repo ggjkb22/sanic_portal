@@ -12,7 +12,6 @@ from app.tools.state_check.menu_permission_check import menu_permission_check
 
 __all__ = ("RoleTestView", "RoleTableView")
 
-
 res_json = {
     "statusCode": "200",
     "message": "",
@@ -25,6 +24,7 @@ res_json = {
     "errorMsg": ""
 }
 
+
 class RoleTestView(HTTPMethodView):
     """角色测试视图"""
 
@@ -34,6 +34,7 @@ class RoleTestView(HTTPMethodView):
 
 class RoleTableView(HTTPMethodView):
     """角色列表视图"""
+
     def __init__(self):
         self.res_json = res_json.copy()
         self.res_json["statusCode"] = "300"
@@ -42,16 +43,31 @@ class RoleTableView(HTTPMethodView):
     async def get(self, request: Request):
         # 登录状态验证
         current_user = await login_check(request)
+        # 用户权限检查
         current_user = await User.get_or_none(pk=current_user)
         allow = await menu_permission_check(current_user, request.name)
         if not allow:
             return json(self.res_json)
         roles = Role.all()
         role_total = await roles.count()
-        res = await t_queryset_serialize(Role, roles, exclude=("users", "user_role_rel", "menu_permissions"))
+        res = await t_queryset_serialize(Role, roles, exclude=("users", "user_role_rel", "menu_permissions"),
+                                         name="RoleTableViewGET")
         temp_ctx = {
             "request": request,
             "roles": res,
             "role_total": role_total,
         }
         return await jinja2_async_render("admin/role/role_table.html", temp_ctx)
+
+
+class RoleAddView(HTTPMethodView):
+    """添加角色视图"""
+    def __init__(self):
+        self.res_json = res_json.copy()
+        self.res_json["statusCode"] = "300"
+        self.res_json["message"] = "当前用户权限不足"
+
+    async def get(self, request: Request):
+        pass
+
+

@@ -11,7 +11,6 @@ from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
 from app.orm.models.system import SystemSetting
 
-
 __all__ = ("AdminIndexView", "AdminIndexMenuView")
 
 
@@ -31,10 +30,13 @@ class AdminIndexView(HTTPMethodView):
             psw_used = datetime.now() - user.psw_last_modified_datetime.replace(tzinfo=None)
             if psw_used.days >= settings["psw_change_max_age"]:
                 psw_expired = True
-        res = await t_instance_serialize(User, user, exclude=("hashed_psw",), return_type="dict")
+        res = await t_instance_serialize(User, user, exclude=("hashed_psw",), name="AdminIndexViewGET",
+                                         return_type="dict")
+        menu_permissions = await user.auto_get_menu_permissions()
         temp_ctx = {
             "request": request,
             "user": res,
+            "menu_permissions": menu_permissions,
             "psw_expired": psw_expired,
         }
         return await jinja2_async_render("admin/index.html", temp_ctx)
@@ -43,7 +45,7 @@ class AdminIndexView(HTTPMethodView):
 class AdminIndexMenuView(HTTPMethodView):
     """管理界面首页侧边栏菜单视图"""
 
-    async def post(self, request: Request):
+    async def get(self, request: Request):
         # 登录状态验证
         await login_check(request)
         temp_ctx = {

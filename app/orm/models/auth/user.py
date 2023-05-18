@@ -9,7 +9,6 @@ from tortoise import fields
 from sanic import Sanic
 from app.orm.models.base import AbstractPKModel
 from app.tools.password.psw_bcrypt import *
-from app.orm.utils import t_queryset_serialize
 from app.orm.models.auth.role import Role
 
 __all__ = ("User",)

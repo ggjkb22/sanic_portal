@@ -9,6 +9,8 @@ from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
 from app.orm.models.system import SystemSetting
 from app.verify.form.admin.system import SystemAuthSettingForm
+from app.orm.models.auth import User
+from app.tools.state_check.menu_permission_check import menu_permission_check
 
 __all__ = ("SystemSettingsMenuView", "SystemAuthSettingsView")
 
@@ -29,9 +31,19 @@ res_json = {
 class SystemSettingsMenuView(HTTPMethodView):
     """管理界面系统设置侧边栏菜单视图"""
 
-    async def post(self, request: Request):
+    def __init__(self):
+        self.res_json = res_json.copy()
+        self.res_json["statusCode"] = "300"
+        self.res_json["message"] = "当前用户权限不足"
+
+    async def get(self, request: Request):
         # 登录状态验证
-        await login_check(request)
+        current_user = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user)
+        allow = await menu_permission_check(current_user, request.name)
+        if not allow:
+            return json(self.res_json)
         temp_ctx = {
             "request": request,
         }
@@ -40,6 +52,7 @@ class SystemSettingsMenuView(HTTPMethodView):
 
 class SystemAuthSettingsView(HTTPMethodView):
     """系统设置下的认证配置视图"""
+
     def __init__(self):
         self.res_json = res_json.copy()
         self.res_json["message"] = "认证配置修改成功"
@@ -47,7 +60,14 @@ class SystemAuthSettingsView(HTTPMethodView):
 
     async def get(self, request: Request):
         # 登录状态验证
-        await login_check(request)
+        current_user = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user)
+        allow = await menu_permission_check(current_user, request.name)
+        if not allow:
+            self.res_json["statusCode"] = "300"
+            self.res_json["message"] = "当前用户权限不足"
+            return json(self.res_json)
         # 从sql获取系统配置
         settings = await SystemSetting.get_or_init_settings_sql()
         temp_ctx = {
@@ -58,7 +78,14 @@ class SystemAuthSettingsView(HTTPMethodView):
 
     async def post(self, request: Request):
         # 登录状态验证
-        await login_check(request)
+        current_user = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user)
+        allow = await menu_permission_check(current_user, request.name)
+        if not allow:
+            self.res_json["statusCode"] = "300"
+            self.res_json["message"] = "当前用户权限不足"
+            return json(self.res_json)
         # 验证表单
         success, data = SystemAuthSettingForm.validate_sanic_form(request)
         if not success:
@@ -71,6 +98,3 @@ class SystemAuthSettingsView(HTTPMethodView):
             data = data.dict()
             await SystemSetting.update_settings(**data)
         return json(self.res_json)
-
-
-
