@@ -8,7 +8,7 @@ from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
 from app.orm.models.auth import Role, User
 from app.orm.utils import t_queryset_serialize
-from app.tools.state_check.menu_permission_check import menu_permission_check
+from app.tools.state_check.menu_permission_check import dwz_menu_permission_check
 
 __all__ = ("RoleTestView", "RoleTableView")
 
@@ -35,19 +35,14 @@ class RoleTestView(HTTPMethodView):
 class RoleTableView(HTTPMethodView):
     """角色列表视图"""
 
-    def __init__(self):
-        self.res_json = res_json.copy()
-        self.res_json["statusCode"] = "300"
-        self.res_json["message"] = "当前用户权限不足"
-
     async def get(self, request: Request):
         # 登录状态验证
-        current_user = await login_check(request)
+        current_user_id = await login_check(request)
         # 用户权限检查
-        current_user = await User.get_or_none(pk=current_user)
-        allow = await menu_permission_check(current_user, request.name)
+        current_user = await User.get_or_none(pk=current_user_id)
+        allow, res_json = await dwz_menu_permission_check(current_user, request.name)
         if not allow:
-            return json(self.res_json)
+            return json(res_json)
         roles = Role.all()
         role_total = await roles.count()
         res = await t_queryset_serialize(Role, roles, exclude=("users", "user_role_rel", "menu_permissions"),
@@ -64,10 +59,20 @@ class RoleAddView(HTTPMethodView):
     """添加角色视图"""
     def __init__(self):
         self.res_json = res_json.copy()
-        self.res_json["statusCode"] = "300"
-        self.res_json["message"] = "当前用户权限不足"
+        self.res_json["message"] = "角色添加成功"
+        self.res_json["callbackType"] = "closeCurrent"
 
     async def get(self, request: Request):
-        pass
+        # 登录状态验证
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        allow, res_json = await dwz_menu_permission_check(current_user, request.name)
+        if not allow:
+            return json(res_json)
+        temp_ctx = {
+            "request": request,
+        }
+        return await jinja2_async_render("admin/role/role_add_form.html", temp_ctx)
 
 

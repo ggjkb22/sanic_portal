@@ -14,7 +14,7 @@ from app.orm.models.auth import User
 from app.orm.models.system import SystemSetting
 from app.orm import t_queryset_serialize
 from app.verify.form.admin import *
-from app.tools.state_check.menu_permission_check import menu_permission_check
+from app.tools.state_check.menu_permission_check import dwz_menu_permission_check
 
 __all__ = ("UserMenuView", "UserTableView", "UserAddView", "UserDelView", "UserModifyView", "UserAdminModifyView",
            "UserInfoModifyView", "UserInfoAdminModifyView", "UserPswModifyView", "UserPswAdminModifyView")
@@ -36,19 +36,14 @@ res_json = {
 class UserMenuView(HTTPMethodView):
     """用户侧边栏菜单视图"""
 
-    def __init__(self):
-        self.res_json = res_json.copy()
-        self.res_json["statusCode"] = "300"
-        self.res_json["message"] = "当前用户权限不足"
-
     async def get(self, request: Request):
         # 登录状态验证
-        current_user = await login_check(request)
+        current_user_id = await login_check(request)
         # 用户权限检查
-        current_user = await User.get_or_none(pk=current_user)
-        allow = await menu_permission_check(current_user, request.name)
+        current_user = await User.get_or_none(pk=current_user_id)
+        allow, res_json = await dwz_menu_permission_check(current_user, request.name)
         if not allow:
-            return json(self.res_json)
+            return json(res_json)
         temp_ctx = {
             "request": request,
         }
@@ -58,19 +53,14 @@ class UserMenuView(HTTPMethodView):
 class UserTableView(HTTPMethodView):
     """用户列表视图"""
 
-    def __init__(self):
-        self.res_json = res_json.copy()
-        self.res_json["statusCode"] = "300"
-        self.res_json["message"] = "当前用户权限不足"
-
     async def get(self, request: Request):
         # 登录状态验证
-        current_user = await login_check(request)
+        current_user_id = await login_check(request)
         # 用户权限检查
-        current_user = await User.get_or_none(pk=current_user)
-        allow = await menu_permission_check(current_user, request.name)
+        current_user = await User.get_or_none(pk=current_user_id)
+        allow, res_json = await dwz_menu_permission_check(current_user, request.name)
         if not allow:
-            return json(self.res_json)
+            return json(res_json)
         users = User.all()
         user_total = await users.count()
         res = await t_queryset_serialize(User, users, exclude=("hashed_psw",), name="UserTableViewGET")
@@ -92,14 +82,12 @@ class UserAddView(HTTPMethodView):
 
     async def get(self, request: Request):
         # 登录状态验证
-        current_user = await login_check(request)
+        current_user_id = await login_check(request)
         # 用户权限检查
-        current_user = await User.get_or_none(pk=current_user)
-        allow = await menu_permission_check(current_user, request.name)
+        current_user = await User.get_or_none(pk=current_user_id)
+        allow, res_json = await dwz_menu_permission_check(current_user, request.name)
         if not allow:
-            self.res_json["statusCode"] = "300"
-            self.res_json["message"] = "当前用户权限不足"
-            return json(self.res_json)
+            return json(res_json)
         settings = await SystemSetting.auto_get_settings()
         temp_ctx = {
             "request": request,
@@ -110,14 +98,12 @@ class UserAddView(HTTPMethodView):
 
     async def post(self, request: Request):
         # 登录状态验证
-        current_user = await login_check(request)
+        current_user_id = await login_check(request)
         # 用户权限检查
-        current_user = await User.get_or_none(pk=current_user)
-        allow = await menu_permission_check(current_user, request.name)
+        current_user = await User.get_or_none(pk=current_user_id)
+        allow, res_json = await dwz_menu_permission_check(current_user, request.name)
         if not allow:
-            self.res_json["statusCode"] = "300"
-            self.res_json["message"] = "当前用户权限不足"
-            return json(self.res_json)
+            return json(res_json)
         # 验证表单
         success, data = UserAddForm.validate_sanic_form(request)
         if not success:
@@ -156,14 +142,12 @@ class UserDelView(HTTPMethodView):
 
     async def post(self, request: Request):
         # 登录状态验证
-        current_user = await login_check(request)
+        current_user_id = await login_check(request)
         # 用户权限检查
-        current_user = await User.get_or_none(pk=current_user)
-        allow = await menu_permission_check(current_user, request.name)
+        current_user = await User.get_or_none(pk=current_user_id)
+        allow, res_json = await dwz_menu_permission_check(current_user, request.name)
         if not allow:
-            self.res_json["statusCode"] = "300"
-            self.res_json["message"] = "当前用户权限不足"
-            return json(self.res_json)
+            return json(res_json)
         user_id = request.args.get("user_id")
         if user_id:
             request.form.update({"user_ids": [user_id]})
@@ -175,7 +159,7 @@ class UserDelView(HTTPMethodView):
             self.res_json["callbackType"] = "forwardError"
             self.res_json["errorMsg"] = "表单参数错误"
             return json(self.res_json)
-        if current_user in data.user_ids:
+        if current_user_id in data.user_ids:
             self.res_json["statusCode"] = "406"
             self.res_json["message"] = "表单验证失败"
             self.res_json["callbackType"] = "forwardError"
@@ -197,8 +181,8 @@ class UserModifyView(HTTPMethodView):
 
     async def get(self, request: Request):
         # 登录状态验证
-        current_user = await login_check(request)
-        user = await User.get_or_none(pk=current_user)
+        current_user_id = await login_check(request)
+        user = await User.get_or_none(pk=current_user_id)
         if user is None:
             return json(self.res_json)
         settings = await SystemSetting.auto_get_settings()
@@ -223,13 +207,12 @@ class UserAdminModifyView(HTTPMethodView):
 
     async def get(self, request: Request):
         # 登录状态验证
-        current_user = await login_check(request)
+        current_user_id = await login_check(request)
         # 用户权限检查
-        current_user = await User.get_or_none(pk=current_user)
-        allow = await menu_permission_check(current_user, request.name)
+        current_user = await User.get_or_none(pk=current_user_id)
+        allow, res_json = await dwz_menu_permission_check(current_user, request.name)
         if not allow:
-            self.res_json["message"] = "当前用户权限不足"
-            return json(self.res_json)
+            return json(res_json)
         # 用户ID验证
         user_id = request.args.get("user_id")
         if user_id is None:
@@ -258,7 +241,7 @@ class UserInfoModifyView(HTTPMethodView):
 
     async def post(self, request: Request):
         # 登录状态验证
-        current_user = await login_check(request)
+        current_user_id = await login_check(request)
         # 表单验证
         success, data = UserInfoModifyForm.validate_sanic_form(request)
         if not success:
@@ -267,7 +250,7 @@ class UserInfoModifyView(HTTPMethodView):
             self.res_json["validateError"] = data
             return json(self.res_json)
         # 用户是否存在
-        user = await User.get_or_none(pk=current_user)
+        user = await User.get_or_none(pk=current_user_id)
         if user is None:
             self.res_json["statusCode"] = "406"
             self.res_json["message"] = "表单验证失败"
@@ -291,14 +274,12 @@ class UserInfoAdminModifyView(HTTPMethodView):
 
     async def post(self, request: Request):
         # 登录状态验证
-        current_user = await login_check(request)
+        current_user_id = await login_check(request)
         # 用户权限检查
-        current_user = await User.get_or_none(pk=current_user)
-        allow = await menu_permission_check(current_user, request.name)
+        current_user = await User.get_or_none(pk=current_user_id)
+        allow, res_json = await dwz_menu_permission_check(current_user, request.name)
         if not allow:
-            self.res_json["statusCode"] = "300"
-            self.res_json["message"] = "当前用户权限不足"
-            return json(self.res_json)
+            return json(res_json)
         # 表单验证
         success, data = UserInfoAdminModifyForm.validate_sanic_form(request)
         if not success:
@@ -331,7 +312,7 @@ class UserPswModifyView(HTTPMethodView):
 
     async def post(self, request: Request):
         # 登录状态验证
-        current_user = await login_check(request)
+        current_user_id = await login_check(request)
         success, data = UserPswModifyForm.validate_sanic_form(request)
         if not success:
             self.res_json["statusCode"] = "406"
@@ -346,7 +327,7 @@ class UserPswModifyView(HTTPMethodView):
             self.res_json["validateError"] = {"new_password": res}
             return json(self.res_json)
         # 用户是否存在
-        user = await User.get_or_none(pk=current_user)
+        user = await User.get_or_none(pk=current_user_id)
         if user is None:
             self.res_json["statusCode"] = "406"
             self.res_json["message"] = "表单验证失败"
@@ -380,14 +361,12 @@ class UserPswAdminModifyView(HTTPMethodView):
 
     async def post(self, request: Request):
         # 登录状态验证
-        current_user = await login_check(request)
+        current_user_id = await login_check(request)
         # 用户权限检查
-        current_user = await User.get_or_none(pk=current_user)
-        allow = await menu_permission_check(current_user, request.name)
+        current_user = await User.get_or_none(pk=current_user_id)
+        allow, res_json = await dwz_menu_permission_check(current_user, request.name)
         if not allow:
-            self.res_json["statusCode"] = "300"
-            self.res_json["message"] = "当前用户权限不足"
-            return json(self.res_json)
+            return json(res_json)
         success, data = UserPswAdminModifyForm.validate_sanic_form(request)
         if not success:
             self.res_json["statusCode"] = "406"

@@ -36,7 +36,8 @@
 	<table class="table" width="1200" layoutH="138">
 		<thead>
 			<tr>
-				<th width="10"><input type="checkbox" group="user_ids" class="checkboxCtrl">ID</th>
+				<th width="5"><input type="checkbox" group="user_ids" class="checkboxCtrl"></th>
+				<th width="10" orderField="accountNo" class="asc">序号</th>
 				<th width="50" orderField="accountNo" class="asc">角色名</th>
 				<th width="70">描述</th>
 				<th width="50">创建日期</th>
@@ -47,7 +48,8 @@
 		<tbody>
             {% for role in roles %}
 			<tr target="sid_user" rel="{{ role['id'] }}">
-				<td><input name="user_ids" value="{{ role['id'] }}" type="checkbox">{{ loop.index }}</td>
+				<td><input name="user_ids" value="{{ role['id'] }}" title="角色ID：{{ role['id'] }}" type="checkbox"></td>
+				<td>{{ loop.index }}</td>
 				<td>{{ role["name"] }}</td>
 				<td>{{ role["description"] | default('', boolean=True)}}</td>
 				<td>{{ role["create_datetime"].strftime('%Y-%m-%d %H:%M:%S') }}</td>
