@@ -45,6 +45,14 @@
                                               {% if not user.can_use %}checked{% endif %}/>否</label>
                             </dd>
                         </dl>
+                        <dl>
+                            <dt>角色：</dt>
+                            <dd>
+                                {% for role in roles %}
+                                    <label><input type="checkbox" name="roles" value="{{ role['id'] }}" {% if role['id'] in current_user_roles %}checked{% endif %} />{{ role["name"] }}</label>
+                                {% endfor %}
+                            </dd>
+                        </dl>
                     </div>
                     <div class="formBar">
                         <ul>

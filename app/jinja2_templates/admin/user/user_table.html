@@ -1,12 +1,12 @@
-<form id="pagerForm" method="post" action="#rel#">
+<form id="pagerForm" method="post" action="{{ request.url_for('admin.user_add') }}" rel="pagerForm">
 	<input type="hidden" name="pageNum" value="1" />
 	<input type="hidden" name="numPerPage" value="100" />
 	<input type="hidden" name="orderField" value="客户号" />
-	<input type="hidden" name="orderDirection" value="desc" />
+	<input type="hidden" name="orderDirection" value="asc" />
 </form>
 
 <div class="pageHeader">
-	<form id="mySearchForm" rel="pagerForm" onsubmit="return navTabSearch(this);" action="w_removeSelected.html" method="post">
+	<form id="mySearchForm" rel="pagerForm" onsubmit="return navTabSearch(this);" action="{{ request.url_for('admin.user_add') }}" method="post">
 	<div class="searchBar">
 		<ul class="searchContent">
 			<li>
@@ -36,11 +36,11 @@
 	<table class="table" width="1200" layoutH="138">
 		<thead>
 			<tr>
-				<th width="5"><input type="checkbox" group="user_ids" class="checkboxCtrl"></th>
-				<th width="10" orderField="accountNo" class="asc">序号</th>
-				<th width="30" orderField="accountNo" class="asc">用户名</th>
+				<th width="2"><input type="checkbox" group="user_ids" class="checkboxCtrl"></th>
+				<th width="15" orderField="no" class="asc">序号</th>
+				<th width="30" orderField="username" class="asc">用户名</th>
 				<th width="50">描述</th>
-				<th width="10">是否可用</th>
+				<th width="25">是否可用</th>
 				<th width="50">创建日期</th>
 				<th width="50">密码最后修改日期</th>
 				<th width="50">信息最后修改日期</th>

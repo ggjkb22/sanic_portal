@@ -10,7 +10,7 @@ from tortoise.expressions import Q
 from tortoise.transactions import in_transaction
 from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
-from app.orm.models.auth import User
+from app.orm.models.auth import User, Role
 from app.orm.models.system import SystemSetting
 from app.orm import t_queryset_serialize
 from app.verify.form.admin import *
@@ -88,11 +88,15 @@ class UserAddView(HTTPMethodView):
         allow, res_json = await dwz_menu_permission_check(current_user, request.name)
         if not allow:
             return json(res_json)
+        # 获取系统配置
         settings = await SystemSetting.auto_get_settings()
+        # 获取所有角色
+        roles = await Role.all().values("id", "name")
         temp_ctx = {
             "request": request,
             "min_psw": settings["min_psw_length"],
             "max_psw": settings["max_psw_length"],
+            "roles": roles
         }
         return await jinja2_async_render("admin/user/user_add_form.html", temp_ctx)
 
@@ -130,6 +134,8 @@ class UserAddView(HTTPMethodView):
             user = User(username=data.username, description=data.description, can_use=data.can_use)
             await user.set_psw(data.password)
             await user.save()
+            # 更新用户角色
+            await user.update_roles(data.roles)
         return json(self.res_json)
 
 
@@ -168,6 +174,10 @@ class UserDelView(HTTPMethodView):
         async with in_transaction() as connection:
             filter_q = [Q(pk=_id) for _id in data.user_ids]
             users = await User.filter(Q(*filter_q, join_type="OR")).delete()
+            # 清空用户角色缓存
+            for user_id in data.user_ids:
+                await request.app.ctx.cache_redis.del_cache(f"user_{user_id}_roles")
+        self.res_json["callbackType"] = ""
         return json(self.res_json)
 
 
@@ -222,11 +232,17 @@ class UserAdminModifyView(HTTPMethodView):
         if user is None:
             return json(self.res_json)
         settings = await SystemSetting.auto_get_settings()
+        # 获取所有角色
+        roles = await Role.all().values("id", "name")
+        # 获取用户当前角色
+        current_user_roles = await user.roles.all().values_list("id", flat=True)
         temp_ctx = {
             "request": request,
             "user": user,
             "min_psw": settings["min_psw_length"],
             "max_psw": settings["max_psw_length"],
+            "roles": roles,
+            "current_user_roles": current_user_roles,
         }
         return await jinja2_async_render("admin/user/user_admin_modify_form.html", temp_ctx)
 
@@ -296,9 +312,11 @@ class UserInfoAdminModifyView(HTTPMethodView):
             return json(self.res_json)
         # 修改信息与信息最后更改时间
         async with in_transaction() as connection:
-            await user.update_from_dict(data.dict())
+            await user.update_from_dict(data.dict(exclude={"roles"}))
             user.info_last_modified_datetime = datetime.now()
             await user.save()
+            # 更新用户角色
+            await user.update_roles(data.roles)
         return json(self.res_json)
 
 

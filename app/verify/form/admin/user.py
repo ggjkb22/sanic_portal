@@ -3,7 +3,7 @@
 # Desc:   后台用户表单验证
 
 import re
-from typing import Set, Tuple, Optional
+from typing import Set, Tuple, Optional, Set
 from pydantic import Field, conint, validator
 from app.verify.form.base import SanicFormBaseModel
 from app.orm.models.system import SystemSetting
@@ -49,6 +49,7 @@ class UserAddForm(SanicFormBaseModel):
     password: str = Field(default=..., description="密码")
     description: str = Field(default=None, max_length=300, description='备注')
     can_use: bool = Field(default=True, description='是否可用')
+    roles: Set[conint(gt=0)] = Field(default=set(), description="所属角色")
 
     # 验证器
     _validate_username_regexp = validator("username", allow_reuse=True)(validate_username_regexp)
@@ -70,6 +71,7 @@ class UserInfoAdminModifyForm(SanicFormBaseModel):
     user_id: int = Field(default=..., gt=0, description="所选的用户ID")
     description: str = Field(default=None, max_length=300, description='备注')
     can_use: bool = Field(default=True, description='是否可用')
+    roles: Set[conint(gt=0)] = Field(default=set(), description="所属角色")
 
 
 class UserPswModifyForm(SanicFormBaseModel):

@@ -606,7 +606,7 @@ a.btnView{background-position: -115px 0}
 a.btnEdit{background-position: -138px 0}
 a.btnSelect{background-position: -92px 0}
 a.btnLook{background-position: -161px 0}
-a.btnAttach{background-position: -183px 0}
+a.btnAttach{background-position: -183px 0;color: #0e90d2;}
 .center {text-align: center;}
 .center a.btnAdd, .center a.btnDel, .center a.btnView, .center a.btnEdit, .center a.btnSelect, .center a.btnInfo, 
 .center a.btnAssign, .center a.btnLook, .center a.btnAttach {display:inline-block;float:none}

@@ -3,9 +3,11 @@
 # Desc:   用户数据模型
 
 import ujson
-from typing import Set
+from typing import Set, List
 from datetime import datetime
 from tortoise import fields
+from tortoise.expressions import Q
+from tortoise.transactions import in_transaction
 from sanic import Sanic
 from app.orm.models.base import AbstractPKModel
 from app.tools.password.psw_bcrypt import *
@@ -80,4 +82,19 @@ class User(AbstractPKModel):
             temp_menu_permissions_set.update(menu_permission_cache)
         return temp_menu_permissions_set
 
+    async def clear_roles_cache(self):
+        """删除用户的角色缓存"""
+        cache_redis = Sanic.get_app().ctx.cache_redis
+        await cache_redis.del_cache(f"user_{self.pk}_roles")
+
+    async def update_roles(self, roles: List[int]):
+        """更新用户的角色"""
+        async with in_transaction() as connect:
+            # 先清空角色及对应的缓存再添加新指定的角色
+            await self.roles.clear()
+            await self.clear_roles_cache()
+            if roles:
+                filter_role_id = [Q(pk=_id) for _id in roles]
+                roles = await Role.filter(Q(*filter_role_id, join_type="OR"))
+                await self.roles.add(*roles)
 

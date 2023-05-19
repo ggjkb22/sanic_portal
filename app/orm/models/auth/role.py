@@ -2,6 +2,7 @@
 # Date:   2023-5-13
 # Desc:   角色数据模型
 
+from sanic import Sanic
 from tortoise import fields
 from app.orm.models.base import AbstractPKModel, MixinTimeFiled
 

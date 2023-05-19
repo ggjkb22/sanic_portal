@@ -35,6 +35,14 @@
                     <label><input type="radio" name="can_use" value="0"/>否</label>
 				</dd>
 			</dl>
+            <dl>
+				<dt>角色：</dt>
+				<dd>
+                    {% for role in roles %}
+                        <label><input type="checkbox" name="roles" value="{{ role['id'] }}"/>{{ role["name"] }}</label>
+                    {% endfor %}
+				</dd>
+			</dl>
 		</div>
 		<div class="formBar">
 			<ul>
