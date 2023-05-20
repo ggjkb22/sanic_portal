@@ -6,11 +6,11 @@ from sanic import Request, json, html
 from sanic.views import HTTPMethodView
 from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
-from app.orm.models.auth import Role, User
+from app.orm.models.auth import Role, User, MenuPermission
 from app.orm.utils import t_queryset_serialize
 from app.tools.state_check.menu_permission_check import dwz_menu_permission_check
 
-__all__ = ("RoleTestView", "RoleTableView")
+__all__ = ("RoleTableView", "RoleAddView")
 
 res_json = {
     "statusCode": "200",
@@ -23,13 +23,6 @@ res_json = {
     "confirmMsg": "",
     "errorMsg": ""
 }
-
-
-class RoleTestView(HTTPMethodView):
-    """角色测试视图"""
-
-    async def get(self, request: Request):
-        return await jinja2_async_render("admin/role/role_test.html")
 
 
 class RoleTableView(HTTPMethodView):
@@ -70,8 +63,11 @@ class RoleAddView(HTTPMethodView):
         allow, res_json = await dwz_menu_permission_check(current_user, request.name)
         if not allow:
             return json(res_json)
+        # 获取所有菜单权限
+        all_menu_permissions = await MenuPermission.auto_get_all_menu_permissions()
         temp_ctx = {
             "request": request,
+            "all_menu_permissions": all_menu_permissions
         }
         return await jinja2_async_render("admin/role/role_add_form.html", temp_ctx)
 

@@ -31,16 +31,27 @@
 			<dl>
 				<dt>是否可用：</dt>
 				<dd>
-                    <label><input type="radio" name="can_use" value="1" checked/>是</label>
-                    <label><input type="radio" name="can_use" value="0"/>否</label>
+                    <select name="can_use" class="required combox">
+                        <option value="1" selected>是</option>
+                        <option value="0" >否</option>
+                    </select>
 				</dd>
 			</dl>
             <dl>
 				<dt>角色：</dt>
 				<dd>
-                    {% for role in roles %}
-                        <label><input type="checkbox" name="roles" value="{{ role['id'] }}"/>{{ role["name"] }}</label>
-                    {% endfor %}
+					<div class="accordion" style="width:500px;float:left;">
+						<div class="accordionHeader">
+							<h2><span>icon</span>角色列表</h2>
+						</div>
+						<div class="accordionContent">
+							<ul class="tree treeFolder treeCheck">
+                                {% for role in roles %}
+								<li><a tname="roles" tvalue="{{ role['id'] }}" title="{{ role['name'] }}">{{ role['name'] }}</a></li>
+								{% endfor %}
+							</ul>
+						</div>
+					</div>
 				</dd>
 			</dl>
 		</div>

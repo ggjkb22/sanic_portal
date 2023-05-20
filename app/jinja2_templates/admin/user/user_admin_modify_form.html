@@ -39,18 +39,27 @@
                         <dl>
                             <dt>是否可用：</dt>
                             <dd>
-                                <label><input type="radio" name="can_use" value="1"
-                                              {% if user.can_use %}checked{% endif %}/>是</label>
-                                <label><input type="radio" name="can_use" value="0"
-                                              {% if not user.can_use %}checked{% endif %}/>否</label>
+                                <select name="can_use" class="required combox">
+                                    <option value="1" {% if user.can_use %}selected{% endif %}>是</option>
+                                    <option value="0" {% if not user.can_use %}selected{% endif %}>否</option>
+                                </select>
                             </dd>
                         </dl>
                         <dl>
                             <dt>角色：</dt>
                             <dd>
-                                {% for role in roles %}
-                                    <label><input type="checkbox" name="roles" value="{{ role['id'] }}" {% if role['id'] in current_user_roles %}checked{% endif %} />{{ role["name"] }}</label>
-                                {% endfor %}
+                                <div class="accordion" style="width:500px;float:left;margin:5px;">
+                                    <div class="accordionHeader">
+                                        <h2><span>icon</span>角色列表</h2>
+                                    </div>
+                                    <div class="accordionContent">
+                                        <ul class="tree treeFolder treeCheck">
+                                            {% for role in roles %}
+                                            <li><a tname="roles" tvalue="{{ role['id'] }}" {% if role['id'] in current_user_roles %}checked{% endif %}>{{ role['name'] }}</a></li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
                             </dd>
                         </dl>
                     </div>

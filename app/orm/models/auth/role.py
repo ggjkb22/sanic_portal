@@ -20,7 +20,7 @@ class Role(AbstractPKModel, MixinTimeFiled):
     user_role_rel: fields.ReverseRelation["UserRoleRel"]  # 与auth_user_role_rel中间表一对多关系
     # 与 MenuPermission 多对多关系(默认中间表)
     menu_permissions = fields.ManyToManyField("all_models.MenuPermission", related_name="roles", on_delete="CASCADE",
-                                              description="角色的菜单权限")  # 与 MenuPermission多对多关系
+                                              through="auth_role_menu_permission", description="角色的菜单权限")  # 与 MenuPermission多对多关系
 
     class Meta:
         table = 'auth_role'

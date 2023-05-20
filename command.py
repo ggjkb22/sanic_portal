@@ -141,20 +141,12 @@ def init_app():
 @cli.command()
 def testdb():
     """ORM测试"""
-    min_psw_length = 0
-    max_psw_length = 0
-
     async def inner():
-        nonlocal min_psw_length, max_psw_length
         custom_config = get_config()
         await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
-        system_setting = await SystemSetting.get_or_init_settings_sql()
-        min_psw_length = system_setting["min_psw_length"]
-        max_psw_length = system_setting["max_psw_length"]
-        print(min_psw_length, max_psw_length)
-
+        res = await t_queryset_serialize(MenuPermission, MenuPermission.all(), include=("id", "name", "childrens"), allow_cycles=False,return_type="dict")
+        pprint(res)
     run_async(inner())
-    print(min_psw_length, max_psw_length)
 
 
 if __name__ == "__main__":

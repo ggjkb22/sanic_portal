@@ -28,8 +28,8 @@ admin_bp.add_route(UserPswModifyView.as_view(), "/user/psw/modify", name="user_p
 admin_bp.add_route(UserPswAdminModifyView.as_view(), "/user/psw/admin/modify", name="user_psw_admin_modify")
 
 # 角色
-admin_bp.add_route(RoleTestView.as_view(), "/role/test", name="role_test")
 admin_bp.add_route(RoleTableView.as_view(), "/role/table", name="role_table")
+admin_bp.add_route(RoleAddView.as_view(), "/role/add", name="role_add")
 
 # 系统设置
 admin_bp.add_route(SystemSettingsMenuView.as_view(), "/system/menu", name="system_menu")

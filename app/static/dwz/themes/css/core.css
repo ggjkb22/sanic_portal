@@ -188,8 +188,8 @@ a:hover {text-decoration:underline;}
 /* Tree */
 .tree li { clear:both; display:block; line-height:22px; cursor:pointer;}
 .tree div, .tree a, .tree span { display:inherit; height:22px; line-height:22px;}
-.tree div { display:block; overflow:hidden;}
-.tree div div { float:left; display:block; overflow:hidden; width:22px; height:22px; border:none; background-position:0 -100px;}
+.tree div { display:block; white-space:nowrap;}
+.tree div div { float:left; display:block; overflow:auto; white-space:nowrap; width:22px; height:22px; border:none; background-position:0 -100px;}
 .tree a, .tree a:hover { text-decoration:none;}
 
 .tree .collapsable { background-position:0 -300px;}
@@ -511,7 +511,8 @@ body { overflow:hidden;}
 .pageFormContent span.info{color:#7F7F7F;display:block;line-height:21px;float:left;}
 
 .pageFormContent dl { float:left; display:block; width:380px; height:21px; margin:0; padding:5px 0; position:relative;}
-.pageFormContent dt { float:left; width:140px; padding:0 5px; line-height:30px;}
+.pageFormContent dt { float:left; width:120px; padding:0 5px; line-height:20px;}
+.pageFormContent.wider dt { float:left; width:140px; padding:0 5px; line-height:20px;}
 .pageFormContent dd {display:block;line-height:21px;width:220px;float:left;}
 .pageFormContent dl.nowrap, .nowrap dl{width:100%; height:auto; clear: both;}
 .pageFormContent dl.nowrap dd, .nowrap dd {width: 560px;}
