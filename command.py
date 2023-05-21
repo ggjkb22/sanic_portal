@@ -142,10 +142,17 @@ def init_app():
 def testdb():
     """ORM测试"""
     async def inner():
+        from tortoise.contrib.pydantic.creator import pydantic_model_creator, pydantic_queryset_creator
+        from typing import List
         custom_config = get_config()
         await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
-        res = await t_queryset_serialize(MenuPermission, MenuPermission.all(), include=("id", "name", "childrens"), allow_cycles=False,return_type="dict")
-        pprint(res)
+        pd = pydantic_queryset_creator(MenuPermission)
+        # class T(pd):
+        #     childrens: List[pd]
+        res = await pd.from_queryset(MenuPermission.filter(parent=None))
+        # res = await pd.from_queryset_single(mp)
+        # res = await t_queryset_serialize(MenuPermission, MenuPermission.filter(parent=None), include=("id", "name", "childrens"), allow_cycles=True,return_type="dict")
+        pprint(res.dict())
     run_async(inner())
 
 

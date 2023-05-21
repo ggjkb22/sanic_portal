@@ -3,7 +3,7 @@
 # Desc:   tortoise-orm通过pydantic进行序列化
 
 from typing import TypeVar, Type, Dict, Union, Tuple, Optional
-from tortoise.contrib.pydantic.creator import pydantic_model_creator, pydantic_queryset_creator, PydanticMeta
+from tortoise.contrib.pydantic.creator import pydantic_model_creator, pydantic_queryset_creator
 from tortoise.queryset import QuerySet
 
 __all__ = ("t_instance_serialize", "t_queryset_serialize")

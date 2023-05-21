@@ -49,4 +49,7 @@ class MenuPermission(AbstractPKModel):
             # await set_menu_permissions_cache(res_json)
         return menu_permissions_cache
 
-        
+    class PydanticMeta:
+        include = ("id", "name", "childrens")
+        allow_cycles = True
+        max_recursion = 10
