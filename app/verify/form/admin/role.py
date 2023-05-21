@@ -2,17 +2,13 @@
 # Date:   2023-4-28
 # Desc:   后台用户表单验证
 
-from typing import Set, Tuple, Optional
-from pydantic import Field, validator
+from typing import Set, Optional
+from pydantic import Field, validator, conint
 from app.verify.form.base import SanicFormBaseModel
 
 
 class RoleAddForm(SanicFormBaseModel):
-    """用户添加表单"""
+    """角色添加表单"""
     name: str = Field(default=..., min_length=1, max_length=50, description="角色名")
     description: str = Field(default=None, max_length=300, description='备注')
-    can_use: bool = Field(default=True, description='是否可用')
-
-    # 验证器
-    _validate_username_regexp = validator("username", allow_reuse=True)(validate_username_regexp)
-    _validate_password_strength = validator("password", allow_reuse=True)(validate_password_strength)
+    menu_permissions: Set[conint(gt=0)] = Field(default=set(), description="拥有的菜单权限")

@@ -27,6 +27,12 @@ class MenuPermission(AbstractPKModel):
         table = 'auth_menu_permission'
         table_description = '权限系统中的菜单权限数据模型'
         ordering = ('id',)
+    
+    @classmethod
+    async def clear_all_menu_permissions_cache(cls):
+        """清空所有菜单权限的缓存"""
+        cache_redis = Sanic.get_app().ctx.cache_redis
+        await cache_redis.del_cache("all_menu_permissions")
 
     @classmethod
     async def auto_get_all_menu_permissions(cls):
