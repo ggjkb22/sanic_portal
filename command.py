@@ -146,13 +146,8 @@ def testdb():
         from typing import List
         custom_config = get_config()
         await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
-        pd = pydantic_queryset_creator(MenuPermission)
-        # class T(pd):
-        #     childrens: List[pd]
-        res = await pd.from_queryset(MenuPermission.filter(parent=None))
-        # res = await pd.from_queryset_single(mp)
-        # res = await t_queryset_serialize(MenuPermission, MenuPermission.filter(parent=None), include=("id", "name", "childrens"), allow_cycles=True,return_type="dict")
-        pprint(res.dict())
+        res = await t_queryset_serialize(MenuPermission, MenuPermission.filter(parent=None), include=("id", "name", "childrens"), allow_cycles=True, max_recursion=10)
+        pprint(res)
     run_async(inner())
 
 

@@ -36,20 +36,9 @@ class MenuPermission(AbstractPKModel):
         menu_permissions_cache, set_menu_permissions_cache = await cache_redis.auto_cache("all_menu_permissions", return_type="dict")
         # 缓存没有则去sql读取
         if menu_permissions_cache is None:
-            from pprint import pprint
-            async for permission in cls.filter(parent=None):
-                res = await t_instance_serialize(cls, permission,
-                                                name="MenuPermission_auto_get_menu_permission",
-                                                include=("id", "name", "childrens"), allow_cycles=True)
-                pprint(res)
-            # res_json = await t_queryset_serialize(cls, ,
-            #                                     name="MenuPermission_auto_get_all_menu_permissions",
-            #                                     include=("id", "name", "childrens"), allow_cycles=True, return_type="json")
-            # menu_permissions_cache = ujson.loads(res_json)
-            # await set_menu_permissions_cache(res_json)
+            menu_permissions_cache = await t_queryset_serialize(cls, cls.filter(parent=None),
+                                                name="MenuPermission_auto_get_all_menu_permissions",
+                                                include=("id", "name", "childrens"), allow_cycles=True, return_type="dict")
+            res_json = ujson.dumps(menu_permissions_cache)
+            await set_menu_permissions_cache(res_json)
         return menu_permissions_cache
-
-    class PydanticMeta:
-        include = ("id", "name", "childrens")
-        allow_cycles = True
-        max_recursion = 10
