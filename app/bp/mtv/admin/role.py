@@ -17,7 +17,7 @@ __all__ = ("RoleTableView", "RoleAddView")
 res_json = {
     "statusCode": "200",
     "message": "",
-    "navTabId": "admin_user_table",
+    "navTabId": "admin_role_table",
     "reloadMethod": "get",
     "rel": "",
     "callbackType": "closeCurrent",
@@ -99,7 +99,6 @@ class RoleAddView(HTTPMethodView):
         async with in_transaction() as connection:
             role = await Role.create(name=data.name, description=data.description)
             # 更新角色权限
-            role.menu_permissions.add()
-            await user.update_roles(data.roles)
+            await role.update_menu_permissions(data.menu_permissions)
         return json(self.res_json)
 

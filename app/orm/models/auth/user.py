@@ -56,7 +56,7 @@ class User(AbstractPKModel):
 
     async def auto_get_menu_permissions(self) -> Set[str]:
         """
-        获取用户的菜单权限
+        配合缓存获取用户的菜单权限
         为了利于缓存的更新，菜单权限缓存分为角色缓存和菜单权限缓存
         """
         # 读取用户的角色
@@ -88,13 +88,17 @@ class User(AbstractPKModel):
         await cache_redis.del_cache(f"user_{self.pk}_roles")
 
     async def update_roles(self, roles: List[int]):
-        """更新用户的角色"""
+        """
+        更新用户的角色
+        为了保证数据库与缓存的一致性, 先清空角色及添加新指定的角色再清空对应缓存
+        """
         async with in_transaction() as connect:
-            # 先清空角色及对应的缓存再添加新指定的角色
-            await self.clear_roles_cache()
+            # 先清空角色及添加新指定的角色再清空对应缓存
             await self.roles.clear()
             if roles:
                 filter_role_id = [Q(pk=_id) for _id in roles]
                 roles = await Role.filter(Q(*filter_role_id, join_type="OR"))
                 await self.roles.add(*roles)
+            await self.clear_roles_cache()
+            
 

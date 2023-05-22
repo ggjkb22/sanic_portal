@@ -44,7 +44,7 @@ class MenuPermission(AbstractPKModel):
         if menu_permissions_cache is None:
             menu_permissions_cache = await t_queryset_serialize(cls, cls.filter(parent=None),
                                                 name="MenuPermission_auto_get_all_menu_permissions",
-                                                include=("id", "name", "childrens"), allow_cycles=True, return_type="dict")
+                                                include=("code", "name", "childrens"), allow_cycles=True, return_type="dict")
             res_json = ujson.dumps(menu_permissions_cache)
             await set_menu_permissions_cache(res_json)
         return menu_permissions_cache

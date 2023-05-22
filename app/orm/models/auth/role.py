@@ -2,9 +2,14 @@
 # Date:   2023-5-13
 # Desc:   角色数据模型
 
+import ujson
+from typing import List
 from sanic import Sanic
 from tortoise import fields
+from tortoise.expressions import Q
+from tortoise.transactions import in_transaction
 from app.orm.models.base import AbstractPKModel, MixinTimeFiled
+from app.orm.models.auth.permission import MenuPermission
 
 __all__ = ("Role", "UserRoleRel")
 
@@ -27,6 +32,37 @@ class Role(AbstractPKModel, MixinTimeFiled):
         table = 'auth_role'
         table_description = '权限系统中的角色数据模型'
         ordering = ('id',)
+
+    async def auto_get_menu_permissions(self):
+        """配合缓存获取角色的菜单权限"""
+        # 读取角色的菜单权限
+        cache_redis = Sanic.get_app().ctx.cache_redis
+        # 从缓存中读取角色的菜单权限
+        menu_permissions_cache, set_menu_permissions_cache = await cache_redis.auto_cache(f"role_{self.pk}_menu_permissions", return_type="dict")
+        if menu_permissions_cache is None:
+            menu_permissions_cache = await self.menu_permissions.all().values_list("code", flat=True)
+            res_json = ujson.dumps(menu_permissions_cache)
+            await set_menu_permissions_cache(res_json)
+        return menu_permissions_cache
+
+    async def clear_menu_permissions_cache(self):
+        """清除角色的菜单权限缓存"""
+        cache_redis = Sanic.get_app().ctx.cache_redis
+        await cache_redis.del_cache(f"role_{self.pk}_menu_permissions")
+
+    async def update_menu_permissions(self, new_menu_permissions: List[str]):
+        """
+        更新角色的菜单权限
+        为了保证数据库与缓存的一致性, 先清空及添加新指定的角色的菜单权限再清空对应缓存
+        """
+        async with in_transaction() as connect:
+            # 先清空及添加新指定的角色的菜单权限再清空对应缓存
+            await self.menu_permissions.clear()
+            if new_menu_permissions:
+                filter_new_menu_permissions_code = [Q(code=_code) for _code in new_menu_permissions]
+                new_menu_permissions = await MenuPermission.filter(Q(*filter_new_menu_permissions_code, join_type="OR"))
+                await self.menu_permissions.add(*new_menu_permissions)
+            await self.clear_menu_permissions_cache()
 
 
 class UserRoleRel(AbstractPKModel):
