@@ -4,11 +4,13 @@
 
 from sanic import Request, json, html
 from sanic.views import HTTPMethodView
+from tortoise.transactions import in_transaction
 from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
 from app.orm.models.auth import Role, User, MenuPermission
 from app.orm.utils import t_queryset_serialize
 from app.tools.state_check.menu_permission_check import dwz_menu_permission_check
+from app.verify.form.admin.role import RoleAddForm
 
 __all__ = ("RoleTableView", "RoleAddView")
 
@@ -33,9 +35,9 @@ class RoleTableView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        allow, res_json = await dwz_menu_permission_check(current_user, request.name)
+        allow, result_json = await dwz_menu_permission_check(current_user, request.name)
         if not allow:
-            return json(res_json)
+            return json(result_json)
         roles = Role.all()
         role_total = await roles.count()
         res = await t_queryset_serialize(Role, roles, exclude=("users", "user_role_rel", "menu_permissions"),
@@ -60,9 +62,9 @@ class RoleAddView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        allow, res_json = await dwz_menu_permission_check(current_user, request.name)
+        allow, result_json = await dwz_menu_permission_check(current_user, request.name)
         if not allow:
-            return json(res_json)
+            return json(result_json)
         # 获取所有菜单权限
         all_menu_permissions = await MenuPermission.auto_get_all_menu_permissions()
         temp_ctx = {
@@ -71,4 +73,33 @@ class RoleAddView(HTTPMethodView):
         }
         return await jinja2_async_render("admin/role/role_add_form.html", temp_ctx)
 
+    async def post(self, request: Request):
+        # 登录状态验证
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        allow, result_json = await dwz_menu_permission_check(current_user, request.name)
+        if not allow:
+            return json(result_json)
+        # 验证表单
+        success, data = RoleAddForm.validate_sanic_form(request)
+        if not success:
+            self.res_json["statusCode"] = "406"
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["validateError"] = data
+            return json(self.res_json)
+        # 验证角色名是否存在
+        role_exists = await Role.exists(name=data.name)
+        if role_exists:
+            self.res_json["statusCode"] = "406"
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["validateError"] = {"name": "该角色名已存在"}
+            return json(self.res_json)
+        # 创建角色
+        async with in_transaction() as connection:
+            role = await Role.create(name=data.name, description=data.description)
+            # 更新角色权限
+            role.menu_permissions.add()
+            await user.update_roles(data.roles)
+        return json(self.res_json)
 

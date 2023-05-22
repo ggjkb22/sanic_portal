@@ -2,8 +2,8 @@
 # Date:   2023-4-28
 # Desc:   后台用户表单验证
 
-from typing import Set, Optional
-from pydantic import Field, validator, conint
+from typing import Set
+from pydantic import Field,  conint
 from app.verify.form.base import SanicFormBaseModel
 
 

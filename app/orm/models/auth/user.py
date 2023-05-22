@@ -91,8 +91,8 @@ class User(AbstractPKModel):
         """更新用户的角色"""
         async with in_transaction() as connect:
             # 先清空角色及对应的缓存再添加新指定的角色
-            await self.roles.clear()
             await self.clear_roles_cache()
+            await self.roles.clear()
             if roles:
                 filter_role_id = [Q(pk=_id) for _id in roles]
                 roles = await Role.filter(Q(*filter_role_id, join_type="OR"))

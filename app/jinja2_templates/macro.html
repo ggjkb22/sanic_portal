@@ -1,0 +1,12 @@
+{#菜单权限递归#}
+{% macro menu_permissions_recursion(menu_permissions) %}
+    {% for menu_permission in menu_permissions %}
+    <li><a tname="menu_permissions" tvalue="{{ menu_permission['id'] }}" title="{{ menu_permission['name'] }}">{{ menu_permission['name'] }}</a>
+        {% if menu_permission["childrens"]%}
+        <ul>
+            {{ menu_permissions_recursion(menu_permission["childrens"]) }}
+        </ul>
+        {% endif %} 
+    </li>
+    {% endfor %}
+{% endmacro %}

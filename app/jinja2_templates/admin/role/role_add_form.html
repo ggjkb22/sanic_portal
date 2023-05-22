@@ -1,8 +1,9 @@
+{% from "macro.html" import menu_permissions_recursion %}
 <h2 class="contentTitle">添加角色</h2>
 
 <div class="pageContent">
 	
-	<form method="post" action="{{ request.url_for('admin.user_add') }}" class="pageForm required-validate" onsubmit="return validateCallback(this, navTabAjaxDone)">
+	<form method="post" action="{{ request.url_for('admin.role_add') }}" class="pageForm required-validate" onsubmit="return validateCallback(this, navTabAjaxDone)">
 		<div class="pageFormContent nowrap" layoutH="97">
 			<dl>
 				<dt>角色名：</dt>
@@ -24,19 +25,8 @@
 							<h2><span>icon</span>菜单权限</h2>
 						</div>
 						<div class="accordionContent">
-							<ul class="tree treeFolder treeCheck collapse" style="height:600px;">
-								<li><a tname="menu_permission" tvalue="1" title="菜单权限测试1">菜单权限测试1</a>
-									<ul>
-										<li><a tname="menu_permission" tvalue="1.1" title="菜单权限测试1.1">菜单权限测试1.1</a></li>
-									</ul>
-								</li>
-								<li><a tname="menu_permission" tvalue="1" title="菜单权限测试1">菜单权限测试1</a></li>
-								<li><a tname="menu_permission" tvalue="1" title="菜单权限测试1">菜单权限测试1</a></li>
-								<li><a tname="menu_permission" tvalue="1" title="菜单权限测试1">菜单权限测试1</a></li>
-								<li><a tname="menu_permission" tvalue="1" title="菜单权限测试1">菜单权限测试1</a></li>
-								<li><a tname="menu_permission" tvalue="1" title="菜单权限测试1">菜单权限测试1</a></li>
-								<li><a tname="menu_permission" tvalue="1" title="菜单权限测试1">菜单权限测试1</a></li>
-								<li><a tname="menu_permission" tvalue="1" title="菜单权限测试1">菜单权限测试1</a></li>
+							<ul class="tree treeFolder treeCheck collapse" style="height:550px;">
+                                {{ menu_permissions_recursion(all_menu_permissions) }}
 							</ul>
 						</div>
 						<div class="accordionHeader">
