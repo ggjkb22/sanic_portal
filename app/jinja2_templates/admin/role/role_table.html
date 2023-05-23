@@ -48,7 +48,7 @@
 		<tbody>
             {% for role in roles %}
 			<tr target="sid_role" rel="{{ role['id'] }}">
-				<td><input name="user_ids" value="{{ role['id'] }}" title="角色ID：{{ role['id'] }}" type="checkbox"></td>
+				<td><input name="role_ids" value="{{ role['id'] }}" title="角色ID：{{ role['id'] }}" type="checkbox"></td>
 				<td>{{ loop.index }}</td>
 				<td>{{ role["name"] }}</td>
 				<td>{{ role["description"] | default('', boolean=True)}}</td>

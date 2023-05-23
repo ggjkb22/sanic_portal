@@ -80,7 +80,7 @@
     $(function(){
         $("#captcha").click(function(){
             var this_self = $(this);
-            $.getJSON("{{ request.url_for('auth.captcha') }}",function(res_data, status){
+            $.get("{{ request.url_for('auth.captcha') }}?random=" + Math.random(),function(res_data, status){
                 if (status == "success"){
                     this_self.attr("src", res_data["data"]["captcha_bs64"])
                 };
