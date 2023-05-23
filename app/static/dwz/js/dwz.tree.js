@@ -115,7 +115,7 @@
 				var parent = node.parent().prev();
 				var checked = 'unchecked';
 				if(op.ckbox) {
-					if($(">.checked",parent).length > 0) checked = 'checked';
+					if($(">.checked",parent).length > 0) checked = 'unchecked';
 				}
 				if (tree.length>0) {
 					node.children(":first").wrap("<div></div>");

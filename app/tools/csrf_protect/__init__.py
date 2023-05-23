@@ -5,7 +5,7 @@
 from uuid import uuid4
 from sanic.request import Request
 from sanic.exceptions import SanicException
-from sanic.response import HTTPResponse
+from sanic.response import HTTPResponse, json
 from app.tools.template import jinja2_async_render
 from app.tools.captcha import aget_captcha_base64
 
@@ -58,6 +58,24 @@ class MtvCsrfValidateException(SanicException):
             "error": "Token验证失败, 请重新登录",
         }
         response = await jinja2_async_render("admin/login.html", ctx=temp_ctx)
+        # 生成并向session中注入csrf_token
+        generate_csrf_token(request, response)
+        return response
+    
+    @staticmethod
+    async def dwz_error_handler(request: Request, exception: SanicException):
+        """适配DWZ的CSRF验证失败异常处理"""
+        try:
+            del request.ctx.session[request.app.config.CUSTOM_SESSION_CURRENT_USER]
+        except KeyError as e:
+            pass
+        res_json = {
+            "statusCode": "406",
+            "callbackType": "forwardError",
+            "errorMsg": "Token验证失败, 请重新登录",
+            "redirectUrl": request.url_for("auth.login")
+        }
+        response = await json(res_json)
         # 生成并向session中注入csrf_token
         generate_csrf_token(request, response)
         return response

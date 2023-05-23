@@ -167,6 +167,9 @@ function navTabAjaxDone(json){
 		};
 		if ("forwardError" == json.callbackType) {
 			alertMsg.error(json.errorMsg || "出现错误了,但研发人员并未给出明确提示")
+			if (json.redirectUrl){
+				window.location.replace(json.redirectUrl);
+			};
 		};
 	}
 }
@@ -217,6 +220,9 @@ function dialogAjaxDone(json){
 		};
 		if ("forwardError" == json.callbackType) {
 			alertMsg.error(json.errorMsg || "出现错误了,但研发人员并未给出明确提示")
+			if (json.redirectUrl){
+				window.location.replace(json.redirectUrl);
+			};
 		};
 	}
 }

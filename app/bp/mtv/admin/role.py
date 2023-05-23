@@ -5,14 +5,15 @@
 from sanic import Request, json, html
 from sanic.views import HTTPMethodView
 from tortoise.transactions import in_transaction
+from tortoise.expressions import Q
 from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
 from app.orm.models.auth import Role, User, MenuPermission
 from app.orm.utils import t_queryset_serialize
 from app.tools.state_check.menu_permission_check import dwz_menu_permission_check
-from app.verify.form.admin.role import RoleAddForm
+from app.verify.form.admin.role import *
 
-__all__ = ("RoleTableView", "RoleAddView")
+__all__ = ("RoleTableView", "RoleAddView", "RoleDelView")
 
 res_json = {
     "statusCode": "200",
@@ -102,3 +103,38 @@ class RoleAddView(HTTPMethodView):
             await role.update_menu_permissions(data.menu_permissions)
         return json(self.res_json)
 
+
+class RoleDelView(HTTPMethodView):
+    """角色删除视图"""
+
+    def __init__(self):
+        self.res_json = res_json.copy()
+        self.res_json["message"] = "角色删除成功"
+
+    async def post(self, request: Request):
+        # 登录状态验证
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        allow, result_json = await dwz_menu_permission_check(current_user, request.name)
+        if not allow:
+            return json(result_json)
+        role_id = request.args.get("role_id")
+        if role_id:
+            request.form.update({"role_ids": [role_id]})
+        # 验证表单
+        success, data = RoleDelForm.validate_sanic_form(request)
+        if not success:
+            self.res_json["statusCode"] = "406"
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["callbackType"] = "forwardError"
+            self.res_json["errorMsg"] = "表单参数错误"
+            return json(self.res_json)
+        async with in_transaction() as connection:
+            filter_q = [Q(pk=_id) for _id in data.role_ids]
+            roles = await Role.filter(Q(*filter_q, join_type="OR")).delete()
+            # 清空用户角色缓存
+            for role_id in data.role_ids:
+                await request.app.ctx.cache_redis.del_cache(f"role_{role_id}_menu_permissions")
+        self.res_json["callbackType"] = ""
+        return json(self.res_json)
