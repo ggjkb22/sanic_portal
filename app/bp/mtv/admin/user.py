@@ -235,7 +235,7 @@ class UserAdminModifyView(HTTPMethodView):
         # 获取所有角色
         roles = await Role.all().values("id", "name")
         # 获取用户当前角色
-        current_user_roles = await user.roles.all().values_list("id", flat=True)
+        current_user_roles = await user.auto_get_roles()
         temp_ctx = {
             "request": request,
             "user": user,

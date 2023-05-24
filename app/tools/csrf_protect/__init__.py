@@ -71,6 +71,7 @@ class MtvCsrfValidateException(SanicException):
             pass
         res_json = {
             "statusCode": "406",
+            "message": "Token验证失败, 请重新登录",
             "callbackType": "forwardError",
             "errorMsg": "Token验证失败, 请重新登录",
             "redirectUrl": request.url_for("auth.login")

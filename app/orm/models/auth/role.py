@@ -3,7 +3,7 @@
 # Desc:   角色数据模型
 
 import ujson
-from typing import List
+from typing import List, Union, Set
 from sanic import Sanic
 from tortoise import fields
 from tortoise.expressions import Q
@@ -38,7 +38,8 @@ class Role(AbstractPKModel, MixinTimeFiled):
         # 读取角色的菜单权限
         cache_redis = Sanic.get_app().ctx.cache_redis
         # 从缓存中读取角色的菜单权限
-        menu_permissions_cache, set_menu_permissions_cache = await cache_redis.auto_cache(f"role_{self.pk}_menu_permissions", return_type="dict")
+        menu_permissions_cache, set_menu_permissions_cache = await cache_redis.auto_cache(
+            f"role_{self.pk}_menu_permissions", return_type="dict")
         if menu_permissions_cache is None:
             menu_permissions_cache = await self.menu_permissions.all().values_list("code", flat=True)
             res_json = ujson.dumps(menu_permissions_cache)
@@ -50,7 +51,7 @@ class Role(AbstractPKModel, MixinTimeFiled):
         cache_redis = Sanic.get_app().ctx.cache_redis
         await cache_redis.del_cache(f"role_{self.pk}_menu_permissions")
 
-    async def update_menu_permissions(self, new_menu_permissions: List[str]):
+    async def update_menu_permissions(self, new_menu_permissions: Union[List[str], Set[str]]):
         """
         更新角色的菜单权限
         为了保证数据库与缓存的一致性, 先清空及添加新指定的角色的菜单权限再清空对应缓存

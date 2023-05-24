@@ -33,7 +33,7 @@
                             <dt>描述：</dt>
                             <dd>
                                 <textarea name="description" class="textInput" cols="80"
-                                          rows=6>{{ user.description }}</textarea>
+                                          rows=6>{{ user.description | default('', boolean=True) }}</textarea>
                             </dd>
                         </dl>
                         <dl>
@@ -55,7 +55,7 @@
                                     <div class="accordionContent">
                                         <ul class="tree treeFolder treeCheck">
                                             {% for role in roles %}
-                                            <li><a tname="roles" tvalue="{{ role['id'] }}" {% if role['id'] in current_user_roles %}checked{% endif %}>{{ role['name'] }}</a></li>
+                                            <li><a tname="roles" tvalue="{{ role['id'] }}" {% if role['id'] in current_user_roles %}checked="true"{% endif %}>{{ role['name'] }}</a></li>
                                             {% endfor %}
                                         </ul>
                                     </div>

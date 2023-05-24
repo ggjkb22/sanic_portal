@@ -27,7 +27,7 @@ class MenuPermission(AbstractPKModel):
         table = 'auth_menu_permission'
         table_description = '权限系统中的菜单权限数据模型'
         ordering = ('id',)
-    
+
     @classmethod
     async def clear_all_menu_permissions_cache(cls):
         """清空所有菜单权限的缓存"""
@@ -39,12 +39,14 @@ class MenuPermission(AbstractPKModel):
         """配合缓存获取所有菜单权限"""
         cache_redis = Sanic.get_app().ctx.cache_redis
         # 从缓存中读取所有菜单权限
-        menu_permissions_cache, set_menu_permissions_cache = await cache_redis.auto_cache("all_menu_permissions", return_type="dict")
+        menu_permissions_cache, set_menu_permissions_cache = await cache_redis.auto_cache("all_menu_permissions",
+                                                                                          return_type="dict")
         # 缓存没有则去sql读取
         if menu_permissions_cache is None:
             menu_permissions_cache = await t_queryset_serialize(cls, cls.filter(parent=None),
-                                                name="MenuPermission_auto_get_all_menu_permissions",
-                                                include=("code", "name", "childrens"), allow_cycles=True, return_type="dict")
+                                                                name="MenuPermission_auto_get_all_menu_permissions",
+                                                                include=("code", "name", "childrens"),
+                                                                allow_cycles=True, return_type="dict")
             res_json = ujson.dumps(menu_permissions_cache)
             await set_menu_permissions_cache(res_json)
         return menu_permissions_cache

@@ -33,7 +33,7 @@
                             <dt>描述：</dt>
                             <dd>
                                 <textarea name="description" class="textInput" cols="80"
-                                          rows=6>{{ user.description }}</textarea>
+                                          rows=6>{{ user.description | default('', boolean=True) }}</textarea>
                             </dd>
                         </dl>
                     </div>

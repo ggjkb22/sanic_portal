@@ -94,7 +94,8 @@ async def init_menu_permission():
             system_settings_permission = await MenuPermission.create(name="系统配置",
                                                                      code=f"{custom_config.CUSTOM_APP_NAME}.admin.system_menu",
                                                                      parent=all_site_manager_permission)
-            await MenuPermission.create(name="认证配置", code=f"{custom_config.CUSTOM_APP_NAME}.admin.system_auth_modify",
+            await MenuPermission.create(name="认证配置",
+                                        code=f"{custom_config.CUSTOM_APP_NAME}.admin.system_auth_modify",
                                         parent=system_settings_permission)
     except IntegrityError as e:
         click.echo("初始化权限失败，已有需初始化的权限存在")
@@ -113,7 +114,8 @@ def init_app():
         # 使用事务
         async with in_transaction() as connect:
             click.echo("正在创建初始管理员角色")
-            init_super_admin_role = await Role.get_or_create(name="初始超级管理员", description="init-app初始化时创建的超级管理员")
+            init_super_admin_role = await Role.get_or_create(name="初始超级管理员",
+                                                             description="init-app初始化时创建的超级管理员")
             if init_super_admin_role[1]:
                 click.echo("正在添加初始管理员角色权限")
                 menu_permissions = await MenuPermission.all()
@@ -141,13 +143,16 @@ def init_app():
 @cli.command()
 def testdb():
     """ORM测试"""
+
     async def inner():
         from tortoise.contrib.pydantic.creator import pydantic_model_creator, pydantic_queryset_creator
         from typing import List
         custom_config = get_config()
         await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
-        res = await t_queryset_serialize(MenuPermission, MenuPermission.filter(parent=None), include=("id", "name", "childrens"), allow_cycles=True, max_recursion=10)
+        res = await t_queryset_serialize(MenuPermission, MenuPermission.filter(parent=None),
+                                         include=("id", "name", "childrens"), allow_cycles=True, max_recursion=10)
         pprint(res)
+
     run_async(inner())
 
 

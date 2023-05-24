@@ -3,7 +3,7 @@
 # Desc:   用户数据模型
 
 import ujson
-from typing import Set, List
+from typing import Set, List, Union
 from datetime import datetime
 from tortoise import fields
 from tortoise.expressions import Q
@@ -54,11 +54,8 @@ class User(AbstractPKModel):
             return await acheckout_psw(value, self.hashed_psw)
         return checkout_psw(value, self.hashed_psw)
 
-    async def auto_get_menu_permissions(self) -> Set[str]:
-        """
-        配合缓存获取用户的菜单权限
-        为了利于缓存的更新，菜单权限缓存分为角色缓存和菜单权限缓存
-        """
+    async def auto_get_roles(self) -> List[int]:
+        """配合缓存获取用户的角色"""
         # 读取用户的角色
         cache_redis = Sanic.get_app().ctx.cache_redis
         # 从缓存中读取用户的角色
@@ -67,7 +64,17 @@ class User(AbstractPKModel):
             roles_cache = await self.roles.all().values_list("id", flat=True)
             res_json = ujson.dumps(roles_cache)
             await set_roles_cache(res_json)
+        return roles_cache
+
+    async def auto_get_menu_permissions(self) -> Set[str]:
+        """
+        配合缓存获取用户的菜单权限
+        为了利于缓存的更新，菜单权限缓存分为角色缓存和菜单权限缓存
+        """
+        # 读取用户的角色
+        roles_cache = await self.auto_get_roles()
         # 从缓存中读取角色权限并整合
+        cache_redis = Sanic.get_app().ctx.cache_redis
         temp_menu_permissions_set = set()
         for role in roles_cache:
             menu_permission_cache, set_menu_permission_cache = await cache_redis.auto_cache(
@@ -87,7 +94,7 @@ class User(AbstractPKModel):
         cache_redis = Sanic.get_app().ctx.cache_redis
         await cache_redis.del_cache(f"user_{self.pk}_roles")
 
-    async def update_roles(self, roles: List[int]):
+    async def update_roles(self, roles: Union[List[int], Set[int]]):
         """
         更新用户的角色
         为了保证数据库与缓存的一致性, 先清空角色及添加新指定的角色再清空对应缓存
