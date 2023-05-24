@@ -205,4 +205,6 @@ class RoleModifyView(HTTPMethodView):
             await role.save()
             # 更新用户角色
             await role.update_menu_permissions(data.menu_permissions)
+        self.res_json["statusCode"] = "200"
+        self.res_json["message"] = "角色修改成功"
         return json(self.res_json)
