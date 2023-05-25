@@ -60,12 +60,12 @@ class SystemSetting(AbstractPKModel):
         async with in_transaction() as connection:
             setting = await setting.update_from_dict(kwargs)
             await setting.save()
-            cache_redis = Sanic.get_app().ctx.cache_redis
-            _, set_settings_cache = await cache_redis.auto_cache(custom_config.CUSTOM_APP_SETTINGS_KEY,
-                                                                 return_type="dict")
-            setting_json = await t_instance_serialize(cls, setting, name="system_update_settings", return_type="json")
-            await set_settings_cache(setting_json)
-            return setting
+        cache_redis = Sanic.get_app().ctx.cache_redis
+        _, set_settings_cache = await cache_redis.auto_cache(custom_config.CUSTOM_APP_SETTINGS_KEY,
+                                                             return_type="dict")
+        setting_json = await t_instance_serialize(cls, setting, name="system_update_settings", return_type="json")
+        await set_settings_cache(setting_json)
+        return setting
 
     @classmethod
     async def auto_get_settings(cls) -> Dict[str, str]:

@@ -61,12 +61,13 @@ class UserTableView(HTTPMethodView):
         allow, res_json = await dwz_menu_permission_check(current_user, request.name)
         if not allow:
             return json(res_json)
-        users = User.all()
-        user_total = await users.count()
-        res = await t_queryset_serialize(User, users, exclude=("hashed_psw",), name="UserTableViewGET")
+        users = await User.all().limit(200).values("id", "description", "can_use", "psw_last_modified_datetime",
+                                                   "last_login_ip", "last_login_dt", "create_datetime",
+                                                   "info_last_modified_datetime")
+        user_total = await User.all().count()
         temp_ctx = {
             "request": request,
-            "users": res,
+            "users": users,
             "user_total": user_total,
         }
         return await jinja2_async_render("admin/user/user_table.html", temp_ctx)
@@ -134,8 +135,8 @@ class UserAddView(HTTPMethodView):
             user = User(username=data.username, description=data.description, can_use=data.can_use)
             await user.set_psw(data.password)
             await user.save()
-            # 更新用户角色
-            await user.update_roles(data.roles)
+        # 更新用户角色
+        await user.update_roles(data.roles)
         return json(self.res_json)
 
 
@@ -174,9 +175,9 @@ class UserDelView(HTTPMethodView):
         async with in_transaction() as connection:
             filter_q = [Q(pk=_id) for _id in data.user_ids]
             users = await User.filter(Q(*filter_q, join_type="OR")).delete()
-            # 清空用户角色缓存
-            for user_id in data.user_ids:
-                await request.app.ctx.cache_redis.del_cache(f"user_{user_id}_roles")
+        # 清空用户角色缓存
+        for user_id in data.user_ids:
+            await request.app.ctx.cache_redis.del_cache(f"user_{user_id}_roles")
         self.res_json["callbackType"] = ""
         return json(self.res_json)
 
@@ -315,8 +316,8 @@ class UserInfoAdminModifyView(HTTPMethodView):
             await user.update_from_dict(data.dict(exclude={"roles"}))
             user.info_last_modified_datetime = datetime.now()
             await user.save()
-            # 更新用户角色
-            await user.update_roles(data.roles)
+        # 更新用户角色
+        await user.update_roles(data.roles)
         return json(self.res_json)
 
 
@@ -409,3 +410,4 @@ class UserPswAdminModifyView(HTTPMethodView):
         await user.set_psw(data.password)
         await user.save()
         return json(self.res_json)
+

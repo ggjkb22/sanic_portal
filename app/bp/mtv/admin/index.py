@@ -30,12 +30,12 @@ class AdminIndexView(HTTPMethodView):
             psw_used = datetime.now() - user.psw_last_modified_datetime.replace(tzinfo=None)
             if psw_used.days >= settings["psw_change_max_age"]:
                 psw_expired = True
-        res = await t_instance_serialize(User, user, exclude=("hashed_psw",), name="AdminIndexViewGET",
-                                         return_type="dict")
+        # res = await t_instance_serialize(User, user, exclude=("hashed_psw",), name="AdminIndexViewGET",
+        #                                  return_type="dict")
         menu_permissions = await user.auto_get_menu_permissions()
         temp_ctx = {
             "request": request,
-            "user": res,
+            "user": user,
             "menu_permissions": menu_permissions,
             "psw_expired": psw_expired,
         }

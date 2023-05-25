@@ -82,7 +82,7 @@
                 </div>
                 -->
 				<ul class="nav">
-					<li style="color: white">您好, {{ user["username"] }}</li>
+					<li style="color: white">您好, {{ user.username}}</li>
 					<li style="display: none;"><a id="user_psw_expired_modify" href="{{ request.url_for('admin.user_modify') }}?mode=expired" target="dialog" mask="true" minable="false" maxable="false" resizable="false" drawable="false" width="580" height="275" rel="user_psw_expired_modify">密码过期修改</a></li>
 					<li><a href="{{ request.url_for('admin.user_modify') }}" target="navTab" rel="user_modify">修改信息</a></li>
 					<li><a href="{{ request.url_for('auth.logout') }}">退出登录</a></li>

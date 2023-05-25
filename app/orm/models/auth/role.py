@@ -56,14 +56,14 @@ class Role(AbstractPKModel, MixinTimeFiled):
         更新角色的菜单权限
         为了保证数据库与缓存的一致性, 先清空及添加新指定的角色的菜单权限再清空对应缓存
         """
+        # 先清空及添加新指定的角色的菜单权限再清空对应缓存
+        await self.menu_permissions.clear()
+        if new_menu_permissions:
+            filter_new_menu_permissions_code = [Q(code=_code) for _code in new_menu_permissions]
+            new_menu_permissions = await MenuPermission.filter(Q(*filter_new_menu_permissions_code, join_type="OR"))
         async with in_transaction() as connect:
-            # 先清空及添加新指定的角色的菜单权限再清空对应缓存
-            await self.menu_permissions.clear()
-            if new_menu_permissions:
-                filter_new_menu_permissions_code = [Q(code=_code) for _code in new_menu_permissions]
-                new_menu_permissions = await MenuPermission.filter(Q(*filter_new_menu_permissions_code, join_type="OR"))
-                await self.menu_permissions.add(*new_menu_permissions)
-            await self.clear_menu_permissions_cache()
+            await self.menu_permissions.add(*new_menu_permissions)
+        await self.clear_menu_permissions_cache()
 
 
 class UserRoleRel(AbstractPKModel):

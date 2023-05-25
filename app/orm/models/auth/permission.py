@@ -6,7 +6,7 @@ import ujson
 from sanic import Sanic
 from tortoise import fields
 from app.orm.models.base import AbstractPKModel
-from app.orm.utils import t_queryset_serialize, t_instance_serialize
+from app.orm.utils import t_queryset_serialize
 
 __all__ = ("MenuPermission",)
 

@@ -16,8 +16,10 @@ class SanicFormBaseModel(BaseModel):
     """可用于解析sanic表单的pydantic基础类
     1. 子类编写字段时,请务必使用Field的description进行备注。
     """
+
     @classmethod
-    def validate_sanic_form(cls: Type[ValidateModel], request: Request) -> Tuple[bool, Union[ValidateModel, Dict[str, str]]]:
+    def validate_sanic_form(cls: Type[ValidateModel], request: Request) -> Tuple[
+        bool, Union[ValidateModel, Dict[str, str]]]:
         """
         解析sanic的form
         解析失败则返回错误信息, 解析成功则返回pydantic实例
@@ -43,7 +45,77 @@ class SanicFormBaseModel(BaseModel):
                     err_res[tmp_err_field] = f"{properties[tmp_err_field]['description']}{err['msg']}"
                 return False, err_res
             else:
-                return True, again_result 
+                return True, again_result
+        else:
+            return True, result
+
+    @classmethod
+    def testr_validate_sanic_form(cls: Type[ValidateModel], request: Request) -> Tuple[
+        bool, Union[ValidateModel, Dict[str, str]]]:
+        """
+        解析sanic的form
+        解析失败则返回错误信息, 解析成功则返回pydantic实例
+        """
+        from random import randint
+        # 验证csrf_token
+        # validate_csrf_token(request)
+        sanic_form = {"name": str(randint(0, 12231132123)),
+                      "menu_permissions": ["SanicPortal.admin.role_add", "SanicPortal.admin.role_table",
+                                           "SanicPortal.admin.user_add", "SanicPortal.admin.user_del",
+                                           "SanicPortal.admin.user_modify", "SanicPortal.admin.role_modify"]}
+        try:
+            result = cls(**sanic_form)
+        except ValidationError as e:
+            temp_form = deepcopy(sanic_form)
+            for err in e.errors():
+                if err["type"].startswith("type_error"):
+                    tmp_err_field = err["loc"][0]
+                    temp_form[tmp_err_field] = sanic_form.get(tmp_err_field)
+            try:
+                again_result = cls(**temp_form)
+            except ValidationError as again_e:
+                err_res = {}
+                properties = cls.schema()["properties"]
+                for err in again_e.errors():
+                    tmp_err_field = err["loc"][0]
+                    err_res[tmp_err_field] = f"{properties[tmp_err_field]['description']}{err['msg']}"
+                return False, err_res
+            else:
+                return True, again_result
+        else:
+            return True, result
+
+    @classmethod
+    def testu_validate_sanic_form(cls: Type[ValidateModel], request: Request) -> Tuple[
+        bool, Union[ValidateModel, Dict[str, str]]]:
+        """
+        解析sanic的form
+        解析失败则返回错误信息, 解析成功则返回pydantic实例
+        """
+        from random import randint
+        # 验证csrf_token
+        # validate_csrf_token(request)
+        sanic_form = {"username": str(randint(0, 12231132123)), "password": "Abcd_1234", "can_use": True,
+                      "roles": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
+        try:
+            result = cls(**sanic_form)
+        except ValidationError as e:
+            temp_form = deepcopy(sanic_form)
+            for err in e.errors():
+                if err["type"].startswith("type_error"):
+                    tmp_err_field = err["loc"][0]
+                    temp_form[tmp_err_field] = sanic_form.get(tmp_err_field)
+            try:
+                again_result = cls(**temp_form)
+            except ValidationError as again_e:
+                err_res = {}
+                properties = cls.schema()["properties"]
+                for err in again_e.errors():
+                    tmp_err_field = err["loc"][0]
+                    err_res[tmp_err_field] = f"{properties[tmp_err_field]['description']}{err['msg']}"
+                return False, err_res
+            else:
+                return True, again_result
         else:
             return True, result
 

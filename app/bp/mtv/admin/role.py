@@ -39,13 +39,11 @@ class RoleTableView(HTTPMethodView):
         allow, result_json = await dwz_menu_permission_check(current_user, request.name)
         if not allow:
             return json(result_json)
-        roles = Role.all()
-        role_total = await roles.count()
-        res = await t_queryset_serialize(Role, roles, exclude=("users", "user_role_rel", "menu_permissions"),
-                                         name="RoleTableViewGET")
+        roles = await Role.all().limit(200).values("id", "name", "description", "create_datetime", "modify_datetime")
+        role_total = await Role.all().count()
         temp_ctx = {
             "request": request,
-            "roles": res,
+            "roles": roles,
             "role_total": role_total,
         }
         return await jinja2_async_render("admin/role/role_table.html", temp_ctx)
@@ -98,10 +96,9 @@ class RoleAddView(HTTPMethodView):
             self.res_json["validateError"] = {"name": "该角色名已存在"}
             return json(self.res_json)
         # 创建角色
-        async with in_transaction() as connection:
-            role = await Role.create(name=data.name, description=data.description)
-            # 更新角色权限
-            await role.update_menu_permissions(data.menu_permissions)
+        role = await Role.create(name=data.name, description=data.description)
+        # 更新角色权限
+        await role.update_menu_permissions(data.menu_permissions)
         return json(self.res_json)
 
 
@@ -134,9 +131,9 @@ class RoleDelView(HTTPMethodView):
         async with in_transaction() as connection:
             filter_q = [Q(pk=_id) for _id in data.role_ids]
             roles = await Role.filter(Q(*filter_q, join_type="OR")).delete()
-            # 清空用户角色缓存
-            for role_id in data.role_ids:
-                await request.app.ctx.cache_redis.del_cache(f"role_{role_id}_menu_permissions")
+        # 清空用户角色缓存
+        for role_id in data.role_ids:
+            await request.app.ctx.cache_redis.del_cache(f"role_{role_id}_menu_permissions")
         self.res_json["callbackType"] = ""
         return json(self.res_json)
 
@@ -200,11 +197,10 @@ class RoleModifyView(HTTPMethodView):
             self.res_json["validateError"] = {"role_id": "该角色不存在"}
             return json(self.res_json)
         # 修改信息与信息最后更改时间
-        async with in_transaction() as connection:
-            await role.update_from_dict(data.dict(exclude={"menu_permissions"}))
-            await role.save()
-            # 更新用户角色
-            await role.update_menu_permissions(data.menu_permissions)
+        await role.update_from_dict(data.dict(exclude={"menu_permissions"}))
+        await role.save()
+        # 更新用户角色
+        await role.update_menu_permissions(data.menu_permissions)
         self.res_json["statusCode"] = "200"
         self.res_json["message"] = "角色修改成功"
         return json(self.res_json)
