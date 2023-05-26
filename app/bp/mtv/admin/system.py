@@ -42,7 +42,7 @@ class SystemSettingsMenuView(HTTPMethodView):
         temp_ctx = {
             "request": request,
         }
-        return await jinja2_async_render("admin/system/system_menu.html", temp_ctx)
+        return await jinja2_async_render("dwz/admin/system/system_menu.html", temp_ctx)
 
 
 class SystemAuthSettingsView(HTTPMethodView):
@@ -67,7 +67,7 @@ class SystemAuthSettingsView(HTTPMethodView):
             "request": request,
             "settings": settings,
         }
-        return await jinja2_async_render("admin/system/system_auth_modify.html", temp_ctx)
+        return await jinja2_async_render("dwz/admin/system/system_auth_modify.html", temp_ctx)
 
     async def post(self, request: Request):
         # 登录状态验证

@@ -46,7 +46,7 @@ class RoleTableView(HTTPMethodView):
             "roles": roles,
             "role_total": role_total,
         }
-        return await jinja2_async_render("admin/role/role_table.html", temp_ctx)
+        return await jinja2_async_render("dwz/admin/role/role_table.html", temp_ctx)
 
 
 class RoleAddView(HTTPMethodView):
@@ -71,7 +71,7 @@ class RoleAddView(HTTPMethodView):
             "request": request,
             "all_menu_permissions": all_menu_permissions
         }
-        return await jinja2_async_render("admin/role/role_add_form.html", temp_ctx)
+        return await jinja2_async_render("dwz/admin/role/role_add_form.html", temp_ctx)
 
     async def post(self, request: Request):
         # 登录状态验证
@@ -172,7 +172,7 @@ class RoleModifyView(HTTPMethodView):
             "all_menu_permissions": all_menu_permissions,
             "current_role_menu_permissions": current_role_menu_permissions,
         }
-        return await jinja2_async_render("admin/role/role_modify_form.html", temp_ctx)
+        return await jinja2_async_render("dwz/admin/role/role_modify_form.html", temp_ctx)
 
     async def post(self, request: Request):
         # 登录状态验证

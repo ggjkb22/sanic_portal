@@ -39,7 +39,7 @@ class AdminIndexView(HTTPMethodView):
             "menu_permissions": menu_permissions,
             "psw_expired": psw_expired,
         }
-        return await jinja2_async_render("admin/index.html", temp_ctx)
+        return await jinja2_async_render("dwz/admin/index.html", temp_ctx)
 
 
 class AdminIndexMenuView(HTTPMethodView):
@@ -51,4 +51,4 @@ class AdminIndexMenuView(HTTPMethodView):
         temp_ctx = {
             "request": request,
         }
-        return await jinja2_async_render("admin/index_menu.html", temp_ctx)
+        return await jinja2_async_render("dwz/admin/index_menu.html", temp_ctx)

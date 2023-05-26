@@ -4,10 +4,12 @@
 
 from sanic import Sanic
 from .mtv import mtv
+from .mvc import mvc
 
 
 def register_bp(app: Sanic):
     """统一注册函数"""
     # 注册MTV蓝图组
     app.blueprint(mtv)
+    app.blueprint(mvc)
     

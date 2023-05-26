@@ -35,7 +35,7 @@ class LoginView(HTTPMethodView):
         # 登出状态检查
         await logout_check(request)
         temp_ctx = await self._get_method_ctx(request=request)
-        response = await jinja2_async_render("admin/login.html", temp_ctx)
+        response = await jinja2_async_render("dwz/admin/login.html", temp_ctx)
         # 生成并向session中注入csrf_token
         response = generate_csrf_token(request, response)
         return response
@@ -51,7 +51,7 @@ class LoginView(HTTPMethodView):
             error_msg = tuple(data.values())[0] if not res else "验证码错误"
             temp_ctx.update({"error": error_msg, "username": request.form.get("username"),
                              "password": request.form.get("password")})
-            return await jinja2_async_render("admin/login.html", temp_ctx)
+            return await jinja2_async_render("dwz/admin/login.html", temp_ctx)
         else:
             # 用户登录失败锁定验证
             login_failed = await LoginFailedLock.auto_init(request, data.username)
@@ -62,7 +62,7 @@ class LoginView(HTTPMethodView):
                     # 如果已被锁定, 则返回错误信息
                     temp_ctx = await self._get_method_ctx(request=request)
                     temp_ctx.update({"error": err_msg, "username": data.username, "password": data.password})
-                    return await jinja2_async_render("admin/login.html", temp_ctx)
+                    return await jinja2_async_render("dwz/admin/login.html", temp_ctx)
             user = await User.get_or_none(username=data.username)
             if user is None or not (await user.check_psw(data.password)):
                 temp_ctx = await self._get_method_ctx(request=request)
@@ -74,13 +74,13 @@ class LoginView(HTTPMethodView):
                         {"error": "用户名或密码错误，" + lock_msg, "username": data.username, "password": data.password})
                 else:
                     temp_ctx.update({"error": "用户名或密码错误", "username": data.username, "password": data.password})
-                return await jinja2_async_render("admin/login.html", temp_ctx)
+                return await jinja2_async_render("dwz/admin/login.html", temp_ctx)
             else:
                 # 如果用户不可用则不允许登录
                 if not user.can_use:
                     temp_ctx = await self._get_method_ctx(request=request)
                     temp_ctx.update({"error": "该用户已被禁用，请联系管理员启用"})
-                    return await jinja2_async_render("admin/login.html", temp_ctx)
+                    return await jinja2_async_render("dwz/admin/login.html", temp_ctx)
                 # 如果账号密码验证成功,则将当前用户ID写入session
                 request.ctx.session[request.app.config.CUSTOM_SESSION_CURRENT_USER] = user.pk
                 # 用户登录失败锁定缓存更新

@@ -47,7 +47,7 @@ class UserMenuView(HTTPMethodView):
         temp_ctx = {
             "request": request,
         }
-        return await jinja2_async_render("admin/user/user_menu.html", temp_ctx)
+        return await jinja2_async_render("dwz/admin/user/user_menu.html", temp_ctx)
 
 
 class UserTableView(HTTPMethodView):
@@ -70,7 +70,7 @@ class UserTableView(HTTPMethodView):
             "users": users,
             "user_total": user_total,
         }
-        return await jinja2_async_render("admin/user/user_table.html", temp_ctx)
+        return await jinja2_async_render("dwz/admin/user/user_table.html", temp_ctx)
 
 
 class UserAddView(HTTPMethodView):
@@ -99,7 +99,7 @@ class UserAddView(HTTPMethodView):
             "max_psw": settings["max_psw_length"],
             "roles": roles
         }
-        return await jinja2_async_render("admin/user/user_add_form.html", temp_ctx)
+        return await jinja2_async_render("dwz/admin/user/user_add_form.html", temp_ctx)
 
     async def post(self, request: Request):
         # 登录状态验证
@@ -204,8 +204,8 @@ class UserModifyView(HTTPMethodView):
             "max_psw": settings["max_psw_length"],
         }
         if request.args.get("mode") == "expired":
-            return await jinja2_async_render("admin/user/user_psw_expired_modify.html", temp_ctx)
-        return await jinja2_async_render("admin/user/user_modify_form.html", temp_ctx)
+            return await jinja2_async_render("dwz/admin/user/user_psw_expired_modify.html", temp_ctx)
+        return await jinja2_async_render("dwz/admin/user/user_modify_form.html", temp_ctx)
 
 
 class UserAdminModifyView(HTTPMethodView):
@@ -245,7 +245,7 @@ class UserAdminModifyView(HTTPMethodView):
             "roles": roles,
             "current_user_roles": current_user_roles,
         }
-        return await jinja2_async_render("admin/user/user_admin_modify_form.html", temp_ctx)
+        return await jinja2_async_render("dwz/admin/user/user_admin_modify_form.html", temp_ctx)
 
 
 class UserInfoModifyView(HTTPMethodView):

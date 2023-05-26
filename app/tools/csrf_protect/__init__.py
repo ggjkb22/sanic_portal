@@ -57,7 +57,7 @@ class MtvCsrfValidateException(SanicException):
             "captcha_bs64": bs64_str,
             "error": "Token验证失败, 请重新登录",
         }
-        response = await jinja2_async_render("admin/login.html", ctx=temp_ctx)
+        response = await jinja2_async_render("dwz/admin/login.html", ctx=temp_ctx)
         # 生成并向session中注入csrf_token
         generate_csrf_token(request, response)
         return response
