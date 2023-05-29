@@ -5,7 +5,7 @@
 from uuid import uuid4
 from sanic.request import Request
 from sanic.exceptions import SanicException
-from sanic.response import HTTPResponse, json
+from sanic.response import HTTPResponse, html, json
 from app.tools.template import jinja2_async_render
 from app.tools.captcha import aget_captcha_base64
 
@@ -39,7 +39,7 @@ def generate_csrf_token(request: Request, response: HTTPResponse) -> HTTPRespons
     return response
 
 
-class MtvCsrfValidateException(SanicException):
+class CsrfValidateException(SanicException):
     """MTV模式下的CSRF验证失败异常类"""
     status_code = 400
     message = "CsrfToken 验证失败"
@@ -63,20 +63,17 @@ class MtvCsrfValidateException(SanicException):
         return response
     
     @staticmethod
-    async def dwz_error_handler(request: Request, exception: SanicException):
-        """适配DWZ的CSRF验证失败异常处理"""
+    async def mvc_error_handler(request: Request, exception: SanicException):
+        """适配MVC模式的CSRF验证失败异常处理"""
         try:
             del request.ctx.session[request.app.config.CUSTOM_SESSION_CURRENT_USER]
         except KeyError as e:
             pass
-        res_json = {
-            "statusCode": "406",
-            "message": "Token验证失败, 请重新登录",
-            "callbackType": "forwardError",
-            "errorMsg": "Token验证失败, 请重新登录",
-            "redirectUrl": request.url_for("auth.login")
-        }
-        response = await json(res_json)
+        rederect_url = request.url_for(request.app.config.CUSTOM_MVC_LOGIN_POINT)
+        if request == "get":
+            response = html(f"<script>window.parent.location.href = '{rederect_url}'</script>")
+        else:
+            response = json({"status_code": 403, "message": "CsrfToken 验证失败", "url": rederect_url})
         # 生成并向session中注入csrf_token
         generate_csrf_token(request, response)
         return response
@@ -89,4 +86,4 @@ def validate_csrf_token(request: Request):
     req_csrf_token = request.cookies.get("csrf_token")
     req_session_csrf_token = request.ctx.session.get("csrf_token")
     if req_csrf_token is None or req_session_csrf_token is None or req_csrf_token != req_session_csrf_token:
-        raise MtvCsrfValidateException()
+        raise CsrfValidateException()

@@ -1,5 +1,5 @@
 # Author: Q
-# Date:   2023-5.26
+# Date:   2023-5-26
 # Desc:   后台系统配置相关视图函数
 
 
@@ -7,8 +7,11 @@ from sanic import Request, json
 from sanic.views import HTTPMethodView
 from tortoise.transactions import in_transaction
 from app.tools.template import jinja2_async_render
+from app.tools.state_check.login_state import login_check
 from app.orm.models.system import SystemSetting
+from app.orm.models.auth import User
 from app.verify.form.admin.system import SystemAuthSettingForm
+from app.tools.state_check.menu_permission_check import hplus_menu_permission_check
 
 
 __all__ = ("SystemAuthSettingsView",)
@@ -31,6 +34,13 @@ class SystemAuthSettingsView(HTTPMethodView):
         return await jinja2_async_render("hplus/admin/system/system_auth_modify.html", ctx=temp_ctx)
 
     async def post(self, request: Request):
+        # 登录状态验证
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        allow, res_json = await hplus_menu_permission_check(current_user, request.name)
+        if not allow:
+            return json(res_json)
         # 验证表单
         success, data = SystemAuthSettingForm.validate_sanic_form(request)
         if not success:

@@ -4,6 +4,8 @@
 
 
 from typing import Optional, Tuple, Dict
+from sanic import Request, json, html
+from sanic.exceptions import SanicException
 from app.orm.models.auth import User
 
 
@@ -31,6 +33,30 @@ async def dwz_menu_permission_check(user: User, menu_permission_code: str) -> Tu
         }
         return False, res_json
     return True, None
+
+
+class HplusPermissionDeniedError(SanicException):
+    """权限不足错误"""
+    status_code = 403
+    message = "当前用户权限不足！"
+
+    @staticmethod
+    async def error_handler(request: Request, exception: SanicException):
+        """权限不足异常处理"""
+        res_json = {
+            "status_code": 403,
+            "message": "当前用户权限不足！",
+        }
+        return json(res_json)
+
+    @staticmethod
+    async def mvc_error_handler(request: Request, exception: SanicException):
+        """MVC模式(带有toastr插件)的权限不足异常处理"""
+        if request.method == "get":
+            response = html("<script>window.parent.toastr.info('当前用户权限不足！')</script>")
+        else:
+            response = json({"status_code": 403, "message": "当前用户权限不足！"})
+        return response
 
 
 async def hplus_menu_permission_check(user: User, menu_permission_code: str):

@@ -4,7 +4,7 @@
 
 from typing import Union
 from sanic import Sanic, Blueprint
-from .mtv_csrf import mtv_csrf_protect
+from .mtv_csrf import mvc_csrf_protect
 
 
 def register_mtv_middles(app: Union[Sanic, Blueprint]):

@@ -36,7 +36,12 @@ $().ready(function () {
                     }
                 } else {
                     window.parent.toastr.error(res.message || "未指定的错误！");
-                }
+                    setTimeout(function(){
+                        if (res.url != null) {
+                            window.parent.location.href = res.url;
+                        };
+                    }, 3000);
+                };
             },
         });
     });
