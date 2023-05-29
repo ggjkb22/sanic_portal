@@ -16,19 +16,29 @@ function tabCloseCurrent() {
 
 $().ready(function () {
     var icon = "<i class='fa fa-times-circle'></i> ";
-    $("#authSettingsForm").submit(function(e){
-        e.preventDefault();  
+    $("#authSettingsForm").submit(function (e) {
+        e.preventDefault();
+        console.log("表单提交成功")
         $.ajax({
             type: $(this).attr('method'),
             url: $(this).attr('action'),
             data: $(this).serialize(),
-            success: function(response) {
-              console.log('认证配置更新成功: ', response);
+            success: function (res) {
+                var code = res.status_code
+                if (code === 200) {
+                    window.parent.toastr.success(res.message)
+                    refreshTab();
+                } else if (code === 406){
+                    for (var key in res.errors) {
+                        var err_msg = '<span class="help-block m-b-none"><i class="fa fa-times-circle"></i>' + res.errors[key] + '</span>'
+                        var jq_dom = $("[name=" + key + "]")
+                        jq_dom.closest("div.form-group").addClass("has-error")
+                        jq_dom.after(err_msg)
+                    }
+                } else {
+                    window.parent.toastr.error(res.message || "未指定的错误！")
+                }
             },
-            error: function(xhr, status, error) {
-              console.error('表单提交失败: ', error);
-            }
-          });
-        refreshTab();
+        });
     });
 });

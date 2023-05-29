@@ -31,3 +31,16 @@ async def dwz_menu_permission_check(user: User, menu_permission_code: str) -> Tu
         }
         return False, res_json
     return True, None
+
+
+async def hplus_menu_permission_check(user: User, menu_permission_code: str):
+    """适配DWZ前端框架的菜单权限检查"""
+    allow = await menu_permission_check(user, menu_permission_code)
+    if not allow:
+        res_json = {
+            "statusCode": "300",
+            "message": "当前用户权限不足",
+            "callbackType": "closeCurrent",
+        }
+        return False, res_json
+    return True, None

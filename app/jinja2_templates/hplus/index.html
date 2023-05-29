@@ -8,6 +8,8 @@
 <link href="{{ request.url_for('static', filename='hplus/css/animate.css') }}" rel="stylesheet">
 <link href="{{ request.url_for('static', filename='hplus/css/style.css ') }}" rel="stylesheet">
 <link href="{{ request.url_for('static', filename='hplus/css/jquery.contextMenu.min.css ') }}" rel="stylesheet"/>
+<link href="{{ request.url_for('static', filename='hplus/css/plugins/toastr/toastr.min.css ') }}" rel="stylesheet">
+
 {% endblock head_css %}
 
 {% block body %}
@@ -67,7 +69,7 @@
                         </a>
                         <ul class="nav nav-second-level">
                             <li>
-                                <a class="J_menuItem" href="{{ request.url_for('test.settings_form') }}">认证配置</a>
+                                <a class="J_menuItem" href="{{ request.url_for('admin_hplus.system_auth_modify') }}">认证配置</a>
                             </li>
                         </ul>
                     </li>
@@ -248,4 +250,24 @@
 
 <!-- 第三方插件 -->
 <script src="{{ request.url_for('static', filename='hplus/js/plugins/pace/pace.min.js') }}"></script>
+<script src="{{ request.url_for('static', filename='hplus/js/plugins/toastr/toastr.min.js ') }}"></script>
+<script type="text/javascript">
+    toastr.options = {
+      "closeButton": true,
+      "debug": false,
+      // "newestOnTop": false,
+      "progressBar": true,
+      "positionClass": "toast-top-center", // 提示框位置，这里填类名
+      "preventDuplicates": true,
+      // "onclick": null,
+      "showDuration": "300",              // 提示框渐显所用时间
+      "hideDuration": "300",              // 提示框隐藏渐隐时间
+      "timeOut": "2000",                  // 提示框持续时间
+      // "extendedTimeOut": "1000",
+      // "showEasing": "swing",
+      // "hideEasing": "linear",
+      // "showMethod": "fadeIn",
+      // "hideMethod": "fadeOut"
+    };
+</script>
 {% endblock body_end_js %}

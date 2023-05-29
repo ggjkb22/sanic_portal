@@ -19,12 +19,11 @@
                     </div>
                     <div class="ibox-content">
                         <div class="ibox-content">
-                            <form class="form-horizontal m-t" id="authSettingsForm" method="post" action="{{ request.url_for('test.settings_form') }}">
+                            <form class="form-horizontal m-t" id="authSettingsForm" method="post" action="{{ request.url_for('admin_hplus.system_auth_modify') }}">
                                 <div class="form-group">
                                     <label class="col-sm-3 control-label">密码最小长度：</label>
                                     <div class="col-sm-8">
                                         <input id="min_psw_length" name="min_psw_length" class="form-control" type="number" max="16" min="6" value="{{ settings['min_psw_length'] }}" required>
-                                        <span class="help-block m-b-none"><i class="fa fa-info-circle"></i> 这里写点提示的内容</span>
                                     </div>
                                 </div>
                                 <div class="form-group">
@@ -99,4 +98,5 @@
 
 <!-- 自定义js -->
 <script src="{{ request.url_for('static', filename='hplus/js/custom/settings_form.js') }}"></script>
+
 {% endblock body_end_js %}

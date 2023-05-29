@@ -5,10 +5,10 @@
 from sanic import Blueprint
 from app.exception import register_mvc_error_handler
 from app.extends import register_session_extends
-from .test import test_bp
+from .admin import admin_hplus_bp
 
 
-mvc = Blueprint.group(test_bp, url_prefix="/mvc")
+mvc = Blueprint.group(admin_hplus_bp, url_prefix="/mvc")
 
 # 注册MTV蓝图组全局错误验证处理器
 register_mvc_error_handler(mvc)
