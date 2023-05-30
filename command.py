@@ -115,7 +115,10 @@ def init_app():
         async with in_transaction() as connect:
             click.echo("正在创建初始管理员角色")
             init_super_admin_role = await Role.get_or_create(name="初始超级管理员",
-                                                             description="init-app初始化时创建的超级管理员")
+                                                             defaults={
+                                                                "name": "初始超级管理员",
+                                                                "description": "init-app初始化时创建的超级管理员"
+                                                             })
             if init_super_admin_role[1]:
                 click.echo("正在添加初始管理员角色权限")
                 menu_permissions = await MenuPermission.all()

@@ -69,6 +69,7 @@
         var icon = "<i class='fa fa-times-circle'></i>";
         $("#login").submit(function (e) {
             e.preventDefault();
+            $(".help-block.m-b-none.login-form").remove()
             $.ajax({
                 type: $(this).attr('method'),
                 url: $(this).attr('action'),
@@ -79,25 +80,36 @@
                         layer.msg("登录成功!")
                         window.location.href = res.url
                     } else if (code === 302){
-                        layer.open({
-                            type: 1,
-                            skin: "layui-layer-demo",
-                            area: ["200px", "120px"],
-                            title: "联系管理员",
-                            shadeClose: false,
-                            closeBtn: false,
-                            shift: 2,
-                            content: "<div style='margin: 21px; font-weight: 700;'> 电话：15659622728</div>"
+                        $.ajax({
+                            url: "{{ request.url_for('admin.user_psw_expired_modify') }}",
+                            type: "GET",
+                            success: function(response) {
+                                layer.open({
+                                    type: 1,
+                                    skin: "layui-layer-demo",
+                                    area: ["480px", "320px"],
+                                    title: "密码过期修改",
+                                    shadeClose: false,
+                                    closeBtn: false,
+                                    shift: 2,
+                                    content: response
+                                });
+                            },
+                            error: function(xhr, status, error) {
+                                layer.msg("该用户密码已过期，但服务器对应接口出错")
+                            }
                         });
                     }else if (code === 406){
-                        $(".help-block.m-b-none").remove()
-                        var err_msg = '<span class="help-block m-b-none" style="float: left; color: red; padding-left: 5px;"><i class="fa fa-times-circle"></i>' + "&nbsp;" + res.errors+ '</span>';
-                            var jq_dom = $("[name='captcha']");
-                            jq_dom.closest("div.form-group").after(err_msg);
+                        var err_msg = '<span class="help-block m-b-none login-form" style="text-align: left; float: left; color: red; padding-left: 5px;"><i class="fa fa-times-circle"></i>' + "&nbsp;" + res.errors+ '</span>';
+                        var jq_dom = $("[name='captcha']");
+                        jq_dom.closest("div.form-group").after(err_msg);
                     } else {
                         layer.msg(res.message || "未指定的错误！");
                     };
                 },
+                error: function(xhr, status, error) {
+                    layer.msg("未指定的错误！")
+                }
             });
         });
         window.history.replaceState(null, null, window.location.href);

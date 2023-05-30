@@ -17,6 +17,8 @@ $().ready(function () {
     var icon = "<i class='fa fa-times-circle'></i> ";
     $("#authSettingsForm").submit(function (e) {
         e.preventDefault();
+        $(".help-block.m-b-none.auth-settings").remove();
+        $("div.form-group").removeClass("has-error");
         $.ajax({
             type: $(this).attr('method'),
             url: $(this).attr('action'),
@@ -28,7 +30,7 @@ $().ready(function () {
                     refreshTab();
                 } else if (code === 406){
                     for (var key in res.errors) {
-                        var err_msg = '<span class="help-block m-b-none"><i class="fa fa-times-circle"></i>' + res.errors[key] + '</span>';
+                        var err_msg = '<span class="help-block m-b-none auth-settings" style="text-align: left; float: left; color: red;"><i class="fa fa-times-circle"></i>' + "&nbsp;" + res.errors[key] + '</span>';
                         var jq_dom = $("[name=" + key + "]");
                         jq_dom.closest("div.form-group").addClass("has-error");
                         jq_dom.after(err_msg);

@@ -5,6 +5,7 @@
 from sanic import Blueprint
 from .system import *
 from .index import *
+from .user import *
 
 admin_bp = Blueprint("admin", url_prefix="/admin")
 
@@ -12,7 +13,8 @@ admin_bp = Blueprint("admin", url_prefix="/admin")
 # 首页
 admin_bp.add_route(AdminIndexView.as_view(), "/index", name="index")
 
-# # 用户
+# 用户
+admin_bp.add_route(UserPswExpiredView.as_view(), "/user/psw/expired/modify", name="user_psw_expired_modify")
 # admin_bp.add_route(UserMenuView.as_view(), "/user/menu", name="user_menu")
 # admin_bp.add_route(UserTableView.as_view(), "/user/table", name="user_table")
 # admin_bp.add_route(UserAddView.as_view(), "/user/add", name="user_add")

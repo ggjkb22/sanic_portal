@@ -1,0 +1,67 @@
+<div class="middle-box text-center loginscreen fadeInDown row" style="padding-top: 20px; width: 480px;">
+    <form id="psw_expired_modify" class="form-horizontal m-t" role="form" method="post" action="{{ request.url_for('admin.user_psw_expired_modify') }}">
+        <div class="form-group">
+            <label class="col-sm-4 control-label">旧密码：</label>
+            <div class="col-sm-8">
+                <input type="password" name="old_password" class="form-control" placeholder="旧密码" required maxlength="16">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-4 control-label">新密码：</label>
+            <div class="col-sm-8">
+                <input type="password" name="new_password" class="form-control" placeholder="新密码" required minlength="{{ min_psw }}" maxlength="{{ max_psw }}">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-4 control-label">确认密码：</label>
+            <div class="col-sm-8">
+                <input type="password" name="confirm_new_password" class="form-control" placeholder="确认密码" required minlength="{{ min_psw }}" maxlength="{{ max_psw }}">
+            </div>
+        </div>
+        <div class="col-sm-8 col-sm-offset-4">
+            <button type="submit" class="btn btn-primary block m-b">确认修改</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    $("#psw_expired_modify").submit(function (e) {
+        e.preventDefault();
+        $(".help-block.m-b-none.psw-expired").remove();
+        $("div.form-group").removeClass("has-error");
+        var confirm_new_password_input = $("[name='confirm_new_password']");
+        if (confirm_new_password_input.val() !== $("[name='new_password']").val()){
+            var err_msg = '<span class="help-block m-b-none psw-expired" style="text-align: left; float: left; color: red;"><i class="fa fa-times-circle"></i>' + "&nbsp;" + "两次输入的密码不一致" + '</span>';
+            confirm_new_password_input.closest("div.form-group").addClass("has-error");
+            confirm_new_password_input.after(err_msg);
+        } else{
+            $.ajax({
+                type: $(this).attr('method'),
+                url: $(this).attr('action'),
+                data: $(this).serialize(),
+                success: function (res) {
+                    var code = res.status_code;
+                    if (code === 200) {
+                        layer.msg("密码修改成功，请重新登录！")
+                        location.reload();
+                    } else if (code === 406){
+                        for (var key in res.errors) {
+                            var err_msg = '<span class="help-block m-b-none psw-expired" style="text-align: left; float: left; color: red;"><i class="fa fa-times-circle"></i>' + "&nbsp;" + res.errors[key] + '</span>';
+                            var jq_dom = $("[name=" + key + "]");
+                            jq_dom.closest("div.form-group").addClass("has-error");
+                            jq_dom.after(err_msg);
+                        };
+                    } else if (code === 403) {
+                        var err_msg = '<span class="help-block m-b-none psw-expired" style="text-align: left; float: left; color: red;"><i class="fa fa-times-circle"></i>' + "&nbsp;" + res.errors + '</span>';
+                        $("[name='confirm_new_password']").after(err_msg);
+                    } else {
+                        layer.msg(res.message || "未指定的错误！");
+                    };
+                },
+                error: function(xhr, status, error) {
+                    layer.msg("未指定的错误！")
+                }
+            });
+        };
+    });
+</script>
