@@ -56,6 +56,8 @@ class BaseConifg(Config):
     CUSTOM_STATIC_PATH: str = f"{os.getcwd()}/app/static"
     # Session中的当前登录用户标识
     CUSTOM_SESSION_CURRENT_USER: str = "current_user"
+    # Session中的密码过期的当前用户标识
+    CUSTOM_SESSION_PSW_EXPIRED: str = "psw_expired_current_user"
     # MVC的登录界面与管理界面首页路由端点
     CUSTOM_MVC_LOGIN_POINT: str = "auth.login"
     CUSTOM_MVC_ADMIN_INDEX_POINT: str = "admin.index"
@@ -81,7 +83,7 @@ class BaseConifg(Config):
     # 密码加密配置
     CUSTOM_BCRYPT_ROUNDS: int = 8  # 迭代次数,越大耗时越长(好在python的bcrypt是C库)
     # Redis配置
-    CUSTOM_REDIS_HOST: str = "192.168.6.131"
+    CUSTOM_REDIS_HOST: str = "127.0.0.1"
     CUSTOM_REDIS_URL: str = f"redis://{CUSTOM_REDIS_HOST}"  # redis的url
     CUSTOM_REDIS_PSW: str = os.getenv("MY_APP_REDIS_PSW", "123456")  # redis的password
     CUSTOM_REDIS_PORT: int = 16379
@@ -91,7 +93,7 @@ class BaseConifg(Config):
     CUSTOM_JINJA2_TEM_PATH: str = f"{os.getcwd()}/app/jinja2_templates"
     # Tortoise-ORM 配置
     CUSTOM_ORM_ENGINE: str = "tortoise.backends.mysql"  # ORM引擎
-    CUSTOM_ORM_HOST: str = "192.168.6.131"
+    CUSTOM_ORM_HOST: str = "127.0.0.1"
     CUSTOM_ORM_PORT: int = 13306
     CUSTOM_ORM_USER: str = os.getenv("MY_APP_ORM_USER", "username")
     CUSTOM_ORM_PSW: str = os.getenv("MY_APP_ORM_PSW", "123456")

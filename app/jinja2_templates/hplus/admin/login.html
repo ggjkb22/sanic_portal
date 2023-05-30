@@ -1,0 +1,106 @@
+{% extends 'hplus/base.html' %}
+
+{% block head_css %}
+<link href="{{ request.url_for('static', filename='hplus/css/bootstrap.min.css') }}" rel="stylesheet">
+<link href="{{ request.url_for('static', filename='hplus/css/font-awesome.css') }}" rel="stylesheet">
+<link href="{{ request.url_for('static', filename='hplus/css/style.css ') }}" rel="stylesheet">
+{% endblock head_css %}
+
+{% block head_js %}
+<script>if(window.top !== window.self){ window.top.location = window.location;}</script>
+{% endblock head_js %}
+
+{% block body %}
+<body class="gray-bg">
+    <div class="middle-box text-center loginscreen fadeInDown" style="padding-top: 85px;">
+        <div>
+            <div>
+                <h1 class="logo-name" style="font-size: 130px; font-weight: 500; letter-spacing: 5px">CMS</h1>
+            </div>
+            <h3>基于SanicMore与H+</h3>
+            <form id="login" class="m-t" role="form" method="post" action="{{ request.url_for('auth.login') }}">
+                <div class="form-group">
+                    <input type="text" name="username" class="form-control" placeholder="用户名" required minlength="3" maxlength="20">
+                </div>
+                <div class="form-group">
+                    <input type="password" name="password" class="form-control" placeholder="密码" required maxlength="16">
+                </div>
+                <div class="form-group">
+                    {% with captcha_length = request.app.config.CUSTOM_CAPTCHA_LENGTH %}
+                    <input type="text" name="captcha" class="form-control" placeholder="验证码" style="float:left; width: 48%;" required minlength="{{ captcha_length }}" maxlength="{{ captcha_length }}">
+                    {% endwith %}
+                    <img id="captcha" src="{{ captcha_bs64 }}" alt="验证码" style="float:left; margin: -5px 0 20px 18px;" width="136" height="45" />
+                </div>
+                <button type="submit" class="btn btn-primary block full-width m-b">登 录</button>
+                <p class="text-muted text-center">
+                    <a href="javascript:;" id="contact_admin"><small>联系管理员</small></a>
+                </p>
+            </form>
+        </div>
+    </div>
+</body>
+{% endblock body %}
+
+{% block body_end_js %}
+<script src="{{ request.url_for('static', filename='hplus/js/jquery.min.js') }}"></script>
+<script src="{{ request.url_for('static', filename='hplus/js/bootstrap.min.js') }}"></script>
+<script src="{{ request.url_for('static', filename='hplus/js/plugins/layer/layer.min.js') }}"></script>
+<script>
+    $(function(){
+        $("#contact_admin").click(function (){
+            layer.open({
+                type: 1,
+                skin: "layui-layer-demo",
+                area: ["200px", "120px"],
+                title: "联系管理员",
+                shadeClose: true,
+                shift: 2,
+                content: "<div style='margin: 21px; font-weight: 700;'> 电话：15659622728</div>"
+            });
+        });
+        $("#captcha").click(function(){
+            var this_self = $(this);
+            $.get("{{ request.url_for('auth.captcha') }}?random=" + Math.random(),function(res_data, status){
+                if (status === "success"){
+                    this_self.attr("src", res_data.data.captcha_bs64)
+                };
+            });
+        });
+        var icon = "<i class='fa fa-times-circle'></i>";
+        $("#login").submit(function (e) {
+            e.preventDefault();
+            $.ajax({
+                type: $(this).attr('method'),
+                url: $(this).attr('action'),
+                data: $(this).serialize(),
+                success: function (res) {
+                    var code = res.status_code;
+                    if (code === 200) {
+                        layer.msg("登录成功!")
+                        window.location.href = res.url
+                    } else if (code === 302){
+                        layer.open({
+                            type: 1,
+                            skin: "layui-layer-demo",
+                            area: ["200px", "120px"],
+                            title: "联系管理员",
+                            shadeClose: false,
+                            closeBtn: false,
+                            shift: 2,
+                            content: "<div style='margin: 21px; font-weight: 700;'> 电话：15659622728</div>"
+                        });
+                    }else if (code === 406){
+                        $(".help-block.m-b-none").remove()
+                        var err_msg = '<span class="help-block m-b-none" style="float: left; color: red; padding-left: 5px;"><i class="fa fa-times-circle"></i>' + "&nbsp;" + res.errors+ '</span>';
+                            var jq_dom = $("[name='captcha']");
+                            jq_dom.closest("div.form-group").after(err_msg);
+                    } else {
+                        layer.msg(res.message || "未指定的错误！");
+                    };
+                },
+            });
+        });
+        window.history.replaceState(null, null, window.location.href);
+    });
+</script>
+{% endblock body_end_js %}

@@ -6,13 +6,12 @@ from sanic import Blueprint
 from .system import *
 from .index import *
 
-admin_hplus_bp = Blueprint("admin_hplus", url_prefix="/admin")
+admin_bp = Blueprint("admin", url_prefix="/admin")
 
 # 注册蓝图路由
 # 首页
-admin_hplus_bp.add_route(AdminIndexView.as_view(), "/index", name="index")
-# admin_bp.add_route(AdminIndexMenuView.as_view(), "/index/menu", name="index_menu")
-#
+admin_bp.add_route(AdminIndexView.as_view(), "/index", name="index")
+
 # # 用户
 # admin_bp.add_route(UserMenuView.as_view(), "/user/menu", name="user_menu")
 # admin_bp.add_route(UserTableView.as_view(), "/user/table", name="user_table")
@@ -32,4 +31,4 @@ admin_hplus_bp.add_route(AdminIndexView.as_view(), "/index", name="index")
 # admin_bp.add_route(RoleModifyView.as_view(), "/role/modify", name="role_modify")
 
 # 系统设置
-admin_hplus_bp.add_route(SystemAuthSettingsView.as_view(), "/system/auth/modify", name="system_auth_modify")
+admin_bp.add_route(SystemAuthSettingsView.as_view(), "/system/auth/modify", name="system_auth_modify")

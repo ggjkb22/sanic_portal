@@ -23,7 +23,7 @@ class LoginCheckError(SanicException):
     async def mvc_error_handler(request: Request, exception: SanicException):
         """适配MVC模式的处理"""
         rederect_url = request.url_for(request.app.config.CUSTOM_MVC_LOGIN_POINT)
-        if request.method == "get":
+        if request.method == "GET":
             response = html(f"<script>window.parent.location.href = '{rederect_url}'</script>")
         else:
             response = json({"status_code": 403, "message": "当前用户未登录, 请先登录", "url": rederect_url})
@@ -46,7 +46,7 @@ class LogoutCheckError(SanicException):
     async def mvc_error_handler(request: Request, exception: SanicException):
         """适配MVC模式的处理"""
         rederect_url = request.url_for(request.app.config.CUSTOM_MVC_ADMIN_INDEX_POINT)
-        if request.method == "get":
+        if request.method == "GET":
             response = html(f"<script>window.parent.location.href = '{rederect_url}'</script>")
         else:
             response = json({"status_code": 403, "message": "用户已登录", "url": rederect_url})

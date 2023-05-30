@@ -1,6 +1,6 @@
 {% extends 'hplus/base.html' %}
 
-{% block title %}h+后台框架测试{% endblock title %}
+{% block title %}内容管理系统后台{% endblock title %}
 
 {% block head_css %}
 <link href="{{ request.url_for('static', filename='hplus/css/bootstrap.min.css') }}" rel="stylesheet">
@@ -9,11 +9,10 @@
 <link href="{{ request.url_for('static', filename='hplus/css/style.css ') }}" rel="stylesheet">
 <link href="{{ request.url_for('static', filename='hplus/css/jquery.contextMenu.min.css ') }}" rel="stylesheet"/>
 <link href="{{ request.url_for('static', filename='hplus/css/plugins/toastr/toastr.min.css ') }}" rel="stylesheet">
-
 {% endblock head_css %}
 
 {% block body %}
-{% set index_home = request.url_for('auth.login') %}
+{% set index_home = "/asdas" %}
 <body class="fixed-sidebar full-height-layout gray-bg" style="overflow: hidden;">
     <div id="wrapper">
         <!--左侧导航开始-->
@@ -33,7 +32,7 @@
                                 <li><a class="J_menuItem" href="profile.html">个人资料</a></li>
                                 <li><a class="J_menuItem" href="contacts.html">联系我们</a></li>
                                 <li class="divider"></li>
-                                <li><a href="login.html">安全退出</a></li>
+                                <li><a href="{{ request.url_for('auth.logout') }}">安全退出</a></li>
                             </ul>
                         </div>
                     </li>
@@ -69,7 +68,7 @@
                         </a>
                         <ul class="nav nav-second-level">
                             <li>
-                                <a class="J_menuItem" href="{{ request.url_for('admin_hplus.system_auth_modify') }}">认证配置</a>
+                                <a class="J_menuItem" href="{{ request.url_for('admin.system_auth_modify') }}">认证配置</a>
                             </li>
                         </ul>
                     </li>

@@ -70,7 +70,7 @@ class CsrfValidateException(SanicException):
         except KeyError as e:
             pass
         rederect_url = request.url_for(request.app.config.CUSTOM_MVC_LOGIN_POINT)
-        if request == "get":
+        if request == "GET":
             response = html(f"<script>window.parent.location.href = '{rederect_url}'</script>")
         else:
             response = json({"status_code": 403, "message": "CsrfToken 验证失败", "url": rederect_url})

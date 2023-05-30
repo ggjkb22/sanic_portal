@@ -5,7 +5,6 @@
 from datetime import datetime
 from sanic import Request, redirect
 from sanic.views import HTTPMethodView
-from app.orm import t_instance_serialize
 from app.orm.models.auth import User
 from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
@@ -30,8 +29,6 @@ class AdminIndexView(HTTPMethodView):
             psw_used = datetime.now() - user.psw_last_modified_datetime.replace(tzinfo=None)
             if psw_used.days >= settings["psw_change_max_age"]:
                 psw_expired = True
-        # res = await t_instance_serialize(User, user, exclude=("hashed_psw",), name="AdminIndexViewGET",
-        #                                  return_type="dict")
         menu_permissions = await user.auto_get_menu_permissions()
         temp_ctx = {
             "request": request,

@@ -17,7 +17,6 @@ $().ready(function () {
     var icon = "<i class='fa fa-times-circle'></i> ";
     $("#authSettingsForm").submit(function (e) {
         e.preventDefault();
-        console.log("表单提交成功")
         $.ajax({
             type: $(this).attr('method'),
             url: $(this).attr('action'),
