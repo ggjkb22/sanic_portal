@@ -1,0 +1,67 @@
+{% extends 'hplus/base.html' %}
+{% block title %}用户管理页面{% endblock title %}
+
+{% block head_css %}
+<link href="{{ request.url_for('static', filename='hplus/css/bootstrap.min.css') }}" rel="stylesheet">
+<link href="{{ request.url_for('static', filename='hplus/css/font-awesome.css') }}" rel="stylesheet">
+<link href="{{ request.url_for('static', filename='hplus/css/plugins/bootstrap-table/bootstrap-table.min.css') }}" rel="stylesheet">
+<link href="{{ request.url_for('static', filename='hplus/css/style.css ') }}" rel="stylesheet">
+{% endblock head_css %}
+
+
+{% block body %}
+<body class="gray-bg">
+    <div class="wrapper wrapper-content fadeInRight">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="ibox ">
+                    <div class="ibox-title">
+                        <h5>认证配置表单</h5>
+                    </div>
+                    <div class="ibox-content">
+                        <div class="btn-group hidden-xs" id="exampleTableEventsToolbar" role="group">
+                            <button type="button" class="btn btn-outline btn-default">
+                                <i class="glyphicon glyphicon-plus" aria-hidden="true">新建</i>
+                            </button>
+                            <button type="button" class="btn btn-outline btn-default">
+                                <i class="glyphicon glyphicon-trash" aria-hidden="true">批量删除</i>
+                            </button>
+                        </div>
+                        <table id="UserTable"></table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+{% endblock body %}
+
+{% block body_end_js %}
+<!-- 全局js -->
+<script src="{{ request.url_for('static', filename='hplus/js/jquery.min.js') }}"></script>
+<script src="{{ request.url_for('static', filename='hplus/js/bootstrap.min.js') }}"></script>
+<script src="{{ request.url_for('static', filename='hplus/js/content.js') }}"></script>
+<!-- Bootstrap table -->
+<script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/bootstrap-table.min.js') }}"></script>
+<script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/bootstrap-table-mobile.min.js') }}"></script>
+<script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/locale/bootstrap-table-zh-CN.min.js') }}"></script>
+<!-- 自定义js -->
+<script>
+    $('#UserTable').bootstrapTable({
+        url: 'data1.json',
+        columns: [{
+            checkbox: true
+        }, {
+            field: 'id',
+            title: 'Item ID'
+        }, {
+            field: 'name',
+            title: 'Item Name'
+        }, {
+            field: 'price',
+            title: 'Item Price'
+        }, ]
+    });
+</script>
+
+{% endblock body_end_js %}
