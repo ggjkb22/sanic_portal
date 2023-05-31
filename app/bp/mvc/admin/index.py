@@ -23,6 +23,7 @@ class AdminIndexView(HTTPMethodView):
         user = await User.get_or_none(pk=current_user)
         if user is None:
             return redirect(request.url_for("auth.logout"))
+        # 获取当前登录用户的权限, 用于控制前端菜单的显示
         menu_permissions = await user.auto_get_menu_permissions()
         temp_ctx = {
             "request": request,

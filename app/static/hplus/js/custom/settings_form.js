@@ -35,15 +35,20 @@ $().ready(function () {
                         jq_dom.closest("div.form-group").addClass("has-error");
                         jq_dom.after(err_msg);
                     }
+                } else if (code === 403) {
+                    window.parent.toastr.warning(res.message)
                 } else {
-                    window.parent.toastr.error(res.message || "未指定的错误！");
                     setTimeout(function(){
                         if (res.url != null) {
                             window.parent.location.href = res.url;
                         };
                     }, 3000);
+                    window.parent.toastr.error(res.message || "未指定的错误！");
                 };
             },
+            error: function(xhr, status, error) {
+                window.parent.toastr.error("服务器内部错误!");
+            }
         });
     });
 });

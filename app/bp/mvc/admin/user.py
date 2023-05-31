@@ -2,7 +2,7 @@
 # Date:   2023-5-26
 # Desc:   后台用户管理相关视图函数
 
-from sanic import Request, json
+from sanic import Request, json, html
 from sanic.views import HTTPMethodView
 from app.tools.template import jinja2_async_render
 from app.orm.models.system import SystemSetting
@@ -20,6 +20,10 @@ class UserPswExpiredView(HTTPMethodView):
         }
 
     async def get(self, request: Request):
+        psw_expired_user_id = request.ctx.session.get(request.app.config.CUSTOM_SESSION_PSW_EXPIRED)
+        user = await User.get_or_none(pk=psw_expired_user_id)
+        if user is None:
+            return html(f"<div>未指定用户</div>")
         settings = await SystemSetting.auto_get_settings()
         temp_etx = {
             "request": request,

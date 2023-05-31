@@ -35,7 +35,7 @@ async def dwz_menu_permission_check(user: User, menu_permission_code: str) -> Tu
     return True, None
 
 
-class HplusPermissionDeniedError(SanicException):
+class PermissionDeniedError(SanicException):
     """权限不足错误"""
     status_code = 403
     message = "当前用户权限不足！"
@@ -52,8 +52,8 @@ class HplusPermissionDeniedError(SanicException):
     @staticmethod
     async def mvc_error_handler(request: Request, exception: SanicException):
         """MVC模式(带有toastr插件)的权限不足异常处理"""
-        if request.method == "get":
-            response = html("<script>window.parent.toastr.info('当前用户权限不足！')</script>")
+        if request.method == "GET":
+            response = html("<script>window.parent.toastr.warning('当前用户权限不足！')</script>")
         else:
             response = json({"status_code": 403, "message": "当前用户权限不足！"})
         return response
@@ -63,10 +63,4 @@ async def hplus_menu_permission_check(user: User, menu_permission_code: str):
     """适配DWZ前端框架的菜单权限检查"""
     allow = await menu_permission_check(user, menu_permission_code)
     if not allow:
-        res_json = {
-            "statusCode": "300",
-            "message": "当前用户权限不足",
-            "callbackType": "closeCurrent",
-        }
-        return False, res_json
-    return True, None
+        raise PermissionDeniedError()
