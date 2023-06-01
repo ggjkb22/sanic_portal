@@ -1,19 +1,60 @@
 # Author: Q
 # Date:   2023-5-26
 # Desc:   后台用户管理相关视图函数
+import time
 
+import orjson
 from sanic import Request, json, html
 from sanic.views import HTTPMethodView
 from app.tools.template import jinja2_async_render
 from app.orm.models.system import SystemSetting
 from app.orm.models.auth.user import User
 from app.verify.form.admin import *
+from app.tools.state_check.menu_permission_check import hplus_menu_permission_check
+from app.tools.state_check.login_state import login_check
 
-__all__ = ("UserPswExpiredView", )
+__all__ = ("UserPswExpiredView", "UserTableView", "UsersDataView")
+
+
+class UserTableView(HTTPMethodView):
+    """用户列表视图"""
+
+    async def get(self, request: Request):
+        # 登录状态验证
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        await hplus_menu_permission_check(current_user, request.name)
+        temp_ctx = {
+            "request": request,
+        }
+        return await jinja2_async_render("hplus/admin/user/user_table.html", temp_ctx)
+
+
+class UsersDataView(HTTPMethodView):
+    """用户数据视图"""
+
+    async def get(self, request: Request):
+        # 登录状态验证
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        # current_user = await User.get_or_none(pk=current_user_id)
+        # await hplus_menu_permission_check(current_user, request.name)
+        request.args
+        users = await User.all().limit(10).values("id", "username", "description", "can_use",
+                                                  "psw_last_modified_datetime", "last_login_ip", "last_login_dt",
+                                                  "create_datetime", "info_last_modified_datetime")
+        user_total = await User.all().count()
+        res_json = {
+            "rows": users,
+            "total": user_total,
+        }
+        return json(res_json, dumps=orjson.dumps)
 
 
 class UserPswExpiredView(HTTPMethodView):
     """用户密码过期视图"""
+
     def __init__(self):
         self.res_json = {
             "status_code": 200,

@@ -2,24 +2,25 @@
 {% block title %}用户管理页面{% endblock title %}
 
 {% block head_css %}
-<link href="{{ request.url_for('static', filename='hplus/css/bootstrap.min.css') }}" rel="stylesheet">
-<link href="{{ request.url_for('static', filename='hplus/css/font-awesome.css') }}" rel="stylesheet">
-<link href="{{ request.url_for('static', filename='hplus/css/plugins/bootstrap-table/bootstrap-table.min.css') }}" rel="stylesheet">
-<link href="{{ request.url_for('static', filename='hplus/css/style.css ') }}" rel="stylesheet">
+    <link href="{{ request.url_for('static', filename='hplus/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ request.url_for('static', filename='hplus/css/font-awesome.css') }}" rel="stylesheet">
+    <link href="{{ request.url_for('static', filename='hplus/css/plugins/bootstrap-table/bootstrap-table.min.css') }}"
+          rel="stylesheet">
+    <link href="{{ request.url_for('static', filename='hplus/css/style.css ') }}" rel="stylesheet">
 {% endblock head_css %}
 
 
 {% block body %}
-<body class="gray-bg">
+    <body class="gray-bg">
     <div class="wrapper wrapper-content fadeInRight">
         <div class="row">
             <div class="col-sm-12">
                 <div class="ibox ">
                     <div class="ibox-title">
-                        <h5>认证配置表单</h5>
+                        <h5>用户管理</h5>
                     </div>
                     <div class="ibox-content">
-                        <div class="btn-group hidden-xs" id="exampleTableEventsToolbar" role="group">
+                        <div class="btn-group hidden-xs" id="UserTableToolbar" role="group">
                             <button type="button" class="btn btn-outline btn-default">
                                 <i class="glyphicon glyphicon-plus" aria-hidden="true">新建</i>
                             </button>
@@ -33,35 +34,94 @@
             </div>
         </div>
     </div>
-</body>
+    </body>
 {% endblock body %}
 
 {% block body_end_js %}
-<!-- 全局js -->
-<script src="{{ request.url_for('static', filename='hplus/js/jquery.min.js') }}"></script>
-<script src="{{ request.url_for('static', filename='hplus/js/bootstrap.min.js') }}"></script>
-<script src="{{ request.url_for('static', filename='hplus/js/content.js') }}"></script>
-<!-- Bootstrap table -->
-<script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/bootstrap-table.min.js') }}"></script>
-<script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/bootstrap-table-mobile.min.js') }}"></script>
-<script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/locale/bootstrap-table-zh-CN.min.js') }}"></script>
-<!-- 自定义js -->
-<script>
-    $('#UserTable').bootstrapTable({
-        url: 'data1.json',
-        columns: [{
-            checkbox: true
-        }, {
-            field: 'id',
-            title: 'Item ID'
-        }, {
-            field: 'name',
-            title: 'Item Name'
-        }, {
-            field: 'price',
-            title: 'Item Price'
-        }, ]
-    });
-</script>
+    <!-- 全局js -->
+    <script src="{{ request.url_for('static', filename='hplus/js/jquery.min.js') }}"></script>
+    <script src="{{ request.url_for('static', filename='hplus/js/bootstrap.min.js') }}"></script>
+    <script src="{{ request.url_for('static', filename='hplus/js/content.js') }}"></script>
+    <!-- Bootstrap table -->
+    <script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/bootstrap-table.min.js') }}"></script>
+    <script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/bootstrap-table-mobile.min.js') }}"></script>
+    <script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/locale/bootstrap-table-zh-CN.min.js') }}"></script>
+    <!-- 自定义js -->
+    <script>
+        var dtHandler = function (res){
+            if (res){
+                var dt = new Date(res)
+                return dt.toLocaleString('zh-CN', {timeZone: 'Asia/Shanghai'})
+            }else{
+                return res
+            }
+
+        };
+        $('#UserTable').bootstrapTable({
+            url: '{{ request.url_for("admin.user_data") }}',
+            toolbar: '#UserTableToolbar',
+            uniqueId: 'id',
+            cache: false,
+            striped: true,
+            sidePagination: "server",
+            pagination: true,
+            showRefresh: true,
+            showToggle: true,
+            showColumns: true,
+            clickToSelect: true,
+            columns: [{
+                checkbox: true
+            }, {
+                field: 'id',
+                title: '用户ID',
+                align: 'center'
+            }, {
+                field: 'username',
+                title: '用户名',
+                align: 'center'
+            }, {
+                field: 'description',
+                title: '描述',
+                align: 'center'
+            }, {
+                field: 'can_use',
+                title: '是否可用',
+                align: 'center',
+                formatter: function (res) {
+                    var info
+                    if (res) {
+                        info = "可用"
+                    } else {
+                        info = "禁用"
+                    }
+                    return "<span class='label-primary' style='padding: 4px;'>" + info + "</span>"
+                }
+            }, {
+                field: 'create_datetime',
+                title: '创建日期',
+                align: 'center',
+                formatter: dtHandler
+            }, {
+                field: 'psw_last_modified_datetime',
+                title: '密码最后修改日期',
+                align: 'center',
+                formatter: dtHandler
+            }, {
+                field: 'info_last_modified_datetime',
+                title: '信息最后修改日期',
+                align: 'center',
+                formatter: dtHandler
+            }, {
+                field: 'last_login_ip',
+                title: '最后登录IP',
+                align: 'center'
+            }, {
+                field: 'last_login_dt',
+                title: '最后登录日期',
+                align: 'center',
+                formatter: dtHandler
+            }]
+        });
+    </script>
 
 {% endblock body_end_js %}

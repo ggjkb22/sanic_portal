@@ -29,6 +29,7 @@ class LoginCheckError(SanicException):
             response = json({"status_code": 403, "message": "当前用户未登录, 请先登录", "url": rederect_url})
         return response
 
+
 class LogoutCheckError(SanicException):
     """登出状态验证失败错误"""
     status_code = 403
@@ -52,6 +53,7 @@ class LogoutCheckError(SanicException):
             response = json({"status_code": 403, "message": "用户已登录", "url": rederect_url})
         return response
 
+
 async def login_check(request: Request) -> int:
     """登录状态检查"""
     current_user = request.ctx.session.get(request.app.config.CUSTOM_SESSION_CURRENT_USER)
@@ -65,4 +67,3 @@ async def logout_check(request: Request):
     current_user = request.ctx.session.get(request.app.config.CUSTOM_SESSION_CURRENT_USER)
     if current_user is not None:
         raise LogoutCheckError
-
