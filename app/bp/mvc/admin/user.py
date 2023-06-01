@@ -1,11 +1,11 @@
 # Author: Q
 # Date:   2023-5-26
 # Desc:   后台用户管理相关视图函数
-import time
 
 import orjson
 from sanic import Request, json, html
 from sanic.views import HTTPMethodView
+from tortoise.exceptions import FieldError
 from app.tools.template import jinja2_async_render
 from app.orm.models.system import SystemSetting
 from app.orm.models.auth.user import User
@@ -38,12 +38,20 @@ class UsersDataView(HTTPMethodView):
         # 登录状态验证
         current_user_id = await login_check(request)
         # 用户权限检查
-        # current_user = await User.get_or_none(pk=current_user_id)
+        current_user = await User.get_or_none(pk=current_user_id)
         # await hplus_menu_permission_check(current_user, request.name)
-        request.args
-        users = await User.all().limit(10).values("id", "username", "description", "can_use",
-                                                  "psw_last_modified_datetime", "last_login_ip", "last_login_dt",
-                                                  "create_datetime", "info_last_modified_datetime")
+        offset: str = request.args.get("offset")
+        offset = int(offset) if offset.isdigit() and int(offset) >= 0 else 0
+        limit: str = request.args.get("limit")
+        limit = int(limit) if limit.isdigit() and int(limit) > 0 else 15
+        order = "" if request.args.get("order") == "asc" else "-"
+        sort = request.args.get("sort")
+        values = ["id", "username", "description", "can_use","psw_last_modified_datetime",
+                "last_login_ip", "last_login_dt","create_datetime", "info_last_modified_datetime"]
+        try:
+            users = await User.all().offset(offset).limit(limit).order_by(f"{order}{sort}").values(*values)
+        except FieldError:
+            users = await User.all().offset(offset).limit(limit).values(*values)
         user_total = await User.all().count()
         res_json = {
             "rows": users,

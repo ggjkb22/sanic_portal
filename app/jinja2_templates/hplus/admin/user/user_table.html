@@ -16,9 +16,6 @@
         <div class="row">
             <div class="col-sm-12">
                 <div class="ibox ">
-                    <div class="ibox-title">
-                        <h5>用户管理</h5>
-                    </div>
                     <div class="ibox-content">
                         <div class="btn-group hidden-xs" id="UserTableToolbar" role="group">
                             <button type="button" class="btn btn-outline btn-default">
@@ -51,7 +48,13 @@
         var dtHandler = function (res){
             if (res){
                 var dt = new Date(res)
-                return dt.toLocaleString('zh-CN', {timeZone: 'Asia/Shanghai'})
+                var year = dt.getFullYear();
+                var month = dt.getMonth() + 1 < 10 ? "0" + (dt.getMonth() + 1) : datetime.getMonth() + 1;
+                var date = dt.getDate() < 10 ? "0" + dt.getDate() : dt.getDate();
+                var hour = dt.getHours()< 10 ? "0" + dt.getHours() : dt.getHours();
+                var minute = dt.getMinutes()< 10 ? "0" + dt.getMinutes() : dt.getMinutes();
+                var second = dt.getSeconds()< 10 ? "0" + dt.getSeconds() : dt.getSeconds();
+                return year + "-" + month + "-" + date+" "+hour+":"+minute+":"+second;
             }else{
                 return res
             }
@@ -63,12 +66,23 @@
             uniqueId: 'id',
             cache: false,
             striped: true,
-            sidePagination: "server",
+            sortName: 'id', 
+            sortOrder: "asc",
+            minimumCountColumns: 2,
             pagination: true,
+            sidePagination: "server",
             showRefresh: true,
             showToggle: true,
             showColumns: true,
             clickToSelect: true,
+            pageSize: 1,
+            pageList: [1, 15, 30, 50, 100, 200, 300],
+            paginationPreText: "上一页",
+            paginationNextText: "下一页",
+            undefinedText: '-',
+            onLoadError: function (res) {
+              window.parent.toastr.error("用户数据加载失败，请稍后刷新重试！")
+            },
             columns: [{
                 checkbox: true
             }, {
