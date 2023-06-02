@@ -7,6 +7,11 @@
     <link href="{{ request.url_for('static', filename='hplus/css/plugins/bootstrap-table/bootstrap-table.min.css') }}"
           rel="stylesheet">
     <link href="{{ request.url_for('static', filename='hplus/css/style.css ') }}" rel="stylesheet">
+    <style>
+        table thead {
+            background-color: #eff3f8;
+        }
+    </style>
 {% endblock head_css %}
 
 
@@ -17,13 +22,11 @@
             <div class="col-sm-12">
                 <div class="ibox ">
                     <div class="ibox-content">
-                        <div class="btn-group hidden-xs" id="UserTableToolbar" role="group">
-                            <button type="button" class="btn btn-outline btn-default">
-                                <i class="glyphicon glyphicon-plus" aria-hidden="true">新建</i>
-                            </button>
-                            <button type="button" class="btn btn-outline btn-default">
-                                <i class="glyphicon glyphicon-trash" aria-hidden="true">批量删除</i>
-                            </button>
+                        <div class="btn-group-sm" id="UserTableToolbar" role="group">
+                            <a class="btn btn-success"><i class="fa fa-plus"></i>新增</a>
+                            <a class="btn btn-primary"><i class="fa fa-edit"></i>修改</a>
+                            <a class="btn btn-danger"><i class="fa fa-remove"></i>删除</a>
+                            <a class="btn btn-warning"><i class="fa fa-download"></i>导出</a>
                         </div>
                         <table id="UserTable"></table>
                     </div>
@@ -38,7 +41,6 @@
     <!-- 全局js -->
     <script src="{{ request.url_for('static', filename='hplus/js/jquery.min.js') }}"></script>
     <script src="{{ request.url_for('static', filename='hplus/js/bootstrap.min.js') }}"></script>
-    <script src="{{ request.url_for('static', filename='hplus/js/content.js') }}"></script>
     <!-- Bootstrap table -->
     <script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/bootstrap-table.min.js') }}"></script>
     <script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/bootstrap-table-mobile.min.js') }}"></script>
@@ -65,21 +67,24 @@
             toolbar: '#UserTableToolbar',
             uniqueId: 'id',
             cache: false,
-            striped: true,
+            // striped: true,
             sortName: 'id', 
             sortOrder: "asc",
             minimumCountColumns: 2,
             pagination: true,
             sidePagination: "server",
+            paginationLoop: false,
+            commonSearch: true,
             showRefresh: true,
             showToggle: true,
             showColumns: true,
             clickToSelect: true,
-            pageSize: 1,
-            pageList: [1, 15, 30, 50, 100, 200, 300],
+            pageSize: 15,
+            pageList: [15, 30, 50, 100, 200, 300],
             paginationPreText: "上一页",
             paginationNextText: "下一页",
             undefinedText: '-',
+            theadClasses: "thead-dark",
             onLoadError: function (res) {
               window.parent.toastr.error("用户数据加载失败，请稍后刷新重试！")
             },
@@ -137,5 +142,4 @@
             }]
         });
     </script>
-
 {% endblock body_end_js %}
