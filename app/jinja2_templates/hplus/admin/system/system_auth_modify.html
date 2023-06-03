@@ -19,19 +19,19 @@
                     <div class="ibox-content">
                         <form class="form-horizontal m-t" id="authSettingsForm" method="post" action="{{ request.url_for('admin.system_auth_modify') }}">
                             <div class="form-group">
-                                <label class="col-sm-3 control-label">密码最小长度：</label>
+                                <label class="col-sm-3 control-label is-required">密码最小长度：</label>
                                 <div class="col-sm-8">
                                     <input id="min_psw_length" name="min_psw_length" class="form-control" type="number" max="16" min="6" value="{{ settings['min_psw_length'] }}" required>
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label class="col-sm-3 control-label">密码最大长度：</label>
+                                <label class="col-sm-3 control-label is-required">密码最大长度：</label>
                                 <div class="col-sm-8">
                                     <input id="max_psw_length" name="max_psw_length" class="form-control" type="number" max="16" min="6" value="{{ settings['max_psw_length'] }}" required>
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label class="col-sm-3 control-label">开启密码使用期限：</label>
+                                <label class="col-sm-3 control-label is-required">开启密码使用期限：</label>
                                 <div class="col-sm-8">
                                     <select class="form-control m-b" name="psw_change_max_age_enable" required>
                                         <option value="1" {% if settings['psw_change_max_age_enable'] %}selected{% endif %}>是</option>
@@ -40,19 +40,19 @@
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label class="col-sm-3 control-label">密码使用期限(天)：</label>
+                                <label class="col-sm-3 control-label is-required">密码使用期限(天)：</label>
                                 <div class="col-sm-8">
                                     <input id="psw_change_max_age" name="psw_change_max_age" class="form-control" type="number" min="1" max="90" value="{{ settings['psw_change_max_age'] }}" required>
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label class="col-sm-3 control-label">会话空闲登出时间(分钟)：</label>
+                                <label class="col-sm-3 control-label is-required">会话空闲登出时间(分钟)：</label>
                                 <div class="col-sm-8">
                                     <input id="session_idle_logout_max_age" name="session_idle_logout_max_age" class="form-control" type="number" min="1" max="43200" value="{{ settings['session_idle_logout_max_age'] }}" required>
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label class="col-sm-3 control-label">用户登录失败锁定策略：</label>
+                                <label class="col-sm-3 control-label is-required">用户登录失败锁定策略：</label>
                                 <div class="col-sm-8">
                                     <select class="form-control m-b" name="login_failed_lock_policy" required>
                                         <option value="0" {% if settings['login_failed_lock_policy'] == 0 %}selected{% endif %}>不锁定</option>
@@ -62,13 +62,13 @@
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label class="col-sm-3 control-label">登录失败锁定次数：</label>
+                                <label class="col-sm-3 control-label is-required">登录失败锁定次数：</label>
                                 <div class="col-sm-8">
                                     <input id="login_failed_lock_number" name="login_failed_lock_number" class="form-control" type="number" min="1" max="20" value="{{ settings['login_failed_lock_number'] }}" required>
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label class="col-sm-3 control-label">登录失败锁定时间(分钟)：</label>
+                                <label class="col-sm-3 control-label is-required">登录失败锁定时间(分钟)：</label>
                                 <div class="col-sm-8">
                                     <input id="login_failed_lock_max_age" name="login_failed_lock_max_age" class="form-control" type="number" min="1" max="60" value="{{ settings['login_failed_lock_max_age'] }}" required>
                                 </div>

@@ -6,14 +6,17 @@ import orjson
 from sanic import Request, json, html
 from sanic.views import HTTPMethodView
 from tortoise.exceptions import FieldError
+from tortoise.transactions import in_transaction
+from tortoise.expressions import Q
 from app.tools.template import jinja2_async_render
 from app.orm.models.system import SystemSetting
 from app.orm.models.auth.user import User
+from app.orm.models.auth.role import Role
 from app.verify.form.admin import *
 from app.tools.state_check.menu_permission_check import hplus_menu_permission_check
 from app.tools.state_check.login_state import login_check
 
-__all__ = ("UserPswExpiredView", "UserTableView", "UsersDataView")
+__all__ = ("UserPswExpiredView", "UserTableView", "UsersDataView", "UserAddView", "UserDelView")
 
 
 class UserTableView(HTTPMethodView):
@@ -58,6 +61,110 @@ class UsersDataView(HTTPMethodView):
             "total": user_total,
         }
         return json(res_json, dumps=orjson.dumps)
+
+
+class UserAddView(HTTPMethodView):
+    """添加用户视图"""
+
+    def __init__(self):
+        self.res_json = {
+            "status_code": 200,
+            "message": "用户添加成功"
+        }
+
+    async def get(self, request: Request):
+        # 登录状态验证
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        await hplus_menu_permission_check(current_user, request.name)
+        # 获取系统配置
+        settings = await SystemSetting.auto_get_settings()
+        # 获取所有角色
+        roles = await Role.all().values("id", "name")
+        temp_ctx = {
+            "request": request,
+            "min_psw": settings["min_psw_length"],
+            "max_psw": settings["max_psw_length"],
+            "roles": roles,
+            "settings": settings
+        }
+        return await jinja2_async_render("hplus/admin/user/user_add_form.html", temp_ctx)
+
+    async def post(self, request: Request):
+        # 登录状态验证
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        await hplus_menu_permission_check(current_user, request.name)
+        # 验证表单
+        success, data = UserAddForm.validate_sanic_form(request)
+        if not success:
+            self.res_json["status_code"] = 406
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["errors"] = data
+            return json(self.res_json)
+        # 手动验证密码长度
+        success, res = await validate_password_length(data.password)
+        if not success:
+            self.res_json["status_code"] = 406
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["errors"] = {"password": res}
+            return json(self.res_json)
+        # 验证用户名是否存在
+        user_exists = await User.exists(username=data.username)
+        if user_exists:
+            self.res_json["status_code"] = 406
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["errors"] = {"username": "该用户名已存在"}
+            return json(self.res_json)
+        # 创建用户
+        async with in_transaction() as connection:
+            user = User(username=data.username, description=data.description, can_use=data.can_use)
+            await user.set_psw(data.password)
+            await user.save()
+        # 更新用户角色
+        await user.update_roles(data.roles)
+        return json(self.res_json)
+
+
+class UserDelView(HTTPMethodView):
+    """用户删除视图"""
+
+    def __init__(self):
+        self.res_json = {
+            "status_code": 200,
+            "message": "用户删除成功"
+        }
+
+    async def post(self, request: Request):
+        # 登录状态验证
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        await hplus_menu_permission_check(current_user, request.name)
+        user_id = request.args.get("user_id")
+        if user_id:
+            request.form.update({"user_ids": [user_id]})
+        # 验证表单
+        success, data = UserDelForm.validate_sanic_form(request)
+        if not success:
+            self.res_json["status_code"] = 406
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["errors"] = "表单参数错误"
+            return json(self.res_json)
+        if current_user_id in data.user_ids:
+            self.res_json["status_code"] = 406
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["errors"] = "不能删除当前登录的用户"
+            return json(self.res_json)
+        async with in_transaction() as connection:
+            filter_q = [Q(pk=_id) for _id in data.user_ids]
+            users = await User.filter(Q(*filter_q, join_type="OR")).delete()
+        # 清空用户角色缓存
+        for user_id in data.user_ids:
+            await request.app.ctx.cache_redis.del_cache(f"user_{user_id}_roles")
+        return json(self.res_json)
 
 
 class UserPswExpiredView(HTTPMethodView):

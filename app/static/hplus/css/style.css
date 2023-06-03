@@ -2139,6 +2139,11 @@ table.dataTable thead .sorting:after {
     color: #ed5565;
 }
 
+.control-label.is-required:before {
+    content: '* ';
+    color: red;
+}
+
 .input-group-addon {
     background-color: #fff;
     border: 1px solid #E5E6E7;
