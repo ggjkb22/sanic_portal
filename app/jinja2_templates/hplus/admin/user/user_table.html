@@ -24,8 +24,8 @@
                     <div class="ibox-content">
                         <div class="btn-group-sm" id="UserTableToolbar" role="group">
                             <a class="btn btn-success" onclick="userAddFrame()"><i class="fa fa-plus"></i>新增</a>
-                            <a class="btn btn-primary"><i class="fa fa-edit"></i>修改</a>
-                            <a class="btn btn-danger"><i class="fa fa-remove"></i>删除</a>
+                            <a class="btn btn-primary" onclick="userEditForm()"><i class="fa fa-edit"></i>编辑</a>
+                            <a class="btn btn-danger" onclick="userDelConfirm()"><i class="fa fa-remove"></i>删除</a>
                             <a class="btn btn-warning"><i class="fa fa-download"></i>导出</a>
                         </div>
                         <table id="UserTable"></table>
@@ -47,20 +47,29 @@
     <script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/locale/bootstrap-table-zh-CN.min.js') }}"></script>
     <!-- 自定义js -->
     <script>
+        // 刷新当前标签页
+        function refreshTab() {
+            var a = window.parent.document.querySelector('.page-tabs-content');
+            var currentId = $(a).find('.active').attr('data-id');
+            var target = window.parent.document.querySelector('.J_iframe[data-id="' + currentId + '"]');
+            var url = $(target).attr('src');
+            $(target).attr('src', url).ready();
+        };
         // 日期处理
-        var dtHandler = function (res){
-            if (res){
+        var dtHandler = function (res) {
+            if (res) {
                 var dt = new Date(res)
                 var year = dt.getFullYear();
                 var month = dt.getMonth() + 1 < 10 ? "0" + (dt.getMonth() + 1) : datetime.getMonth() + 1;
                 var date = dt.getDate() < 10 ? "0" + dt.getDate() : dt.getDate();
-                var hour = dt.getHours()< 10 ? "0" + dt.getHours() : dt.getHours();
-                var minute = dt.getMinutes()< 10 ? "0" + dt.getMinutes() : dt.getMinutes();
-                var second = dt.getSeconds()< 10 ? "0" + dt.getSeconds() : dt.getSeconds();
-                return year + "-" + month + "-" + date+" "+hour+":"+minute+":"+second;
-            }else{
+                var hour = dt.getHours() < 10 ? "0" + dt.getHours() : dt.getHours();
+                var minute = dt.getMinutes() < 10 ? "0" + dt.getMinutes() : dt.getMinutes();
+                var second = dt.getSeconds() < 10 ? "0" + dt.getSeconds() : dt.getSeconds();
+                return year + "-" + month + "-" + date + " " + hour + ":" + minute + ":" + second;
+            } else {
                 return res
-            };
+            }
+            ;
         };
         // 初始化表格
         $('#UserTable').bootstrapTable({
@@ -69,7 +78,7 @@
             uniqueId: 'id',
             cache: false,
             // striped: true,
-            sortName: 'id', 
+            sortName: 'id',
             sortOrder: "asc",
             minimumCountColumns: 2,
             pagination: true,
@@ -80,8 +89,8 @@
             showToggle: true,
             showColumns: true,
             clickToSelect: true,
-            pageSize: 1,
-            pageList: [1, 15, 30, 50, 100, 200, 300],
+            pageSize: 15,
+            pageList: [15, 30, 50, 100, 200, 300],
             paginationPreText: "上一页",
             paginationNextText: "下一页",
             undefinedText: '-',
@@ -91,16 +100,17 @@
                 if (page.pageNumber == 1) {
                     $(".page-pre").addClass("disabled");
                     $(".page-next").removeClass("disabled");
-                }else if (page.pageNumber == page.totalPages) {
+                } else if (page.pageNumber == page.totalPages) {
                     $(".page-pre").removeClass("disabled");
                     $(".page-next").addClass("disabled");
                 } else {
                     $(".page-pre").removeClass("disabled");
                     $(".page-next").removeClass("disabled");
-                };
+                }
+                ;
             },
             onLoadError: function (res) {
-              window.parent.toastr.error("用户数据加载失败，请稍后刷新重试！")
+                window.parent.toastr.error("用户数据加载失败，请稍后刷新重试！")
             },
             columns: [{
                 checkbox: true
@@ -123,11 +133,10 @@
                 formatter: function (res) {
                     var info
                     if (res) {
-                        info = "可用"
+                        return "<span class='label-primary' style='padding: 4px;'>可用</span>"
                     } else {
-                        info = "禁用"
+                        return "<span class='label-danger' style='padding: 4px;'>禁用</span>"
                     }
-                    return "<span class='label-primary' style='padding: 4px;'>" + info + "</span>"
                 }
             }, {
                 field: 'create_datetime',
@@ -156,23 +165,92 @@
             }]
         });
         // 添加用户弹窗
-        var userAddFrame = function(){
+        var userAddFrame = function () {
             var lo = window.parent.layer.open({
                 type: 2,
                 title: "添加用户",
                 closeBtn: 1,
                 shadeClose: false,
                 shade: 0.3,
-                area: ['850px', '550px'],
-                shift: 2,
+                area: ['850px', '650px'],
                 maxmin: true,
+                //move: false,
                 content: '{{ request.url_for("admin.user_add") }}', //iframe的url，no代表不显示滚动条
-                yes: function(index){
+                yes: function (index) {
                     var iframeForm = window.parent.layer.getChildFrame('form', index);
                     iframeForm.submit();
                 }
             });
         };
-
+        // 编辑用户
+        var userEditForm = function () {
+            var select_rows = $('#UserTable').bootstrapTable("getSelections");
+            var select_rows_length = select_rows.length;
+            if (select_rows_length <= 0) {
+                parent.layer.msg("请选择一条记录")
+            } else {
+                var lo = window.parent.layer.open({
+                    type: 2,
+                    title: "编辑用户",
+                    closeBtn: 1,
+                    shadeClose: false,
+                    shade: 0.3,
+                    area: ['850px', '650px'],
+                    maxmin: true,
+                    //move: false,
+                    content: '{{ request.url_for("admin.user_admin_modify") }}?user_id=' + select_rows[0].id
+                });
+            };
+            ;
+        };
+        // 删除用户
+        var userDelConfirm = function () {
+            var select_rows = $('#UserTable').bootstrapTable("getSelections");
+            var select_rows_length = select_rows.length;
+            if (select_rows_length <= 0) {
+                parent.layer.msg("请至少选择一条记录")
+            } else {
+                var index = parent.layer.confirm("确定删除选中的" + select_rows_length + "条数据吗？", {
+                        btn: ['确定', '取消'],
+                        shade: 0.3
+                    }, function () {
+                        var user_ids = [];
+                        for (var i = 0; i < select_rows_length; i++) {
+                            user_ids.push(select_rows[i].id);
+                        }
+                        ;
+                        $.ajax({
+                            type: 'post',
+                            url: '{{ request.url_for("admin.user_del") }}',
+                            traditional: true,
+                            data: {
+                                user_ids: user_ids
+                            },
+                            success: function (res) {
+                                var code = res.status_code
+                                if (code === 200) {
+                                    refreshTab();
+                                    parent.toastr.success("用户删除成功");
+                                } else if (code === 403) {
+                                    window.parent.toastr.warning(res.message)
+                                } else if (code === 406) {
+                                    parent.layer.msg(res.errors);
+                                } else {
+                                    parent.toastr.error("未指定的错误！");
+                                }
+                                ;
+                            },
+                            error: function (xhr, status, error) {
+                                parent.toastr.error("未指定的错误！");
+                            }
+                        });
+                        parent.layer.close(index);
+                    }, function () {
+                        parent.layer.close(index);
+                    }
+                );
+            }
+            ;
+        };
     </script>
 {% endblock body_end_js %}
