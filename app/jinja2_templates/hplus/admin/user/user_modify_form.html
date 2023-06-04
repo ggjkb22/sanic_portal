@@ -9,11 +9,11 @@
 {% endblock head_css %}
 
 {% block body %}
-<body>
+<body class="gray-bg">
     <div class="row" style="padding-bottom: 20px;">
         <div class="col-sm-12">
             <div class="ibox-content">
-                <form class="form-horizontal m-t" id="UserAddForm" method="post" action="{{ request.url_for("admin.user_add") }}">
+                <form class="form-horizontal m-t" id="UserAddForm" method="post" action="{{ request.url_for('admin.user_modify') }}">
                     <div class="form-group">
                         <label class="col-sm-3 control-label is-required">用户名：</label>
                         <div class="col-sm-8">
@@ -132,20 +132,20 @@
                                 jq_dom.after(err_msg);
                             }
                         } else if (code === 403) {
-                            window.parent.toastr.warning(res.message)
+                            window.parent.toastr.warning(res.message);
+                            $(".iframeClose")[0].click();
                         } else {
+                            window.parent.layer.msg(res.message || "未指定的错误！");
                             setTimeout(function () {
                                 if (res.url != null) {
                                     window.parent.location.href = res.url;
-                                }
-                                ;
-                            }, 3000);
-                            window.parent.toastr.error(res.message || "未指定的错误！");
-                        }
-                        ;
+                                };
+                            }, 2000);
+                        };
                     },
                     error: function (xhr, status, error) {
                         window.parent.toastr.error("服务器内部错误!");
+                        $(".iframeClose")[0].click();
                     }
                 });
             };

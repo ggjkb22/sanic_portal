@@ -73,7 +73,7 @@ class CsrfValidateException(SanicException):
         if request == "GET":
             response = html(f"<script>window.parent.location.href = '{rederect_url}'</script>")
         else:
-            response = json({"status_code": 403, "message": "CsrfToken 验证失败", "url": rederect_url})
+            response = json({"status_code": 400, "message": "CsrfToken 验证失败", "url": rederect_url})
         # 生成并向session中注入csrf_token
         generate_csrf_token(request, response)
         return response

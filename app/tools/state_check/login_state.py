@@ -26,7 +26,7 @@ class LoginCheckError(SanicException):
         if request.method == "GET":
             response = html(f"<script>window.parent.location.href = '{rederect_url}'</script>")
         else:
-            response = json({"status_code": 403, "message": "当前用户未登录, 请先登录", "url": rederect_url})
+            response = json({"status_code": 400, "message": "当前用户未登录, 请先登录", "url": rederect_url})
         return response
 
 
@@ -50,7 +50,7 @@ class LogoutCheckError(SanicException):
         if request.method == "GET":
             response = html(f"<script>window.parent.location.href = '{rederect_url}'</script>")
         else:
-            response = json({"status_code": 403, "message": "用户已登录", "url": rederect_url})
+            response = json({"status_code": 400, "message": "用户已登录", "url": rederect_url})
         return response
 
 

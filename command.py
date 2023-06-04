@@ -114,6 +114,7 @@ def init_app():
         # 使用事务
         async with in_transaction() as connect:
             click.echo("正在创建初始管理员角色")
+            await Role.get_or_none()
             init_super_admin_role = await Role.get_or_create(name="初始超级管理员",
                                                              defaults={
                                                                 "name": "初始超级管理员",

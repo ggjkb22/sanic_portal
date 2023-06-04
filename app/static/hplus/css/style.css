@@ -2196,7 +2196,7 @@ table.dataTable thead .sorting:after {
 
 .tabs-container .panel-body {
     background: #fff;
-    border: 1px solid #e7eaec;
+    /* border: 1px solid #e7eaec; */
     border-radius: 2px;
     padding: 20px;
     position: relative;
@@ -7899,3 +7899,12 @@ body.skin-3 {
         font-size: 12px
     }
 }
+
+form textarea {
+    resize: none;
+}
+
+.nav.nav-tabs {
+    background-color: rgb(243, 243, 244);
+}
+
