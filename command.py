@@ -60,20 +60,22 @@ async def init_menu_permission():
             all_site_manager_permission = await MenuPermission.create(name="全站管理",
                                                                       code=f"{custom_config.CUSTOM_APP_NAME}.admin.all_site_manager")
             # 用户管理
-            user_manager_permission = await MenuPermission.create(name="用户管理",
+            user_manager_menu_permission = await MenuPermission.create(name="用户管理",
                                                                   code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_menu",
                                                                   parent=all_site_manager_permission)
+            user_manager_permission = await MenuPermission.create(name="用户管理",
+                                                                  code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_table",
+                                                                  parent=user_manager_menu_permission)
             # 用户管理及其子权限
-            user2_manager_permission = await MenuPermission.create(name="用户管理",
-                                                                   code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_table",
-                                                                   parent=user_manager_permission)
+            await MenuPermission.create(name="用户数据",code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_data",
+                                        parent=user_manager_permission)
             await MenuPermission.create(name="添加用户", code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_add",
-                                        parent=user2_manager_permission)
+                                        parent=user_manager_permission)
             await MenuPermission.create(name="删除用户", code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_del",
-                                        parent=user2_manager_permission)
+                                        parent=user_manager_permission)
             user_admin_modify_permission = await MenuPermission.create(name="修改用户",
                                                                        code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_admin_modify",
-                                                                       parent=user2_manager_permission)
+                                                                       parent=user_manager_permission)
             await MenuPermission.create(name="修改用户信息",
                                         code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_info_admin_modify",
                                         parent=user_admin_modify_permission)
@@ -83,7 +85,9 @@ async def init_menu_permission():
             # 角色管理及其子权限
             role_manager_permission = await MenuPermission.create(name="角色管理",
                                                                   code=f"{custom_config.CUSTOM_APP_NAME}.admin.role_table",
-                                                                  parent=user_manager_permission)
+                                                                  parent=user_manager_menu_permission)
+            await MenuPermission.create(name="角色数据", code=f"{custom_config.CUSTOM_APP_NAME}.admin.role_data",
+                                        parent=role_manager_permission)
             await MenuPermission.create(name="添加角色", code=f"{custom_config.CUSTOM_APP_NAME}.admin.role_add",
                                         parent=role_manager_permission)
             await MenuPermission.create(name="删除角色", code=f"{custom_config.CUSTOM_APP_NAME}.admin.role_del",
@@ -91,12 +95,12 @@ async def init_menu_permission():
             await MenuPermission.create(name="修改角色", code=f"{custom_config.CUSTOM_APP_NAME}.admin.role_modify",
                                         parent=role_manager_permission)
             # 系统设置及其子权限
-            system_settings_permission = await MenuPermission.create(name="系统配置",
+            system_settings_menu_permission = await MenuPermission.create(name="系统配置",
                                                                      code=f"{custom_config.CUSTOM_APP_NAME}.admin.system_menu",
                                                                      parent=all_site_manager_permission)
             await MenuPermission.create(name="认证配置",
                                         code=f"{custom_config.CUSTOM_APP_NAME}.admin.system_auth_modify",
-                                        parent=system_settings_permission)
+                                        parent=system_settings_menu_permission)
     except IntegrityError as e:
         click.echo("初始化权限失败，已有需初始化的权限存在")
 
@@ -117,7 +121,6 @@ def init_app():
             await Role.get_or_none()
             init_super_admin_role = await Role.get_or_create(name="初始超级管理员",
                                                              defaults={
-                                                                "name": "初始超级管理员",
                                                                 "description": "init-app初始化时创建的超级管理员"
                                                              })
             if init_super_admin_role[1]:

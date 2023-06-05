@@ -45,7 +45,7 @@ class UsersDataView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        # await hplus_menu_permission_check(current_user, request.name)
+        await hplus_menu_permission_check(current_user, request.name)
         offset, limit, order, sort = get_pagination_args(request)
         values = ["id", "username", "description", "can_use", "psw_last_modified_datetime",
                   "last_login_ip", "last_login_dt", "create_datetime", "info_last_modified_datetime"]

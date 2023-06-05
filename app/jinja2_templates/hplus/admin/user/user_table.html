@@ -151,8 +151,12 @@
                     $("button.btn.btn-default[name='refresh']").before("<button id='customSearch' class='btn btn-default' type='button' title='高级检索' onclick='toggleDom(\"#customSearchDiv\")'><i class='glyphicon glyphicon-search icon-search'></i></button>");
                 };
             },
-            onLoadError: function (res) {
-                window.parent.toastr.error("用户数据加载失败，请稍后刷新重试！")
+            onLoadError: function (status, res) {
+                if (res.responseText.indexOf("权限不足") != -1) {
+                    window.parent.toastr.warning("当前用户权限不足！");
+                }else {
+                    window.parent.toastr.error("用户数据加载失败，请稍后刷新重试！");
+                };
             },
             columns: [{
                 checkbox: true
