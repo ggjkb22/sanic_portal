@@ -2,108 +2,70 @@
 {% block title %}认证配置修改{% endblock title %}
 
 {% block head_css %}
-<link href="{{ request.url_for('static', filename='hplus/css/bootstrap.min.css') }}" rel="stylesheet">
-<link href="{{ request.url_for('static', filename='hplus/css/font-awesome.css') }}" rel="stylesheet">
-<link href="{{ request.url_for('static', filename='hplus/chosen_v1.8.7/chosen.min.css') }}" rel="stylesheet">
-<link href="{{ request.url_for('static', filename='hplus/css/style.css ') }}" rel="stylesheet">
+    <link href="{{ request.url_for('static', filename='hplus/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ request.url_for('static', filename='hplus/css/font-awesome.css') }}" rel="stylesheet">
+    <link href="{{ request.url_for('static', filename='hplus/css/style.css ') }}" rel="stylesheet">
 {% endblock head_css %}
 
 {% block body %}
-<body class="gray-bg">
+    <body>
     <div class="row" style="padding-bottom: 20px;">
         <div class="col-sm-12">
             <div class="ibox-content">
-                <form class="form-horizontal m-t" id="UserAddForm" method="post" action="{{ request.url_for('admin.user_modify') }}">
+                <form id="UserPswModifyForm" class="form-horizontal m-t" role="form" method="post"
+                      action="{{ request.url_for('admin.user_psw_modify') }}">
                     <div class="form-group">
-                        <label class="col-sm-3 control-label is-required">用户名：</label>
+                        <label class="col-sm-3 control-label is-required">用户ID：</label>
                         <div class="col-sm-8">
-					        <input id="username" type="text" name="username"  class="form-control" placeholder="用户名"  maxlength="20" required />
+                            <p class="form-control-static">{{ user.pk }}</p>
                         </div>
                     </div>
                     <div class="form-group">
-                        <label class="col-sm-3 control-label is-required">密码：</label>
+                        <label class="col-sm-3 control-label is-required">用户名：</label>
                         <div class="col-sm-8">
-        					<input id="password" type="password" name="password" class="form-control" placeholder="密码" required minlength="{{ min_psw }}" maxlength="{{ max_psw }}" />
+                            <p class="form-control-static">{{ user.username }}</p>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label is-required">旧密码：</label>
+                        <div class="col-sm-8">
+                            <input type="password" name="old_password" class="form-control" placeholder="旧密码"
+                                   required maxlength="16">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label is-required">新密码：</label>
+                        <div class="col-sm-8">
+                            <input type="password" name="new_password" class="form-control" placeholder="新密码"
+                                   required minlength="{{ min_psw }}" maxlength="{{ max_psw }}">
                         </div>
                     </div>
                     <div class="form-group">
                         <label class="col-sm-3 control-label is-required">确认密码：</label>
                         <div class="col-sm-8">
-                            <input id="confirm_password" type="password" name="confirm_password" class="form-control" placeholder="确认密码" required minlength="{{ min_psw }}" maxlength="{{ max_psw }}">
+                            <input type="password" name="confirm_new_password" class="form-control"
+                                   placeholder="确认密码" required minlength="{{ min_psw }}" maxlength="{{ max_psw }}">
                         </div>
                     </div>
-                    <div class="form-group">
-                        <label class="col-sm-3 control-label">描述：</label>
-                        <div class="col-sm-8">
-                            <textarea id="description" name="description" class="form-control" placeholder="描述" rows=2></textarea>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label class="col-sm-3 control-label is-required">是否可用：</label>
-                        <div class="col-sm-8">
-                            <select id="can_use" class="form-control m-b" name="can_use" required>
-                                <option value="1" selected>是</option>
-                                <option value="0" >否</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label class="col-sm-3 control-label">角色：</label>
-                        <div class="col-sm-8">
-                            <select id="roles" data-placeholder="选择角色(支持模糊检索)" class="chosen-select form-control m-b" name="roles" multiple>
-                                {% for role in roles %}
-                                <option value="{{ role['id'] }}">{{ role['name'] }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <div class="col-sm-8 col-sm-offset-3">
-                            <button class="btn btn-primary" type="submit" style="margin-right: 10px;">提交</button>
-                            <button id="iframeClose" class="btn btn-default" type="button">关闭</button>
-                        </div>
+                    <div class="col-sm-8 col-sm-offset-3">
+                        <button type="submit" class="btn btn-primary block m-b">确认修改</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
-</body>
+    </body>
 {% endblock body %}
 
 {% block body_end_js %}
-<!-- 全局js -->
-<script src="{{ request.url_for('static', filename='hplus/js/jquery.min.js') }}"></script>
-<script src="{{ request.url_for('static', filename='hplus/js/bootstrap.min.js') }}"></script>
-<script src="{{ request.url_for('static', filename='hplus/chosen_v1.8.7/chosen.jquery.min.js') }}"></script>
+    <!-- 全局js -->
+    <script src="{{ request.url_for('static', filename='hplus/js/jquery.min.js') }}"></script>
+    <script src="{{ request.url_for('static', filename='hplus/js/bootstrap.min.js') }}"></script>
 
-<!-- 自定义js -->
-<script>
-    function refreshTab() {
-        var a = window.parent.document.querySelector('.page-tabs-content');
-        var currentId = $(a).find('.active').attr('data-id');
-        var target = window.parent.document.querySelector('.J_iframe[data-id="' + currentId + '"]');
-        var url = $(target).attr('src');
-        $(target).attr('src', url).ready();
-    };
-    $().ready(function () {
-        // 渲染chosen
-        $("#roles").chosen({
-            allow_single_deselect: true,
-            disable_search_threshold: 0,
-            enable_split_word_search: true,
-            no_results_text: "未找到结果",
-            search_contains: true,
-            single_backstroke_delete: true,
-            max_shown_results: 100,
-        });
-        // 关闭用户添加的iframe
-        $("#iframeClose").click(function (){
-            var index = parent.parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
-            parent.layer.close(index);
-        });
-        // 表单验证
-        var icon = "<i class='fa fa-times-circle'></i> ";
-        $("#UserAddForm").submit(function (e) {
+    <!-- 自定义js -->
+
+    <script>
+        $("#UserPswModifyForm").submit(function (e) {
             e.preventDefault();
             $(".help-block.m-b-none.auth-settings").remove();
             $("div.form-group").removeClass("has-error");
@@ -121,7 +83,6 @@
                         var code = res.status_code;
                         if (code === 200) {
                             parent.toastr.success(res.message);
-                            refreshTab();
                             var index = parent.parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
                             parent.layer.close(index); //再执行关闭
                         } else if (code === 406) {
@@ -150,6 +111,5 @@
                 });
             };
         });
-    });
-</script>
+    </script>
 {% endblock body_end_js %}

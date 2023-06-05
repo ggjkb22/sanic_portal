@@ -3,17 +3,17 @@
 {% block title %}内容管理系统后台{% endblock title %}
 
 {% block head_css %}
-<link href="{{ request.url_for('static', filename='hplus/css/bootstrap.min.css') }}" rel="stylesheet">
-<link href="{{ request.url_for('static', filename='hplus/css/font-awesome.css') }}" rel="stylesheet">
-<link href="{{ request.url_for('static', filename='hplus/css/animate.css') }}" rel="stylesheet">
-<link href="{{ request.url_for('static', filename='hplus/css/style.css ') }}" rel="stylesheet">
-<link href="{{ request.url_for('static', filename='hplus/css/jquery.contextMenu.min.css ') }}" rel="stylesheet"/>
-<link href="{{ request.url_for('static', filename='hplus/css/plugins/toastr/toastr.min.css ') }}" rel="stylesheet">
+    <link href="{{ request.url_for('static', filename='hplus/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ request.url_for('static', filename='hplus/css/font-awesome.css') }}" rel="stylesheet">
+    <link href="{{ request.url_for('static', filename='hplus/css/animate.css') }}" rel="stylesheet">
+    <link href="{{ request.url_for('static', filename='hplus/css/style.css ') }}" rel="stylesheet">
+    <link href="{{ request.url_for('static', filename='hplus/css/jquery.contextMenu.min.css ') }}" rel="stylesheet"/>
+    <link href="{{ request.url_for('static', filename='hplus/css/plugins/toastr/toastr.min.css ') }}" rel="stylesheet">
 {% endblock head_css %}
 
 {% block body %}
-{% set index_home = "/asdas" %}
-<body class="fixed-sidebar full-height-layout gray-bg" style="overflow: hidden;">
+    {% set index_home = "/asdas" %}
+    <body class="fixed-sidebar full-height-layout gray-bg" style="overflow: hidden;">
     <div id="wrapper">
         <!--左侧导航开始-->
         <nav class="navbar-default navbar-static-side" role="navigation">
@@ -25,19 +25,19 @@
                             <a data-toggle="dropdown" class="dropdown-toggle" href="#">
                                 <span class="clear">
                                     <span class="block m-t-xs"><strong class="font-bold">欢迎回来</strong></span>
-                                    <span class="text-muted text-xs block">超级管理员<b class="caret"></b></span>
+                                    <span class="text-muted text-xs block">{{ user.username }}<b
+                                            class="caret"></b></span>
                                 </span>
                             </a>
                             <ul class="dropdown-menu animated fadeInRight m-t-xs">
-                                <li><a class="J_menuItem" href="profile.html">个人资料</a></li>
-                                <li><a class="J_menuItem" href="contacts.html">联系我们</a></li>
+                                <li><a id="userPswModifyA" href="javascript:;">修改密码</a></li>
                                 <li class="divider"></li>
                                 <li><a href="{{ request.url_for('auth.logout') }}">安全退出</a></li>
                             </ul>
                         </div>
                     </li>
                     <li>
-                        <a class="J_menuItem" href="{{ index_home }}" >
+                        <a class="J_menuItem" href="{{ index_home }}">
                             <i class="fa fa-home"></i>
                             <span class="nav-label">主页</span>
                         </a>
@@ -68,7 +68,8 @@
                         </a>
                         <ul class="nav nav-second-level">
                             <li>
-                                <a class="J_menuItem" href="{{ request.url_for('admin.system_auth_modify') }}">认证配置</a>
+                                <a class="J_menuItem"
+                                   href="{{ request.url_for('admin.system_auth_modify') }}">认证配置</a>
                             </li>
                         </ul>
                     </li>
@@ -81,19 +82,21 @@
             <div class="row border-bottom">
                 <nav class="navbar navbar-static-top" role="navigation" style="margin-bottom: 0;">
                     <div class="navbar-header">
-                        <a class="navbar-minimalize minimalize-styl-2 btn btn-primary" href="#" title="隐藏/显示左侧菜单"><i class="fa fa-bars"></i> </a>
+                        <a class="navbar-minimalize minimalize-styl-2 btn btn-primary" href="#"
+                           title="隐藏/显示左侧菜单"><i class="fa fa-bars"></i> </a>
                         <strong style="float: left; margin: 13px 5px 5px 20px; font-size: 22px; color: inherit;">内容管理系统</strong>
                     </div>
                     <ul class="nav navbar-top-links navbar-right">
                         <li class="dropdown">
-                            <a class="dropdown-toggle count-info" data-toggle="dropdown" href="#"> <i class="fa fa-envelope"></i> <span class="label label-warning">16</span> </a>
+                            <a class="dropdown-toggle count-info" data-toggle="dropdown" href="#"> <i
+                                    class="fa fa-envelope"></i> <span class="label label-warning">16</span> </a>
                             <ul class="dropdown-menu dropdown-messages">
                                 <li class="m-t-xs">
                                     <div class="dropdown-messages-box">
                                         <div class="media-body">
                                             <small class="pull-right">46小时前</small>
                                             <strong>小四：</strong> 这个在日本投降书上签字的军官，建国后一定是个不小的干部吧？
-                                            <br />
+                                            <br/>
                                             <small class="text-muted">3天前 2014.11.8</small>
                                         </div>
                                     </div>
@@ -104,7 +107,7 @@
                                         <div class="media-body">
                                             <small class="pull-right text-navy">25小时前</small>
                                             <strong>国民岳父：</strong> 如何看待“男子不满自己爱犬被称为狗，刺伤路人”？——这人比犬还凶
-                                            <br />
+                                            <br/>
                                             <small class="text-muted">昨天</small>
                                         </div>
                                     </div>
@@ -112,13 +115,15 @@
                                 <li class="divider"></li>
                                 <li>
                                     <div class="text-center link-block">
-                                        <a class="J_menuItem" href="mailbox.html"> <i class="fa fa-envelope"></i> <strong> 查看所有消息</strong> </a>
+                                        <a class="J_menuItem" href="mailbox.html"> <i class="fa fa-envelope"></i>
+                                            <strong> 查看所有消息</strong> </a>
                                     </div>
                                 </li>
                             </ul>
                         </li>
                         <li class="dropdown">
-                            <a class="dropdown-toggle count-info" data-toggle="dropdown" href="#"> <i class="fa fa-bell"></i> <span class="label label-primary">8</span> </a>
+                            <a class="dropdown-toggle count-info" data-toggle="dropdown" href="#"> <i
+                                    class="fa fa-bell"></i> <span class="label label-primary">8</span> </a>
                             <ul class="dropdown-menu dropdown-alerts">
                                 <li>
                                     <a href="mailbox.html">
@@ -173,7 +178,8 @@
                 <a href="#" class="roll-nav roll-right tabReload"><i class="fa fa-refresh"></i> 刷新</a>
             </div>
             <div class="row J_mainContent" id="content-main">
-                <iframe class="J_iframe" name="iframe0" width="100%" height="100%" src="{{ index_home }}" frameborder="0" data-id="index_v1.html" seamless></iframe>
+                <iframe class="J_iframe" name="iframe0" width="100%" height="100%" src="{{ index_home }}"
+                        frameborder="0" data-id="index_v1.html" seamless></iframe>
             </div>
             <div class="footer">
                 <div class="pull-right">CopyRight&copy; 2023 <a href="javascript:;">Modify By Qian</a></div>
@@ -194,7 +200,8 @@
 
                                 <div class="switch">
                                     <div class="onoffswitch">
-                                        <input type="checkbox" name="boxedlayout" class="onoffswitch-checkbox" id="boxedlayout" />
+                                        <input type="checkbox" name="boxedlayout" class="onoffswitch-checkbox"
+                                               id="boxedlayout"/>
                                         <label class="onoffswitch-label" for="boxedlayout">
                                             <span class="onoffswitch-inner"></span>
                                             <span class="onoffswitch-switch"></span>
@@ -231,42 +238,68 @@
         </div>
         <!--右侧边栏结束-->
     </div>
-</body>
+    </body>
 {% endblock body %}
 
 {% block body_end_js %}
-<!-- 全局js -->
-<script src="{{ request.url_for('static', filename='hplus/js/jquery.min.js') }}"></script>
-<script src="{{ request.url_for('static', filename='hplus/js/bootstrap.min.js') }}"></script>
-<script src="{{ request.url_for('static', filename='hplus/js/plugins/metisMenu/jquery.metisMenu.js') }}"></script>
-<script src="{{ request.url_for('static', filename='hplus/js/plugins/slimscroll/jquery.slimscroll.min.js') }}"></script>
-<script src="{{ request.url_for('static', filename='hplus/js/plugins/contextMenu/jquery.contextMenu.min.js') }}"></script>
-<script src="{{ request.url_for('static', filename='hplus/js/plugins/layer/layer.min.js') }}"></script>
+    <!-- 全局js -->
+    <script src="{{ request.url_for('static', filename='hplus/js/jquery.min.js') }}"></script>
+    <script src="{{ request.url_for('static', filename='hplus/js/bootstrap.min.js') }}"></script>
+    <script src="{{ request.url_for('static', filename='hplus/js/plugins/metisMenu/jquery.metisMenu.js') }}"></script>
+    <script src="{{ request.url_for('static', filename='hplus/js/plugins/slimscroll/jquery.slimscroll.min.js') }}"></script>
+    <script src="{{ request.url_for('static', filename='hplus/js/plugins/contextMenu/jquery.contextMenu.min.js') }}"></script>
+    <script src="{{ request.url_for('static', filename='hplus/js/plugins/layer/layer.min.js') }}"></script>
 
-<!-- 自定义js -->
-<script src="{{ request.url_for('static', filename='hplus/js/hplus.js') }}"></script>
-<script type="text/javascript" src="{{ request.url_for('static', filename='hplus/js/contabs.js') }}"></script>
+    <!-- 自定义js -->
+    <script src="{{ request.url_for('static', filename='hplus/js/hplus.js') }}"></script>
+    <script type="text/javascript" src="{{ request.url_for('static', filename='hplus/js/contabs.js') }}"></script>
 
-<!-- 第三方插件 -->
-<script src="{{ request.url_for('static', filename='hplus/js/plugins/pace/pace.min.js') }}"></script>
-<script src="{{ request.url_for('static', filename='hplus/js/plugins/toastr/toastr.min.js ') }}"></script>
-<script type="text/javascript">
-    toastr.options = {
-      "closeButton": true,
-      "debug": false,
-      // "newestOnTop": false,
-      "progressBar": true,
-      "positionClass": "toast-top-center", // 提示框位置，这里填类名
-      "preventDuplicates": true,
-      // "onclick": null,
-      "showDuration": "300",              // 提示框渐显所用时间
-      "hideDuration": "300",              // 提示框隐藏渐隐时间
-      "timeOut": "2000",                  // 提示框持续时间
-      // "extendedTimeOut": "1000",
-      // "showEasing": "swing",
-      // "hideEasing": "linear",
-      // "showMethod": "fadeIn",
-      // "hideMethod": "fadeOut"
-    };
-</script>
+    <!-- 第三方插件 -->
+    <script src="{{ request.url_for('static', filename='hplus/js/plugins/pace/pace.min.js') }}"></script>
+    <script src="{{ request.url_for('static', filename='hplus/js/plugins/toastr/toastr.min.js ') }}"></script>
+    <script type="text/javascript">
+        toastr.options = {
+            "closeButton": true,
+            "debug": false,
+            // "newestOnTop": false,
+            "progressBar": true,
+            "positionClass": "toast-top-center", // 提示框位置，这里填类名
+            "preventDuplicates": true,
+            // "onclick": null,
+            "showDuration": "300",              // 提示框渐显所用时间
+            "hideDuration": "300",              // 提示框隐藏渐隐时间
+            "timeOut": "2000",                  // 提示框持续时间
+            // "extendedTimeOut": "1000",
+            // "showEasing": "swing",
+            // "hideEasing": "linear",
+            // "showMethod": "fadeIn",
+            // "hideMethod": "fadeOut"
+        };
+        var userAddFrame = function () {
+            var lo = window.parent.layer.open({
+                type: 2,
+                title: "添加用户",
+                closeBtn: 1,
+                shadeClose: false,
+                shade: 0.3,
+                area: ['850px', '650px'],
+                maxmin: true,
+                //move: false,
+                content: '{{ request.url_for("admin.user_add") }}'
+            });
+        };
+        $("#userPswModifyA").click(function () {
+            var lo = layer.open({
+                type: 2,
+                title: "修改当前用户密码",
+                closeBtn: 1,
+                shadeClose: false,
+                shade: 0.3,
+                area: ['850px', '400px'],
+                maxmin: true,
+                //move: false,
+                content: '{{ request.url_for("admin.user_modify") }}'
+            });
+        });
+    </script>
 {% endblock body_end_js %}

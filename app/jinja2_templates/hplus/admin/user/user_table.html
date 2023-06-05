@@ -20,6 +20,36 @@
     <div class="wrapper wrapper-content fadeInRight">
         <div class="row">
             <div class="col-sm-12">
+                <div class="ibox" id="customSearchDiv" style="display: none; margin-bottom: 8px;">
+                    <div class="ibox-content">
+                        <form role="form" class="form-inline" id="customSearchForm">
+                            <div class="form-group inline-form">
+                                <div class="input-group-btn btn-inline">
+                                    <button data-toggle="dropdown" class="btn btn-white dropdown-toggle" type="button" id="keywordSearchButton" field="all_field">全文检索<span class="caret"></span></button>
+                                    <ul class="dropdown-menu search-menu">
+                                        <li><a href="javascript:;" onclick="changeDropMenuButton('#keywordSearchButton', 'id', '用户ID')">用户ID</a></li>
+                                        <li><a href="javascript:;" onclick="changeDropMenuButton('#keywordSearchButton', 'username', '用户名')">用户名</a></li>
+                                        <li><a href="javascript:;" onclick="changeDropMenuButton('#keywordSearchButton', 'last_login_ip', '最后登录IP')">最后登录IP</a></li>
+                                        <li><a href="javascript:;" onclick="changeDropMenuButton('#keywordSearchButton', 'all_field', '全文检索')">全文检索</a></li>
+                                    </ul>
+                                </div>
+                                <label for="keywordSearch" class="sr-only">关键词</label>
+                                <input type="text" placeholder="请输入关键词" id="keywordSearchInput" class="form-control">
+                            </div>
+                            <div class="form-group inline-form">
+                                <label for="canUseSearch" class="control-label inline-form-label">是否可用：</label>
+                                <select id="canUseSearch" class="form-control" name="canUseSearch" required>
+                                    <option selected>所有</option>
+                                    <option value="1">可用</option>
+                                    <option value="0">禁用</option>
+                                </select>
+                            </div>
+
+                            <a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()"><i class="fa fa-search"></i>&nbsp;搜索</a>
+                            <a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;重置</a>
+                        </form>
+                    </div>
+                </div>
                 <div class="ibox ">
                     <div class="ibox-content">
                         <div class="btn-group-sm" id="UserTableToolbar" role="group">
@@ -47,6 +77,15 @@
     <script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/locale/bootstrap-table-zh-CN.min.js') }}"></script>
     <!-- 自定义js -->
     <script>
+        // toggle元素
+        function toggleDom(jqStr) {
+            $(jqStr).toggle();
+        };
+        // 修改dropMenu
+        function changeDropMenuButton(jqStr, field, textStr) {
+            $(jqStr).attr("field", field);
+            $(jqStr).html(textStr + "<span class='caret'></span>");
+        };
         // 刷新当前标签页
         function refreshTab() {
             var a = window.parent.document.querySelector('.page-tabs-content');
@@ -60,7 +99,7 @@
             if (res) {
                 var dt = new Date(res)
                 var year = dt.getFullYear();
-                var month = dt.getMonth() + 1 < 10 ? "0" + (dt.getMonth() + 1) : datetime.getMonth() + 1;
+                var month = dt.getMonth() + 1 < 10 ? "0" + (dt.getMonth() + 1) : dt.getMonth() + 1;
                 var date = dt.getDate() < 10 ? "0" + dt.getDate() : dt.getDate();
                 var hour = dt.getHours() < 10 ? "0" + dt.getHours() : dt.getHours();
                 var minute = dt.getMinutes() < 10 ? "0" + dt.getMinutes() : dt.getMinutes();
@@ -68,8 +107,7 @@
                 return year + "-" + month + "-" + date + " " + hour + ":" + minute + ":" + second;
             } else {
                 return res
-            }
-            ;
+            };
         };
         // 初始化表格
         $('#UserTable').bootstrapTable({
@@ -94,8 +132,9 @@
             paginationPreText: "上一页",
             paginationNextText: "下一页",
             undefinedText: '-',
-            theadClasses: "thead-dark",
+            // theadClasses: "thead-dark",
             onLoadSuccess: function (data) {
+                // 对上下页进行限制
                 var page = $("#UserTable").bootstrapTable("getOptions");
                 if (page.pageNumber == 1) {
                     $(".page-pre").addClass("disabled");
@@ -106,8 +145,11 @@
                 } else {
                     $(".page-pre").removeClass("disabled");
                     $(".page-next").removeClass("disabled");
-                }
-                ;
+                };
+                // 添加搜索按钮
+                if ($("#customSearch").length === 0) {
+                    $("button.btn.btn-default[name='refresh']").before("<button id='customSearch' class='btn btn-default' type='button' title='高级检索' onclick='toggleDom(\"#customSearchDiv\")'><i class='glyphicon glyphicon-search icon-search'></i></button>");
+                };
             },
             onLoadError: function (res) {
                 window.parent.toastr.error("用户数据加载失败，请稍后刷新重试！")
@@ -117,19 +159,23 @@
             }, {
                 field: 'id',
                 title: '用户ID',
-                align: 'center'
+                align: 'center',
+                sortable: true
             }, {
                 field: 'username',
                 title: '用户名',
-                align: 'center'
+                align: 'center',
+                sortable: true
             }, {
                 field: 'description',
                 title: '描述',
-                align: 'center'
+                align: 'center',
+                sortable: true
             }, {
                 field: 'can_use',
                 title: '是否可用',
                 align: 'center',
+                sortable: true,
                 formatter: function (res) {
                     var info
                     if (res) {
@@ -142,25 +188,30 @@
                 field: 'create_datetime',
                 title: '创建日期',
                 align: 'center',
+                sortable: true,
                 formatter: dtHandler
             }, {
                 field: 'psw_last_modified_datetime',
                 title: '密码最后修改日期',
                 align: 'center',
+                sortable: true,
                 formatter: dtHandler
             }, {
                 field: 'info_last_modified_datetime',
                 title: '信息最后修改日期',
                 align: 'center',
+                sortable: true,
                 formatter: dtHandler
             }, {
                 field: 'last_login_ip',
                 title: '最后登录IP',
-                align: 'center'
+                align: 'center',
+                sortable: true,
             }, {
                 field: 'last_login_dt',
                 title: '最后登录日期',
                 align: 'center',
+                sortable: true,
                 formatter: dtHandler
             }]
         });

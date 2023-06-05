@@ -38,15 +38,15 @@
                                 <div class="form-group">
                                     <label class="col-sm-3 control-label">描述：</label>
                                     <div class="col-sm-8">
-                                        <textarea id="description" name="description" class="form-control" placeholder="描述" rows=2>{{ user.description }}</textarea>
+                                        <textarea id="description" name="description" class="form-control" placeholder="描述" rows=2>{{ user.description | default('', boolean=True) }}</textarea>
                                     </div>
                                 </div>
                                 <div class="form-group">
                                     <label class="col-sm-3 control-label is-required">是否可用：</label>
                                     <div class="col-sm-8">
                                         <select id="can_use" class="form-control m-b" name="can_use" required>
-                                            <option value="1" {% if user.can_use %}selected{% endif %}>是</option>
-                                            <option value="0" {% if not user.can_use %}selected{% endif %}>否</option>
+                                            <option value="1" {% if user.can_use %}selected{% endif %}>可用</option>
+                                            <option value="0" {% if not user.can_use %}selected{% endif %}>禁用</option>
                                         </select>
                                     </div>
                                 </div>
@@ -196,7 +196,41 @@
                 confirm_password_input.closest("div.form-group").addClass("has-error");
                 confirm_password_input.after(err_msg);
             } else {
-
+                $.ajax({
+                    type: $(this).attr('method'),
+                    url: $(this).attr('action'),
+                    data: $(this).serialize(),
+                    success: function (res) {
+                        var code = res.status_code;
+                        if (code === 200) {
+                            parent.toastr.success(res.message);
+                            refreshTab();
+                            var index = parent.parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+                            parent.layer.close(index); //再执行关闭
+                        } else if (code === 406) {
+                            for (var key in res.errors) {
+                                var err_msg = '<span class="help-block m-b-none auth-settings" style="text-align: left; float: left; color: red;"><i class="fa fa-times-circle"></i>' + "&nbsp;" + res.errors[key] + '</span>';
+                                var jq_dom = $("[name=" + key + "]");
+                                jq_dom.closest("div.form-group").addClass("has-error");
+                                jq_dom.after(err_msg);
+                            }
+                        } else if (code === 403) {
+                            window.parent.toastr.warning(res.message);
+                            $(".iframeClose")[0].click();
+                        } else {
+                            window.parent.layer.msg(res.message || "未指定的错误！");
+                            setTimeout(function () {
+                                if (res.url != null) {
+                                    window.parent.location.href = res.url;
+                                };
+                            }, 2000);
+                        };
+                    },
+                    error: function (xhr, status, error) {
+                        window.parent.toastr.error("服务器内部错误!");
+                        $(".iframeClose")[0].click();
+                    }
+                });
             };
         });
     });

@@ -16,10 +16,10 @@ from app.orm.models.auth.role import Role
 from app.verify.form.admin import *
 from app.tools.state_check.menu_permission_check import hplus_menu_permission_check
 from app.tools.state_check.login_state import login_check
+from app.tools.pagination import get_pagination_args
 
 __all__ = ("UserPswExpiredView", "UserTableView", "UsersDataView", "UserAddView", "UserDelView", "UserModifyView",
-           "UserInfoModifyView", "UserPswModifyView", "UserAdminModifyView", "UserInfoAdminModifyView",
-           "UserPswAdminModifyView")
+           "UserPswModifyView", "UserAdminModifyView", "UserInfoAdminModifyView","UserPswAdminModifyView")
 
 
 class UserTableView(HTTPMethodView):
@@ -46,18 +46,12 @@ class UsersDataView(HTTPMethodView):
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
         # await hplus_menu_permission_check(current_user, request.name)
-        offset: str = request.args.get("offset")
-        offset: int = int(offset) if offset.isdigit() and int(offset) >= 0 else 0
-        limit: str = request.args.get("limit")
-        limit: int = int(limit) if limit.isdigit() and int(limit) > 0 else 15
-        order = "" if request.args.get("order") == "asc" else "-"
-        sort = request.args.get("sort")
+        offset, limit, order, sort = get_pagination_args(request)
         values = ["id", "username", "description", "can_use", "psw_last_modified_datetime",
                   "last_login_ip", "last_login_dt", "create_datetime", "info_last_modified_datetime"]
-        try:
-            users = await User.all().offset(offset).limit(limit).order_by(f"{order}{sort}").values(*values)
-        except FieldError:
-            users = await User.all().offset(offset).limit(limit).values(*values)
+        if sort not in values:
+            sort = "id"
+        users = await User.all().offset(offset).limit(limit).order_by(f"{order}{sort}").values(*values)
         user_total = await User.all().count()
         res_json = {
             "rows": users,
@@ -149,38 +143,38 @@ class UserModifyView(HTTPMethodView):
         return await jinja2_async_render("hplus/admin/user/user_modify_form.html", temp_ctx)
 
 
-class UserInfoModifyView(HTTPMethodView):
-    """用户信息修改视图(用户自身使用)"""
-
-    def __init__(self):
-        self.res_json = {
-            "status_code": 200,
-            "message": "个人信息修改成功"
-        }
-
-    async def post(self, request: Request):
-        # 登录状态验证
-        current_user_id = await login_check(request)
-        # 表单验证
-        success, data = UserInfoModifyForm.validate_sanic_form(request)
-        if not success:
-            self.res_json["status_code"] = 406
-            self.res_json["message"] = "表单验证失败"
-            self.res_json["errors"] = data
-            return json(self.res_json)
-        # 用户是否存在
-        user = await User.get_or_none(pk=current_user_id)
-        if user is None:
-            self.res_json["status_code"] = 406
-            self.res_json["message"] = "表单验证失败"
-            self.res_json["errors"] = {"user_id": "该用户不存在"}
-            return json(self.res_json)
-        # 修改信息与信息最后更改时间
-        async with in_transaction() as connection:
-            await user.update_from_dict(data.dict())
-            user.info_last_modified_datetime = datetime.now()
-            await user.save()
-        return json(self.res_json)
+# class UserInfoModifyView(HTTPMethodView):
+#     """用户信息修改视图(用户自身使用)"""
+#
+#     def __init__(self):
+#         self.res_json = {
+#             "status_code": 200,
+#             "message": "个人信息修改成功"
+#         }
+#
+#     async def post(self, request: Request):
+#         # 登录状态验证
+#         current_user_id = await login_check(request)
+#         # 表单验证
+#         success, data = UserInfoModifyForm.validate_sanic_form(request)
+#         if not success:
+#             self.res_json["status_code"] = 406
+#             self.res_json["message"] = "表单验证失败"
+#             self.res_json["errors"] = data
+#             return json(self.res_json)
+#         # 用户是否存在
+#         user = await User.get_or_none(pk=current_user_id)
+#         if user is None:
+#             self.res_json["status_code"] = 406
+#             self.res_json["message"] = "表单验证失败"
+#             self.res_json["errors"] = {"user_id": "该用户不存在"}
+#             return json(self.res_json)
+#         # 修改信息与信息最后更改时间
+#         async with in_transaction() as connection:
+#             await user.update_from_dict(data.dict())
+#             user.info_last_modified_datetime = datetime.now()
+#             await user.save()
+#         return json(self.res_json)
 
 
 class UserPswModifyView(HTTPMethodView):
@@ -189,7 +183,7 @@ class UserPswModifyView(HTTPMethodView):
     def __init__(self):
         self.res_json = {
             "status_code": 200,
-            "message": "密码修改成功"
+            "message": "当前用户密码修改成功"
         }
 
     async def post(self, request: Request):
