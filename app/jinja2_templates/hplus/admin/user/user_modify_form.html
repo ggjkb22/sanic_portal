@@ -67,10 +67,10 @@
     <script>
         $("#UserPswModifyForm").submit(function (e) {
             e.preventDefault();
-            $(".help-block.m-b-none.auth-settings").remove();
+            $("span.help-block.m-b-none").remove();
             $("div.form-group").removeClass("has-error");
-            var confirm_password_input = $("[name='confirm_password']");
-            if (confirm_password_input.val() !== $("[name='password']").val()){
+            var confirm_password_input = $("[name='confirm_new_password']");
+            if (confirm_password_input.val() !== $("[name='new_password']").val()){
                 var err_msg = '<span class="help-block m-b-none psw-expired" style="text-align: left; float: left; color: red;"><i class="fa fa-times-circle"></i>' + "&nbsp;" + "两次输入的密码不一致" + '</span>';
                 confirm_password_input.closest("div.form-group").addClass("has-error");
                 confirm_password_input.after(err_msg);

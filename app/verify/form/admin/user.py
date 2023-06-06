@@ -3,9 +3,9 @@
 # Desc:   后台用户表单验证
 
 import re
-from typing import Set, Tuple, Optional, Set
+from typing import Tuple, Optional, Set
 from pydantic import Field, conint, validator
-from app.verify.form.base import SanicFormBaseModel
+from app.verify import SanicVerifyBaseModel
 from app.orm.models.system import SystemSetting
 
 __all__ = ["UserAddForm", "UserDelForm", "UserInfoModifyForm", "UserInfoAdminModifyForm", "UserPswModifyForm",
@@ -43,7 +43,7 @@ def validate_password_strength(psw: str):
     return psw
 
 
-class UserAddForm(SanicFormBaseModel):
+class UserAddForm(SanicVerifyBaseModel):
     """用户添加表单"""
     username: str = Field(default=..., min_length=3, max_length=20, description="用户名")
     password: str = Field(default=..., description="密码")
@@ -56,17 +56,17 @@ class UserAddForm(SanicFormBaseModel):
     _validate_password_strength = validator("password", allow_reuse=True)(validate_password_strength)
 
 
-class UserDelForm(SanicFormBaseModel):
+class UserDelForm(SanicVerifyBaseModel):
     """用户删除表单"""
     user_ids: Set[conint(gt=0)] = Field(default=..., description="所选的用户ID")
 
 
-class UserInfoModifyForm(SanicFormBaseModel):
+class UserInfoModifyForm(SanicVerifyBaseModel):
     """用户信息修改表单(用户自身使用)"""
     description: str = Field(default=None, max_length=300, description='备注')
 
 
-class UserInfoAdminModifyForm(SanicFormBaseModel):
+class UserInfoAdminModifyForm(SanicVerifyBaseModel):
     """用户信息修改表单(管理员使用)"""
     user_id: int = Field(default=..., gt=0, description="所选的用户ID")
     description: str = Field(default=None, max_length=300, description='备注')
@@ -74,7 +74,7 @@ class UserInfoAdminModifyForm(SanicFormBaseModel):
     roles: Set[conint(gt=0)] = Field(default=set(), description="所属角色")
 
 
-class UserPswModifyForm(SanicFormBaseModel):
+class UserPswModifyForm(SanicVerifyBaseModel):
     """用户密码修改表单(用户自身使用)"""
     old_password: str = Field(default=..., description="原密码")
     new_password: str = Field(default=..., description="新密码")
@@ -83,7 +83,7 @@ class UserPswModifyForm(SanicFormBaseModel):
     _validate_new_password_strength = validator("new_password", allow_reuse=True)(validate_password_strength)
 
 
-class UserPswAdminModifyForm(SanicFormBaseModel):
+class UserPswAdminModifyForm(SanicVerifyBaseModel):
     """用户密码修改表单(管理员使用)"""
     user_id: int = Field(default=..., gt=0, description="所选的用户ID")
     password: str = Field(default=..., description="新密码")

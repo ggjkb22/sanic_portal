@@ -27,7 +27,7 @@
 <script>
     $("#psw_expired_modify").submit(function (e) {
         e.preventDefault();
-        $(".help-block.m-b-none.psw-expired").remove();
+        $("span.help-block.m-b-none").remove();
         $("div.form-group").removeClass("has-error");
         var confirm_new_password_input = $("[name='confirm_new_password']");
         if (confirm_new_password_input.val() !== $("[name='new_password']").val()){

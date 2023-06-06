@@ -4,13 +4,13 @@
 
 
 from pydantic import Field, validator
-from app.verify.form.base import SanicFormBaseModel
+from app.verify import SanicVerifyBaseModel
 from app.conf import LoginFieldLockPolicy
 
 __all__ = ["SystemAuthSettingForm", ]
 
 
-class SystemAuthSettingForm(SanicFormBaseModel):
+class SystemAuthSettingForm(SanicVerifyBaseModel):
     """系统设置下的认证设置的修改表单"""
     min_psw_length: int = Field(default=..., ge=6, le=16, description="密码最小长度")
     max_psw_length: int = Field(default=..., ge=6, le=16, description="密码最大长度")

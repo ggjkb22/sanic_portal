@@ -188,7 +188,7 @@
         // 用户密码表单验证
         $("#UserPswAModifyForm").submit(function (e) {
             e.preventDefault();
-            $(".help-block.m-b-none.auth-settings").remove();
+            $("span.help-block.m-b-none").remove();
             $("div.form-group").removeClass("has-error");
             var confirm_password_input = $("[name='confirm_password']");
             if (confirm_password_input.val() !== $("[name='password']").val()){

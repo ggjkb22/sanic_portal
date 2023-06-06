@@ -6,6 +6,7 @@
     <link href="{{ request.url_for('static', filename='hplus/css/font-awesome.css') }}" rel="stylesheet">
     <link href="{{ request.url_for('static', filename='hplus/css/plugins/bootstrap-table/bootstrap-table.min.css') }}"
           rel="stylesheet">
+    <link href="{{ request.url_for('static', filename='hplus/css/plugins/laydate/laydate.css') }}" rel="stylesheet">
     <link href="{{ request.url_for('static', filename='hplus/css/style.css ') }}" rel="stylesheet">
     <style>
         table thead {
@@ -20,33 +21,48 @@
     <div class="wrapper wrapper-content fadeInRight">
         <div class="row">
             <div class="col-sm-12">
-                <div class="ibox" id="customSearchDiv" style="display: none; margin-bottom: 8px;">
-                    <div class="ibox-content">
+                <div class="ibox" id="customSearchDiv" style="display: block; margin-bottom: 8px;">
+                    <div class="ibox-content" style="padding: 15px 20px 15px 20px;">
                         <form role="form" class="form-inline" id="customSearchForm">
                             <div class="form-group inline-form">
+                                <label class="control-label inline-form-label">关键词：</label>
                                 <div class="input-group-btn btn-inline">
-                                    <button data-toggle="dropdown" class="btn btn-white dropdown-toggle" type="button" id="keywordSearchButton" field="all_field">全文检索<span class="caret"></span></button>
+                                    <button data-toggle="dropdown" class="btn btn-white dropdown-toggle" type="button" id="keywordSearchButton" field="all_keyword_field">全文检索<span class="caret"></span></button>
                                     <ul class="dropdown-menu search-menu">
                                         <li><a href="javascript:;" onclick="changeDropMenuButton('#keywordSearchButton', 'id', '用户ID')">用户ID</a></li>
                                         <li><a href="javascript:;" onclick="changeDropMenuButton('#keywordSearchButton', 'username', '用户名')">用户名</a></li>
                                         <li><a href="javascript:;" onclick="changeDropMenuButton('#keywordSearchButton', 'last_login_ip', '最后登录IP')">最后登录IP</a></li>
-                                        <li><a href="javascript:;" onclick="changeDropMenuButton('#keywordSearchButton', 'all_field', '全文检索')">全文检索</a></li>
+                                        <li><a id="keywordDefaultA" href="javascript:;" onclick="changeDropMenuButton('#keywordSearchButton', 'all_keyword_field', '全文检索')">全文检索</a></li>
                                     </ul>
                                 </div>
-                                <label for="keywordSearch" class="sr-only">关键词</label>
                                 <input type="text" placeholder="请输入关键词" id="keywordSearchInput" class="form-control">
                             </div>
                             <div class="form-group inline-form">
-                                <label for="canUseSearch" class="control-label inline-form-label">是否可用：</label>
+                                <label class="control-label inline-form-label">是否可用：</label>
                                 <select id="canUseSearch" class="form-control" name="canUseSearch" required>
-                                    <option selected>所有</option>
+                                    <option value="" selected>所有</option>
                                     <option value="1">可用</option>
                                     <option value="0">禁用</option>
                                 </select>
                             </div>
-
-                            <a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()"><i class="fa fa-search"></i>&nbsp;搜索</a>
-                            <a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;重置</a>
+                            <div class="form-group inline-form">
+                                <label class="control-label inline-form-label">时间范围：</label>
+                                <div class="input-group-btn btn-inline">
+                                    <button data-toggle="dropdown" class="btn btn-white dropdown-toggle" type="button" id="dtRangeSearchButton" field="all_dt_field">所有时间<span class="caret"></span></button>
+                                    <ul class="dropdown-menu search-menu">
+                                        <li><a href="javascript:;" onclick="changeDropMenuButton('#dtRangeSearchButton', 'create_datetime', '创建日期')">创建日期</a></li>
+                                        <li><a href="javascript:;" onclick="changeDropMenuButton('#dtRangeSearchButton', 'psw_last_modified_datetime', '密码最后修改日期')">密码最后修改日期</a></li>
+                                        <li><a href="javascript:;" onclick="changeDropMenuButton('#dtRangeSearchButton', 'info_last_modified_datetime', '信息最后修改日期')">信息最后修改日期</a></li>
+                                        <li><a href="javascript:;" onclick="changeDropMenuButton('#dtRangeSearchButton', 'last_login_dt', '最后登录日期')">最后登录日期</a></li>
+                                        <li><a href="javascript:;" onclick="changeDropMenuButton('#dtRangeSearchButton', 'all_dt_field', '所有时间')">所有时间</a></li>
+                                    </ul>
+                                </div>
+                                <input placeholder="开始时间" class="form-control layer-date" id="startDt">
+                                &nbsp;-&nbsp;
+                                <input placeholder="结束时间" class="form-control layer-date" id="endDt">
+                            </div>
+                            <a class="btn btn-primary btn-rounded btn-sm" onclick="commitCustomSearchForm()"><i class="fa fa-search"></i>&nbsp;搜索</a>
+                            <a class="btn btn-warning btn-rounded btn-sm" onclick="resetCustomSearchForm()"><i class="fa fa-refresh"></i>&nbsp;重置</a>
                         </form>
                     </div>
                 </div>
@@ -75,6 +91,7 @@
     <script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/bootstrap-table.min.js') }}"></script>
     <script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/bootstrap-table-mobile.min.js') }}"></script>
     <script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/locale/bootstrap-table-zh-CN.min.js') }}"></script>
+    <script src="{{ request.url_for('static', filename='hplus/js/plugins/layer/laydate/laydate.js') }}"></script>
     <!-- 自定义js -->
     <script>
         // toggle元素
@@ -85,6 +102,16 @@
         function changeDropMenuButton(jqStr, field, textStr) {
             $(jqStr).attr("field", field);
             $(jqStr).html(textStr + "<span class='caret'></span>");
+        };
+        // 重置自定义表单
+        function resetCustomSearchForm() {
+            document.getElementById('customSearchForm').reset();
+            $("#keywordDefaultA").click();
+
+        };
+        // 提交自定义查询
+        function commitCustomSearchForm() {
+            $("#UserTable").bootstrapTable("refresh");
         };
         // 刷新当前标签页
         function refreshTab() {
@@ -132,7 +159,27 @@
             paginationPreText: "上一页",
             paginationNextText: "下一页",
             undefinedText: '-',
-            // theadClasses: "thead-dark",
+            ajaxOptions: {
+                traditional: true
+            },
+            queryParams: function (params) {
+                var keywordField = $("#keywordSearchButton").attr("field");
+                var keywordVal = $("#keywordSearchInput").val();
+                var canUse = $("#canUseSearch").val();
+                var dtRangeSearchField = $("#dtRangeSearchButton").attr("field");
+                var startDt = $("#startDt").val();
+                var endDt =  $("#endDt").val();
+                var temp = {
+                    sort: params.sort,
+                    order: params.order,
+                    offset: params.offset,
+                    limit: params.limit,
+                    [keywordField]: keywordVal,
+                    can_use: canUse,
+                    [dtRangeSearchField]: [startDt, endDt]
+                };
+                return temp
+            },
             onLoadSuccess: function (data) {
                 // 对上下页进行限制
                 var page = $("#UserTable").bootstrapTable("getOptions");
@@ -152,6 +199,9 @@
                 };
             },
             onLoadError: function (status, res) {
+                if ($("#customSearch").length === 0) {
+                    $("button.btn.btn-default[name='refresh']").before("<button id='customSearch' class='btn btn-default' type='button' title='高级检索' onclick='toggleDom(\"#customSearchDiv\")'><i class='glyphicon glyphicon-search icon-search'></i></button>");
+                };
                 if (res.responseText.indexOf("权限不足") != -1) {
                     window.parent.toastr.warning("当前用户权限不足！");
                 }else {
@@ -219,6 +269,46 @@
                 formatter: dtHandler
             }]
         });
+        // 初始化日期搜索框
+        var start = {
+            elem: '#startDt',
+            event: 'click',
+            format: 'YYYY-MM-DD hh:mm:ss',
+            min: '1970-06-16 23:59:59', //最小日期
+            max: '2999-06-16 23:59:59', //最大日期
+            istime: true,
+            istoday: true,
+            isclear: true,
+            issure: true,
+            festival: true,
+            start: laydate.now(),
+            fixed: true,
+            zIndex:  9999999,
+            choose: function (datas) {
+                end.min = datas; //开始日选好后，重置结束日的最小日期
+                end.start = datas //将结束日的初始值设定为开始日
+            }
+        };
+        var end = {
+            elem: '#endDt',
+            event: 'click',
+            format: 'YYYY-MM-DD hh:mm:ss',
+            min: '1970-06-16 23:59:59', //最小日期
+            max: '2999-06-16 23:59:59', //最大日期
+            istime: true,
+            istoday: true,
+            isclear: true,
+            issure: true,
+            festival: true,
+            start: laydate.now(),
+            fixed: true,
+            zIndex:  9999999,
+            choose: function (datas) {
+                start.max = datas; //结束日选好后，重置开始日的最大日期
+            }
+        };
+        laydate(start);
+        laydate(end);
         // 添加用户弹窗
         var userAddFrame = function () {
             var lo = window.parent.layer.open({

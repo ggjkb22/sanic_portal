@@ -4,11 +4,11 @@
 
 from typing import Optional, List, Union, Set, Dict
 from pydantic import Field, validator
-from .base import SanicFormBaseModel
 from .admin.user import validate_username_regexp
+from app.verify import SanicVerifyBaseModel
 
 
-class LoginForm(SanicFormBaseModel):
+class LoginForm(SanicVerifyBaseModel):
     """
     登录验证表单
     字段声明的顺序和验证器的pre参数都是决定字段验证的关键,需要合理使用

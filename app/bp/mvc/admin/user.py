@@ -16,10 +16,10 @@ from app.orm.models.auth.role import Role
 from app.verify.form.admin import *
 from app.tools.state_check.menu_permission_check import hplus_menu_permission_check
 from app.tools.state_check.login_state import login_check
-from app.tools.pagination import get_pagination_args
+from app.verify.args.admin import UserSearchArgs
 
 __all__ = ("UserPswExpiredView", "UserTableView", "UsersDataView", "UserAddView", "UserDelView", "UserModifyView",
-           "UserPswModifyView", "UserAdminModifyView", "UserInfoAdminModifyView","UserPswAdminModifyView")
+           "UserPswModifyView", "UserAdminModifyView", "UserInfoAdminModifyView", "UserPswAdminModifyView")
 
 
 class UserTableView(HTTPMethodView):
@@ -40,24 +40,35 @@ class UserTableView(HTTPMethodView):
 class UsersDataView(HTTPMethodView):
     """用户数据视图"""
 
+    def __init__(self):
+        self.res_json = {
+            "status_code": 200,
+            "message": "获取用户信息成功"
+        }
+
     async def get(self, request: Request):
         # 登录状态验证
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        await hplus_menu_permission_check(current_user, request.name)
-        offset, limit, order, sort = get_pagination_args(request)
+        # await hplus_menu_permission_check(current_user, request.name)
+        success, data = UserSearchArgs.validate_sanic_args(request)
+        if not success:
+            self.res_json["status_code"] = 406
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["errors"] = data.get(list(data.keys())[0], "")
+            return json(self.res_json)
+        print(data)
+        offset, limit, order, sort = data.offset, data.limit, data.order, data.sort
         values = ["id", "username", "description", "can_use", "psw_last_modified_datetime",
                   "last_login_ip", "last_login_dt", "create_datetime", "info_last_modified_datetime"]
         if sort not in values:
             sort = "id"
-        users = await User.all().offset(offset).limit(limit).order_by(f"{order}{sort}").values(*values)
+        users = await User.all().order_by(f"{order}{sort}").offset(offset).limit(limit).values(*values)
         user_total = await User.all().count()
-        res_json = {
-            "rows": users,
-            "total": user_total,
-        }
-        return json(res_json, dumps=orjson.dumps)
+        self.res_json["rows"] = users
+        self.res_json["total"] = user_total
+        return json(self.res_json, dumps=orjson.dumps)
 
 
 class UserAddView(HTTPMethodView):
