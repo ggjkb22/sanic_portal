@@ -108,5 +108,9 @@ class SanicVerifyBaseModel(BaseModel):
             "value_error.number.not_lt": "应小于 {limit_value}",
             "value_error.number.not_ge": "应大于或等于 {limit_value}",
             "value_error.number.not_gt": "应大于 {limit_value}",
-            "type_error.enum": "不是有效的枚举成员"
+            "type_error.enum": "不是有效的枚举成员",
+            "value_error.tuple.length": "元祖长度错误, 长度为{actual_length}, 实际长度应为{expected_length}",
+            "value_error.datetime": "日期与时间格式错误",
+            "value_error.date": "日期格式错误",
+            "value_error.time": "时间格式错误",
         }

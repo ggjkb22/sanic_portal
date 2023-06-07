@@ -27,15 +27,29 @@
                             <div class="form-group inline-form">
                                 <label class="control-label inline-form-label">关键词：</label>
                                 <div class="input-group-btn btn-inline">
-                                    <button data-toggle="dropdown" class="btn btn-white dropdown-toggle" type="button" id="keywordSearchButton" field="all_keyword_field">全文检索<span class="caret"></span></button>
+                                    <button data-toggle="dropdown" class="btn btn-white dropdown-toggle" type="button"
+                                            id="keywordSearchButton" field="all_keyword_field">全文检索<span
+                                            class="caret"></span></button>
                                     <ul class="dropdown-menu search-menu">
-                                        <li><a href="javascript:;" onclick="changeDropMenuButton('#keywordSearchButton', 'id', '用户ID')">用户ID</a></li>
-                                        <li><a href="javascript:;" onclick="changeDropMenuButton('#keywordSearchButton', 'username', '用户名')">用户名</a></li>
-                                        <li><a href="javascript:;" onclick="changeDropMenuButton('#keywordSearchButton', 'last_login_ip', '最后登录IP')">最后登录IP</a></li>
-                                        <li><a id="keywordDefaultA" href="javascript:;" onclick="changeDropMenuButton('#keywordSearchButton', 'all_keyword_field', '全文检索')">全文检索</a></li>
+                                        <li><a href="javascript:;"
+                                               onclick="changeDropMenuButton('#keywordSearchButton', 'id', '用户ID')">用户ID</a>
+                                        </li>
+                                        <li><a href="javascript:;"
+                                               onclick="changeDropMenuButton('#keywordSearchButton', 'username', '用户名')">用户名</a>
+                                        </li>
+                                        <li><a href="javascript:;"
+                                               onclick="changeDropMenuButton('#keywordSearchButton', 'description', '描述')">描述</a>
+                                        </li>
+                                        <li><a href="javascript:;"
+                                               onclick="changeDropMenuButton('#keywordSearchButton', 'last_login_ip', '最后登录IP')">最后登录IP</a>
+                                        </li>
+                                        <li><a id="keywordDefaultA" href="javascript:;"
+                                               onclick="changeDropMenuButton('#keywordSearchButton', 'all_keyword_field', '全文检索')">全文检索</a>
+                                        </li>
                                     </ul>
                                 </div>
-                                <input type="text" placeholder="请输入关键词" id="keywordSearchInput" class="form-control">
+                                <input type="text" placeholder="请输入关键词" id="keywordSearchInput"
+                                       class="form-control">
                             </div>
                             <div class="form-group inline-form">
                                 <label class="control-label inline-form-label">是否可用：</label>
@@ -48,21 +62,37 @@
                             <div class="form-group inline-form">
                                 <label class="control-label inline-form-label">时间范围：</label>
                                 <div class="input-group-btn btn-inline">
-                                    <button data-toggle="dropdown" class="btn btn-white dropdown-toggle" type="button" id="dtRangeSearchButton" field="all_dt_field">所有时间<span class="caret"></span></button>
+                                    <button data-toggle="dropdown" class="btn btn-white dropdown-toggle" type="button"
+                                            id="dtRangeSearchButton" field="all_dt_field">所有时间<span
+                                            class="caret"></span></button>
                                     <ul class="dropdown-menu search-menu">
-                                        <li><a href="javascript:;" onclick="changeDropMenuButton('#dtRangeSearchButton', 'create_datetime', '创建日期')">创建日期</a></li>
-                                        <li><a href="javascript:;" onclick="changeDropMenuButton('#dtRangeSearchButton', 'psw_last_modified_datetime', '密码最后修改日期')">密码最后修改日期</a></li>
-                                        <li><a href="javascript:;" onclick="changeDropMenuButton('#dtRangeSearchButton', 'info_last_modified_datetime', '信息最后修改日期')">信息最后修改日期</a></li>
-                                        <li><a href="javascript:;" onclick="changeDropMenuButton('#dtRangeSearchButton', 'last_login_dt', '最后登录日期')">最后登录日期</a></li>
-                                        <li><a href="javascript:;" onclick="changeDropMenuButton('#dtRangeSearchButton', 'all_dt_field', '所有时间')">所有时间</a></li>
+                                        <li><a href="javascript:;"
+                                               onclick="changeDropMenuButton('#dtRangeSearchButton', 'create_datetime', '创建日期')">创建日期</a>
+                                        </li>
+                                        <li><a href="javascript:;"
+                                               onclick="changeDropMenuButton('#dtRangeSearchButton', 'psw_last_modified_datetime', '密码最后修改日期')">密码最后修改日期</a>
+                                        </li>
+                                        <li><a href="javascript:;"
+                                               onclick="changeDropMenuButton('#dtRangeSearchButton', 'info_last_modified_datetime', '信息最后修改日期')">信息最后修改日期</a>
+                                        </li>
+                                        <li><a href="javascript:;"
+                                               onclick="changeDropMenuButton('#dtRangeSearchButton', 'last_login_dt', '最后登录日期')">最后登录日期</a>
+                                        </li>
+                                        <li><a href="javascript:;"
+                                               onclick="changeDropMenuButton('#dtRangeSearchButton', 'all_dt_field', '所有时间')">所有时间</a>
+                                        </li>
                                     </ul>
                                 </div>
-                                <input placeholder="开始时间" class="form-control layer-date" id="startDt">
+                                <input placeholder="开始时间" class="form-control layer-date" id="startDt"
+                                       autocomplete="off">
                                 &nbsp;-&nbsp;
-                                <input placeholder="结束时间" class="form-control layer-date" id="endDt">
+                                <input placeholder="结束时间" class="form-control layer-date" id="endDt"
+                                       autocomplete="off">
                             </div>
-                            <a class="btn btn-primary btn-rounded btn-sm" onclick="commitCustomSearchForm()"><i class="fa fa-search"></i>&nbsp;搜索</a>
-                            <a class="btn btn-warning btn-rounded btn-sm" onclick="resetCustomSearchForm()"><i class="fa fa-refresh"></i>&nbsp;重置</a>
+                            <a class="btn btn-primary btn-rounded btn-sm" onclick="commitCustomSearchForm()"><i
+                                    class="fa fa-search"></i>&nbsp;搜索</a>
+                            <a class="btn btn-warning btn-rounded btn-sm" onclick="resetCustomSearchForm()"><i
+                                    class="fa fa-refresh"></i>&nbsp;重置</a>
                         </form>
                     </div>
                 </div>
@@ -72,7 +102,7 @@
                             <a class="btn btn-success" onclick="userAddFrame()"><i class="fa fa-plus"></i>新增</a>
                             <a class="btn btn-primary" onclick="userEditForm()"><i class="fa fa-edit"></i>编辑</a>
                             <a class="btn btn-danger" onclick="userDelConfirm()"><i class="fa fa-remove"></i>删除</a>
-                            <a class="btn btn-warning"><i class="fa fa-download"></i>导出</a>
+                            <a class="btn btn-warning" onclick="dataExport()"><i class="fa fa-download"></i>导出</a>
                         </div>
                         <table id="UserTable"></table>
                     </div>
@@ -98,21 +128,25 @@
         function toggleDom(jqStr) {
             $(jqStr).toggle();
         };
+
         // 修改dropMenu
         function changeDropMenuButton(jqStr, field, textStr) {
             $(jqStr).attr("field", field);
             $(jqStr).html(textStr + "<span class='caret'></span>");
         };
+
         // 重置自定义表单
         function resetCustomSearchForm() {
             document.getElementById('customSearchForm').reset();
             $("#keywordDefaultA").click();
 
         };
+
         // 提交自定义查询
         function commitCustomSearchForm() {
             $("#UserTable").bootstrapTable("refresh");
         };
+
         // 刷新当前标签页
         function refreshTab() {
             var a = window.parent.document.querySelector('.page-tabs-content');
@@ -134,7 +168,8 @@
                 return year + "-" + month + "-" + date + " " + hour + ":" + minute + ":" + second;
             } else {
                 return res
-            };
+            }
+            ;
         };
         // 初始化表格
         $('#UserTable').bootstrapTable({
@@ -168,7 +203,7 @@
                 var canUse = $("#canUseSearch").val();
                 var dtRangeSearchField = $("#dtRangeSearchButton").attr("field");
                 var startDt = $("#startDt").val();
-                var endDt =  $("#endDt").val();
+                var endDt = $("#endDt").val();
                 var temp = {
                     sort: params.sort,
                     order: params.order,
@@ -181,32 +216,42 @@
                 return temp
             },
             onLoadSuccess: function (data) {
-                // 对上下页进行限制
-                var page = $("#UserTable").bootstrapTable("getOptions");
-                if (page.pageNumber == 1) {
-                    $(".page-pre").addClass("disabled");
-                    $(".page-next").removeClass("disabled");
-                } else if (page.pageNumber == page.totalPages) {
-                    $(".page-pre").removeClass("disabled");
-                    $(".page-next").addClass("disabled");
+                if (data.status_code === 200) {
+                    // 对上下页进行限制
+                    var page = $("#UserTable").bootstrapTable("getOptions");
+                    if (page.pageNumber == 1) {
+                        $(".page-pre").addClass("disabled");
+                        $(".page-next").removeClass("disabled");
+                    } else if (page.pageNumber == page.totalPages) {
+                        $(".page-pre").removeClass("disabled");
+                        $(".page-next").addClass("disabled");
+                    } else {
+                        $(".page-pre").removeClass("disabled");
+                        $(".page-next").removeClass("disabled");
+                    }
+                    ;
+                    // 添加搜索按钮
+                    if ($("#customSearch").length === 0) {
+                        $("button.btn.btn-default[name='refresh']").before("<button id='customSearch' class='btn btn-default' type='button' title='高级检索' onclick='toggleDom(\"#customSearchDiv\")'><i class='glyphicon glyphicon-search icon-search'></i></button>");
+                    }
+                    ;
                 } else {
-                    $(".page-pre").removeClass("disabled");
-                    $(".page-next").removeClass("disabled");
-                };
-                // 添加搜索按钮
-                if ($("#customSearch").length === 0) {
-                    $("button.btn.btn-default[name='refresh']").before("<button id='customSearch' class='btn btn-default' type='button' title='高级检索' onclick='toggleDom(\"#customSearchDiv\")'><i class='glyphicon glyphicon-search icon-search'></i></button>");
-                };
+                    window.parent.toastr.error(data.errors || "未指定的错误");
+                    $('#UserTable').bootstrapTable("removeAll");
+                }
+                ;
             },
             onLoadError: function (status, res) {
                 if ($("#customSearch").length === 0) {
                     $("button.btn.btn-default[name='refresh']").before("<button id='customSearch' class='btn btn-default' type='button' title='高级检索' onclick='toggleDom(\"#customSearchDiv\")'><i class='glyphicon glyphicon-search icon-search'></i></button>");
-                };
+                }
+                ;
                 if (res.responseText.indexOf("权限不足") != -1) {
                     window.parent.toastr.warning("当前用户权限不足！");
-                }else {
+                } else {
                     window.parent.toastr.error("用户数据加载失败，请稍后刷新重试！");
-                };
+                }
+                ;
             },
             columns: [{
                 checkbox: true
@@ -224,14 +269,13 @@
                 field: 'description',
                 title: '描述',
                 align: 'center',
-                sortable: true
+                sortable: true,
             }, {
                 field: 'can_use',
                 title: '是否可用',
                 align: 'center',
                 sortable: true,
                 formatter: function (res) {
-                    var info
                     if (res) {
                         return "<span class='label-primary' style='padding: 4px;'>可用</span>"
                     } else {
@@ -243,18 +287,21 @@
                 title: '创建日期',
                 align: 'center',
                 sortable: true,
+                visible: false,
                 formatter: dtHandler
             }, {
                 field: 'psw_last_modified_datetime',
                 title: '密码最后修改日期',
                 align: 'center',
                 sortable: true,
+                visible: false,
                 formatter: dtHandler
             }, {
                 field: 'info_last_modified_datetime',
                 title: '信息最后修改日期',
                 align: 'center',
                 sortable: true,
+                visible: false,
                 formatter: dtHandler
             }, {
                 field: 'last_login_ip',
@@ -267,6 +314,16 @@
                 align: 'center',
                 sortable: true,
                 formatter: dtHandler
+            }, {
+                field: 'operations',
+                title: '操作',
+                align: 'center',
+                sortable: false,
+                width: 140,
+                formatter: function (value, row, index) {
+                    var html_str = '<a class="btn btn-success btn-xs" style="margin-right: 5px;" ef="javascript:;" onclick="userSingleEditForm(' + row.id + ')"><i class="fa fa-edit"></i>编辑</a><a class="btn btn-danger btn-xs " style="margin-right: 5px;" href="javascript:;" onclick="userSingleDelConfirm(' + row.id + ',' + row.username + ')"><i class="fa fa-remove"></i>删除</a>';
+                    return html_str;
+                }
             }]
         });
         // 初始化日期搜索框
@@ -283,7 +340,7 @@
             festival: true,
             start: laydate.now(),
             fixed: true,
-            zIndex:  9999999,
+            zIndex: 9999999,
             choose: function (datas) {
                 end.min = datas; //开始日选好后，重置结束日的最小日期
                 end.start = datas //将结束日的初始值设定为开始日
@@ -302,7 +359,7 @@
             festival: true,
             start: laydate.now(),
             fixed: true,
-            zIndex:  9999999,
+            zIndex: 9999999,
             choose: function (datas) {
                 start.max = datas; //结束日选好后，重置开始日的最大日期
             }
@@ -327,7 +384,7 @@
                 }
             });
         };
-        // 编辑用户
+        // 编辑用户(上方按钮)
         var userEditForm = function () {
             var select_rows = $('#UserTable').bootstrapTable("getSelections");
             var select_rows_length = select_rows.length;
@@ -345,10 +402,11 @@
                     //move: false,
                     content: '{{ request.url_for("admin.user_admin_modify") }}?user_id=' + select_rows[0].id
                 });
-            };
+            }
+            ;
             ;
         };
-        // 删除用户
+        // 删除用户(上方按钮)
         var userDelConfirm = function () {
             var select_rows = $('#UserTable').bootstrapTable("getSelections");
             var select_rows_length = select_rows.length;
@@ -396,6 +454,74 @@
                 );
             }
             ;
+        };
+        // 编辑用户(表格中操作按钮)
+        var userSingleEditForm = function (userId) {
+            var lo = window.parent.layer.open({
+                type: 2,
+                title: "编辑用户",
+                closeBtn: 1,
+                shadeClose: false,
+                shade: 0.3,
+                area: ['850px', '550px'],
+                maxmin: true,
+                //move: false,
+                content: '{{ request.url_for("admin.user_admin_modify") }}?user_id=' + userId
+            });
+        };
+        // 删除用户(表格中操作按钮)
+        var userSingleDelConfirm = function (userId, username) {
+            var index = parent.layer.confirm("确定删除该用户( " + username + " )吗？", {
+                    btn: ['确定', '取消'],
+                    shade: 0.3
+                }, function () {
+                    $.ajax({
+                        type: 'post',
+                        url: '{{ request.url_for("admin.user_del") }}?user_id=' + userId,
+                        traditional: true,
+                        success: function (res) {
+                            var code = res.status_code
+                            if (code === 200) {
+                                refreshTab();
+                                parent.toastr.success("用户删除成功");
+                            } else if (code === 403) {
+                                window.parent.toastr.warning(res.message)
+                            } else if (code === 406) {
+                                parent.layer.msg(res.errors);
+                            } else {
+                                parent.toastr.error("未指定的错误！");
+                            }
+                            ;
+                        },
+                        error: function (xhr, status, error) {
+                            parent.toastr.error("未指定的错误！");
+                        }
+                    });
+                    parent.layer.close(index);
+                }, function () {
+                    parent.layer.close(index);
+                }
+            );
+        };
+        // 数据导出
+        function dataExport(){
+            var keywordField = $("#keywordSearchButton").attr("field");
+            var keywordVal = $("#keywordSearchInput").val();
+            var canUse = $("#canUseSearch").val();
+            var dtRangeSearchField = $("#dtRangeSearchButton").attr("field");
+            var startDt = $("#startDt").val();
+            var endDt = $("#endDt").val();
+            var table = $("#UserTable").bootstrapTable("getOptions")
+            var temp = {
+                sort: table.sortName,
+                order: table.sortOrder,
+                [keywordField]: keywordVal,
+                can_use: canUse,
+                [dtRangeSearchField]: [startDt, endDt],
+                export: 'xlsx'
+            };
+            var params = $.param(temp)
+            window.open('{{ request.url_for("admin.user_data") }}?' + params)
         };
     </script>
 {% endblock body_end_js %}

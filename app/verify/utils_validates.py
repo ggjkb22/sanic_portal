@@ -2,10 +2,11 @@
 # Date:   2023-6-6
 # Desc:   通用的验证器
 
-from typing import Optional
+from datetime import datetime
+from typing import Optional, Tuple
 from app.conf import get_config
 
-__all__ = ("offset_validate", "limit_validate", "order_validate", "sort_validate")
+__all__ = ("offset_validate", "limit_validate", "order_validate", "sort_validate", "dt_range_tuple_asc")
 
 custom_config = get_config()
 
@@ -42,6 +43,10 @@ def sort_validate(sort: Optional[str]):
     return sort.strip()
 
 
-def dt_range_validate():
-    """时间范围验证器"""
+def dt_range_tuple_asc(dt_range_tuple: Tuple[datetime, datetime]):
+    """日期时间范围元祖升序排序"""
+    return sorted(dt_range_tuple)
+
+
+
 

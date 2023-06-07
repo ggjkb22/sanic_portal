@@ -7997,3 +7997,8 @@ form textarea {
     color: #333;
     font-weight: 200;
 }
+
+.fixed-table-toolbar .columns {
+    margin-top: 0px;
+    margin-bottom: 5px;
+}

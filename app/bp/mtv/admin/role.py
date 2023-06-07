@@ -2,14 +2,13 @@
 # Date:   2023-5-15
 # Desc:   后台角色相关视图函数
 
-from sanic import Request, json, html
+from sanic import Request, json
 from sanic.views import HTTPMethodView
 from tortoise.transactions import in_transaction
 from tortoise.expressions import Q
 from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
 from app.orm.models.auth import Role, User, MenuPermission
-from app.orm.utils import t_queryset_serialize
 from app.tools.state_check.menu_permission_check import dwz_menu_permission_check
 from app.verify.form.admin.role import *
 
