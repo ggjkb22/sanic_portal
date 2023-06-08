@@ -83,8 +83,8 @@
                     <div class="ibox-content">
                         <div class="btn-group-sm" id="RoleTableToolbar" role="group">
                             <a class="btn btn-success" onclick="roleAddFrame()"><i class="fa fa-plus"></i>新增</a>
-                            <a class="btn btn-primary" onclick="userEditForm()"><i class="fa fa-edit"></i>编辑</a>
-                            <a class="btn btn-danger" onclick="userDelConfirm()"><i class="fa fa-remove"></i>删除</a>
+                            <a class="btn btn-primary" onclick="roleEditForm()"><i class="fa fa-edit"></i>编辑</a>
+                            <a class="btn btn-danger" onclick="roleDelConfirm()"><i class="fa fa-remove"></i>删除</a>
                             <a class="btn btn-warning" onclick="dataExport()"><i class="fa fa-download"></i>导出</a>
                         </div>
                         <table id="RoleTable"></table>
@@ -269,7 +269,7 @@
                 sortable: false,
                 width: 140,
                 formatter: function (value, row, index) {
-                    var html_str = '<a class="btn btn-success btn-xs" style="margin-right: 5px;" ef="javascript:;" onclick="userSingleEditForm(' + row.id + ')"><i class="fa fa-edit"></i>编辑</a><a class="btn btn-danger btn-xs " style="margin-right: 5px;" href="javascript:;" onclick="userSingleDelConfirm(' + row.id + ',' + row.username + ')"><i class="fa fa-remove"></i>删除</a>';
+                    var html_str = '<a class="btn btn-success btn-xs" style="margin-right: 5px;" ef="javascript:;" onclick="roleSingleEditForm(' + row.id + ')"><i class="fa fa-edit"></i>编辑</a><a class="btn btn-danger btn-xs " style="margin-right: 5px;" href="javascript:;" onclick="roleSingleDelConfirm(' + row.id + ',\'' + row.name + '\')"><i class="fa fa-remove"></i>删除</a>';
                     return html_str;
                 }
             }]
@@ -322,14 +322,14 @@
                 closeBtn: 1,
                 shadeClose: false,
                 shade: 0.3,
-                area: ['850px', '650px'],
+                area: ['850px', '550px'],
                 maxmin: true,
                 //move: false,
                 content: '{{ request.url_for("admin.role_add") }}'
             });
         };
         // 编辑角色(上方按钮)
-        var userEditForm = function () {
+        var roleEditForm = function () {
             var select_rows = $('#RoleTable').bootstrapTable("getSelections");
             var select_rows_length = select_rows.length;
             if (select_rows_length <= 0) {
@@ -344,14 +344,14 @@
                     area: ['850px', '550px'],
                     maxmin: true,
                     //move: false,
-                    content: '{{ request.url_for("admin.user_admin_modify") }}?role_id=' + select_rows[0].id
+                    content: '{{ request.url_for("admin.role_modify") }}?role_id=' + select_rows[0].id
                 });
             }
             ;
             ;
         };
         // 删除角色(上方按钮)
-        var userDelConfirm = function () {
+        var roleDelConfirm = function () {
             var select_rows = $('#RoleTable').bootstrapTable("getSelections");
             var select_rows_length = select_rows.length;
             if (select_rows_length <= 0) {
@@ -361,17 +361,17 @@
                         btn: ['确定', '取消'],
                         shade: 0.3
                     }, function () {
-                        var user_ids = [];
+                        var role_ids = [];
                         for (var i = 0; i < select_rows_length; i++) {
-                            user_ids.push(select_rows[i].id);
+                            role_ids.push(select_rows[i].id);
                         }
                         ;
                         $.ajax({
                             type: 'post',
-                            url: '{{ request.url_for("admin.user_del") }}',
+                            url: '{{ request.url_for("admin.role_del") }}',
                             traditional: true,
                             data: {
-                                user_ids: user_ids
+                                role_ids: role_ids
                             },
                             success: function (res) {
                                 var code = res.status_code
@@ -400,7 +400,7 @@
             ;
         };
         // 编辑角色(表格中操作按钮)
-        var userSingleEditForm = function (userId) {
+        var roleSingleEditForm = function (roleId) {
             var lo = window.parent.layer.open({
                 type: 2,
                 title: "编辑角色",
@@ -410,18 +410,18 @@
                 area: ['850px', '550px'],
                 maxmin: true,
                 //move: false,
-                content: '{{ request.url_for("admin.user_admin_modify") }}?role_id=' + userId
+                content: '{{ request.url_for("admin.role_modify") }}?role_id=' + roleId
             });
         };
         // 删除角色(表格中操作按钮)
-        var userSingleDelConfirm = function (userId, username) {
-            var index = parent.layer.confirm("确定删除该角色( " + username + " )吗？", {
+        var roleSingleDelConfirm = function (roleId, rolename) {
+            var index = parent.layer.confirm("确定删除该角色( " + rolename + " )吗？", {
                     btn: ['确定', '取消'],
                     shade: 0.3
                 }, function () {
                     $.ajax({
                         type: 'post',
-                        url: '{{ request.url_for("admin.user_del") }}?role_id=' + userId,
+                        url: '{{ request.url_for("admin.role_del") }}?role_id=' + roleId,
                         traditional: true,
                         success: function (res) {
                             var code = res.status_code
@@ -447,7 +447,7 @@
                 }
             );
         };
-        // 数据导出
+        // 角色数据导出
         function dataExport(){
             var keywordField = $("#keywordSearchButton").attr("field");
             var keywordVal = $("#keywordSearchInput").val();
@@ -463,7 +463,7 @@
                 export: 'xlsx'
             };
             var params = $.param(temp);
-            window.open('{{ request.url_for("admin.user_data") }}?' + params)
+            window.open('{{ request.url_for("admin.role_data") }}?' + params)
         };
     </script>
 {% endblock body_end_js %}

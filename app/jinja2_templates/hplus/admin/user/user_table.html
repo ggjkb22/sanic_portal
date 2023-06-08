@@ -321,7 +321,7 @@
                 sortable: false,
                 width: 140,
                 formatter: function (value, row, index) {
-                    var html_str = '<a class="btn btn-success btn-xs" style="margin-right: 5px;" ef="javascript:;" onclick="userSingleEditForm(' + row.id + ')"><i class="fa fa-edit"></i>编辑</a><a class="btn btn-danger btn-xs " style="margin-right: 5px;" href="javascript:;" onclick="userSingleDelConfirm(' + row.id + ',' + row.username + ')"><i class="fa fa-remove"></i>删除</a>';
+                    var html_str = '<a class="btn btn-success btn-xs" style="margin-right: 5px;" ef="javascript:;" onclick="userSingleEditForm(' + row.id + ')"><i class="fa fa-edit"></i>编辑</a><a class="btn btn-danger btn-xs " style="margin-right: 5px;" href="javascript:;" onclick="userSingleDelConfirm(' + row.id + ',\'' + row.username + '\')"><i class="fa fa-remove"></i>删除</a>';
                     return html_str;
                 }
             }]

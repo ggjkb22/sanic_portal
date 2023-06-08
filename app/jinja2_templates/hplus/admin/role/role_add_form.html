@@ -13,7 +13,7 @@
     <div class="row" style="padding-bottom: 20px;">
         <div class="col-sm-12">
             <div class="ibox-content">
-                <form class="form-horizontal m-t" id="RoleAddForm" method="post" action="{{ request.url_for("admin.role_add") }}">
+                <form class="form-horizontal m-t" id="RoleAddForm" method="post" action="{{ request.url_for('admin.role_add') }}">
                     <div class="form-group">
                         <label class="col-sm-3 control-label is-required">角色名：</label>
                         <div class="col-sm-8">
@@ -70,7 +70,6 @@
         // 渲染ztree
         var setting = {
             view: {
-                selectedMulti: true,
                 showIcon: true,
                 showLine: true
             },
@@ -90,15 +89,24 @@
         var icon = "<i class='fa fa-times-circle'></i> ";
         $("#RoleAddForm").submit(function (e) {
             e.preventDefault();
+            // 删除表单错误信息
             $("span.help-block.m-b-none").remove();
             $("div.form-group").removeClass("has-error");
+            // 获取ztree的checked的节点
+            var treeObj = $.fn.zTree.getZTreeObj("menu_permissions");
+            var checkedNodes = treeObj.getCheckedNodes(true);
+            var roleIds = []
+            for (var role of checkedNodes) {
+                roleIds.push(role.code);
+            };
             $.ajax({
                 type: $(this).attr('method'),
                 url: $(this).attr('action'),
+                traditional: true,
                 data: {
                     name: $("#name").val(),
                     description: $("#description").val(),
-                    menu_permissions
+                    menu_permissions: roleIds
                 },
                 success: function (res) {
                     var code = res.status_code;

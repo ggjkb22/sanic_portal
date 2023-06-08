@@ -42,7 +42,7 @@ class MenuPermission(AbstractPKModel):
                                                                                           return_type=return_type)
         # 缓存没有则去sql读取
         if menu_permissions_cache is None:
-            menu_permissions_cache = await MenuPermission.all().values("id", "name", "parent_id")
+            menu_permissions_cache = await MenuPermission.all().values("id", "name", "code", "parent_id")
             res_json = ujson.dumps(menu_permissions_cache)
             await set_menu_permissions_cache(res_json)
             if return_type == "str":

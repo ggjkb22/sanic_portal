@@ -20,7 +20,7 @@ from app.verify.form.admin.role import *
 from app.verify.args.admin import RoleSearchArgs
 from app.tools.data_export import async_data_export_xlsx
 
-__all__ = ("RoleTableView", "RolesDataView", "RoleAddView")
+__all__ = ("RoleTableView", "RolesDataView", "RoleAddView", "RoleModifyView", "RoleDelView")
 
 
 class RoleTableView(HTTPMethodView):
@@ -137,15 +137,16 @@ class RoleAddView(HTTPMethodView):
 
     async def get(self, request: Request):
         # 登录状态验证
-        # current_user_id = await login_check(request)
+        current_user_id = await login_check(request)
         # 用户权限检查
-        # current_user = await User.get_or_none(pk=current_user_id)
-        # await hplus_menu_permission_check(current_user, request.name)
+        current_user = await User.get_or_none(pk=current_user_id)
+        await hplus_menu_permission_check(current_user, request.name)
         # 获取所有菜单权限
         all_menu_permissions = await MenuPermission.auto_get_all_menu_permissions(return_type="dict")
-        for permission in all_menu_permissions:
-            if permission["parent_id"] is None:
-                permission["open"] = True
+        # 打开第一个级别的ztree菜单
+        for m_p in all_menu_permissions:
+            if m_p["parent_id"] is None:
+                m_p["open"] = True
         all_menu_permissions = ujson.dumps(all_menu_permissions)
         temp_ctx = {
             "request": request,
@@ -178,3 +179,105 @@ class RoleAddView(HTTPMethodView):
         # 更新角色权限
         await role.update_menu_permissions(data.menu_permissions)
         return json(self.res_json)
+
+
+class RoleModifyView(HTTPMethodView):
+    """角色修改表单视图"""
+
+    def __init__(self):
+        self.res_json = {
+            "status_code": 200,
+            "message": "角色修改成功"
+        }
+
+    async def get(self, request: Request):
+        # 登录状态验证
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        await hplus_menu_permission_check(current_user, request.name)
+        # 用户ID验证
+        role_id = request.args.get("role_id")
+        if role_id is None:
+            return await jinja2_async_render("hplus/admin/layer_iframe_error.html", {"error_msg": "未提供角色ID"})
+        role = await Role.get_or_none(pk=role_id)
+        if role is None:
+            return await jinja2_async_render("hplus/admin/layer_iframe_error.html", {"error_msg": "该角色不存在"})
+        # 获取所有菜单权限
+        all_menu_permissions = await MenuPermission.auto_get_all_menu_permissions(return_type="dict")
+        # 获取角色当前菜单权限
+        current_role_menu_permissions = await role.auto_get_menu_permissions()
+        for m_p in all_menu_permissions:
+            if m_p["parent_id"] is None:
+                m_p["open"] = True
+            if m_p["code"] in current_role_menu_permissions:
+                m_p["checked"] = True
+        all_menu_permissions = ujson.dumps(all_menu_permissions)
+        temp_ctx = {
+            "request": request,
+            "role": role,
+            "all_menu_permissions": all_menu_permissions,
+        }
+        return await jinja2_async_render("hplus/admin/role/role_modify_form.html", temp_ctx)
+
+    async def post(self, request: Request):
+        # 登录状态验证
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        await hplus_menu_permission_check(current_user, request.name)
+        # 表单验证
+        success, data = RoleModifyForm.validate_sanic_form(request)
+        if not success:
+            self.res_json["status_code"] = 406
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["errors"] = data
+            return json(self.res_json)
+        # 角色是否存在
+        role = await Role.get_or_none(pk=data.role_id)
+        if role is None:
+            self.res_json["status_code"] = 406
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["errors"] = {"role_id": "该角色不存在"}
+            return json(self.res_json)
+        # 修改信息与信息最后更改时间
+        await role.update_from_dict(data.dict(exclude={"menu_permissions"}))
+        await role.save()
+        # 更新用户角色
+        await role.update_menu_permissions(data.menu_permissions)
+        return json(self.res_json)
+
+
+class RoleDelView(HTTPMethodView):
+    """角色删除视图"""
+
+    def __init__(self):
+        self.res_json = {
+            "status_code": 200,
+            "message": "角色删除成功"
+        }
+
+    async def post(self, request: Request):
+        # 登录状态验证
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        await hplus_menu_permission_check(current_user, request.name)
+        role_id = request.args.get("role_id")
+        if role_id:
+            request.form.update({"role_ids": [role_id]})
+        # 验证表单
+        success, data = RoleDelForm.validate_sanic_form(request)
+        if not success:
+            self.res_json["status_code"] = 406
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["errors"] = "表单参数错误"
+            return json(self.res_json)
+        async with in_transaction() as connection:
+            filter_q = [Q(pk=_id) for _id in data.role_ids]
+            roles = await Role.filter(Q(*filter_q, join_type="OR")).delete()
+        # 清空用户角色缓存
+        for role_id in data.role_ids:
+            await request.app.ctx.cache_redis.del_cache(f"role_{role_id}_menu_permissions")
+        return json(self.res_json)
+

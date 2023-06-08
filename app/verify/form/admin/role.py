@@ -13,7 +13,7 @@ class RoleAddForm(SanicVerifyBaseModel):
     """角色添加表单"""
     name: str = Field(default=..., min_length=1, max_length=50, description="角色名")
     description: str = Field(default=None, max_length=300, description='备注')
-    menu_permissions: Set[conint(gt=0)] = Field(default=set(), description="拥有的菜单权限")
+    menu_permissions: Set[str] = Field(default=set(), description="拥有的菜单权限")
 
 
 class RoleDelForm(SanicVerifyBaseModel):

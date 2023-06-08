@@ -31,8 +31,8 @@ admin_bp.add_route(UserPswAdminModifyView.as_view(), "/user/psw/admin/modify", n
 admin_bp.add_route(RoleTableView.as_view(), "/role/table", name="role_table")
 admin_bp.add_route(RolesDataView.as_view(), "/role/data", name="role_data")
 admin_bp.add_route(RoleAddView.as_view(), "/role/add", name="role_add")
-# admin_bp.add_route(RoleDelView.as_view(), "/role/del", name="role_del")
-# admin_bp.add_route(RoleModifyView.as_view(), "/role/modify", name="role_modify")
+admin_bp.add_route(RoleDelView.as_view(), "/role/del", name="role_del")
+admin_bp.add_route(RoleModifyView.as_view(), "/role/modify", name="role_modify")
 
 # 系统设置
 admin_bp.add_route(SystemAuthSettingsView.as_view(), "/system/auth/modify", name="system_auth_modify")
