@@ -6,7 +6,7 @@ import orjson
 from typing import Dict, Any, List, Union, Tuple
 from datetime import datetime
 from sanic import Request, json, html
-from sanic.response import ResponseStream, file_stream
+from sanic.response import ResponseStream
 from sanic.views import HTTPMethodView
 from tortoise.transactions import in_transaction
 from tortoise.expressions import Q
@@ -118,7 +118,6 @@ class UsersDataView(HTTPMethodView):
                                                         "最后登录IP", "最后登录时间", "创建时间", "信息最后修改时间"])
 
             async def _stream_fn(response):
-                byte_stream.seek(0)
                 while True:
                     content = byte_stream.read(4096)
                     if len(content) < 1:
@@ -133,8 +132,7 @@ class UsersDataView(HTTPMethodView):
             user_total = await search_filter.count()
             self.res_json["rows"] = users
             self.res_json["total"] = user_total
-            return json(self.res_json, headers={"Content-Disposition": 'attachment; filename="用户数据导出"'},
-                        dumps=orjson.dumps)
+            return json(self.res_json, dumps=orjson.dumps)
 
 
 class UserAddView(HTTPMethodView):

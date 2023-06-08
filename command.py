@@ -156,8 +156,7 @@ def testdb():
         from typing import List
         custom_config = get_config()
         await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
-        res = await t_queryset_serialize(MenuPermission, MenuPermission.filter(parent=None),
-                                         include=("id", "name", "childrens"), allow_cycles=True, max_recursion=10)
+        res = await MenuPermission.all().values("id", "name", "parent_id")
         pprint(res)
 
     run_async(inner())

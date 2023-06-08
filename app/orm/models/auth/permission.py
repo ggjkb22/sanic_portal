@@ -6,7 +6,6 @@ import ujson
 from sanic import Sanic
 from tortoise import fields
 from app.orm.models.base import AbstractPKModel
-from app.orm.utils import t_queryset_serialize
 
 __all__ = ("MenuPermission",)
 
@@ -35,18 +34,20 @@ class MenuPermission(AbstractPKModel):
         await cache_redis.del_cache("all_menu_permissions")
 
     @classmethod
-    async def auto_get_all_menu_permissions(cls):
+    async def auto_get_all_menu_permissions(cls, return_type="str"):
         """配合缓存获取所有菜单权限"""
         cache_redis = Sanic.get_app().ctx.cache_redis
         # 从缓存中读取所有菜单权限
         menu_permissions_cache, set_menu_permissions_cache = await cache_redis.auto_cache("all_menu_permissions",
-                                                                                          return_type="dict")
+                                                                                          return_type=return_type)
         # 缓存没有则去sql读取
         if menu_permissions_cache is None:
-            menu_permissions_cache = await t_queryset_serialize(cls, cls.filter(parent=None),
-                                                                name="MenuPermission_auto_get_all_menu_permissions",
-                                                                include=("code", "name", "childrens"),
-                                                                allow_cycles=True, return_type="dict")
+            menu_permissions_cache = await MenuPermission.all().values("id", "name", "parent_id")
             res_json = ujson.dumps(menu_permissions_cache)
             await set_menu_permissions_cache(res_json)
-        return menu_permissions_cache
+            if return_type == "str":
+                return res_json
+            else:
+                return menu_permissions_cache
+        else:
+            return menu_permissions_cache

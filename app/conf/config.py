@@ -45,6 +45,8 @@ class BaseConifg(Config):
     NOISY_EXCEPTIONS: bool = False  # 强制禁止异常输出
     MOTD: bool = True  # 是否在启动时展示 MOTD 信息
     MOTD_DISPLAY: Dict[str, str] = {}  # 键/值对显示 MOTD 中的附加任意数据
+    # 响应超时配置(主要用于适配大文件传输时的超时问题)
+    RESPONSE_TIMEOUT: int = 200
     # 代理配置
     PROXIES_COUNT: Optional[int] = None  # 应用程序前代理服务器的数量
     REAL_IP_HEADER: Optional[str] = None  # 客户端真实 IP： X-Real-IP

@@ -1,6 +1,7 @@
 # Author: Q
 # Date:   2023-4-5
 # Desc:   tortoise-orm通过pydantic进行序列化
+# Warning: *********** 问题很多, 尽量不要使用 ***********
 
 from typing import TypeVar, Type, Dict, Union, Tuple, Optional
 from tortoise.contrib.pydantic.creator import pydantic_model_creator, pydantic_queryset_creator

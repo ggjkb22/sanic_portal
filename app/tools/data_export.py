@@ -18,6 +18,7 @@ class DataExport:
         """
         self.data = data
         self.titles = titles
+        self.dt_format_kws = ["时间", "日期", "dt", "datetime"]
 
     def export_xlsx(self) -> io.BytesIO:
         """
@@ -27,14 +28,22 @@ class DataExport:
         """
         byte_io = io.BytesIO()
         workbook = xlsxwriter.Workbook(byte_io, {"remove_timezone": True})
+        dt_format = workbook.add_format({"num_format": "yyyy-mm-dd hh:mm:ss"})
         worksheet = workbook.add_worksheet()
         # 写入标题
         worksheet.write_row("A1", self.titles)
+        # 修改时间列的格式
+        for col, title in enumerate(self.titles):
+            for kw in self.dt_format_kws:
+                if kw in title:
+                    worksheet.set_column(col, col, None, dt_format)
+
         # 往每个单元格中写入数据
         for i, row in enumerate(self.data):
             for j, col in enumerate(row.values()):
                 worksheet.write(i + 1, j, col)
         workbook.close()
+        byte_io.seek(0)
         return byte_io
 
 
