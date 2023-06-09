@@ -13,6 +13,7 @@ admin_bp = Blueprint("admin", url_prefix="/admin")
 # 注册蓝图路由
 # 首页
 admin_bp.add_route(AdminIndexView.as_view(), "/index", name="index")
+admin_bp.add_route(AdminIndexWelcomeView.as_view(), "/welcome", name="welcome")
 
 # 用户
 admin_bp.add_route(UserPswExpiredView.as_view(), "/user/psw/expired/modify", name="user_psw_expired_modify")

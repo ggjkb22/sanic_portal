@@ -11,7 +11,7 @@ from app.tools.state_check.login_state import login_check
 from app.orm.models.auth import User
 
 
-__all__ = ("AdminIndexView",)
+__all__ = ("AdminIndexView", "AdminIndexWelcomeView")
 
 
 class AdminIndexView(HTTPMethodView):
@@ -31,3 +31,18 @@ class AdminIndexView(HTTPMethodView):
             "menu_permissions": menu_permissions,
         }
         return await jinja2_async_render("hplus/admin/index.html", ctx=temp_ctx)
+
+
+class AdminIndexWelcomeView(HTTPMethodView):
+    """管理界面首页介绍页面视图"""
+
+    async def get(self, request: Request):
+        # 登录状态验证
+        current_user = await login_check(request)
+        user = await User.get_or_none(pk=current_user)
+        if user is None:
+            return redirect(request.url_for("auth.logout"))
+        temp_ctx = {
+            "request": request,
+        }
+        return await jinja2_async_render("hplus/admin/welcome.html", ctx=temp_ctx)
