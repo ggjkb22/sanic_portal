@@ -93,7 +93,7 @@ class LoginView(HTTPMethodView):
                     request.ctx.session[request.app.config.CUSTOM_SESSION_PSW_EXPIRED] = user.pk
                     self.res_json["status_code"] = 302
                     self.res_json["psw_expired"] = True
-                    self.res_json["url"] = request.url_for("admin.index")
+                    self.res_json["url"] = request.url_for("admin.select_index")
                     return json(self.res_json)
                 # 如果账号密码验证成功,则将当前用户ID写入session
                 request.ctx.session[request.app.config.CUSTOM_SESSION_CURRENT_USER] = user.pk
@@ -104,7 +104,7 @@ class LoginView(HTTPMethodView):
                 user.last_login_ip = real_ip
                 user.last_login_dt = datetime.now()
                 await user.save()
-                self.res_json["url"] = request.url_for("admin.index")
+                self.res_json["url"] = request.url_for("admin.select_index")
                 return json(self.res_json)
 
 

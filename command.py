@@ -57,22 +57,16 @@ async def init_menu_permission():
     try:
         async with in_transaction() as connector:
             # 全站管理
-            all_site_manager_permission = await MenuPermission.create(name="全站管理",
-                                                                      code="/mvc/admin/am/index")
+            all_site_manager_permission = await MenuPermission.create(name="全站管理", code="/mvc/admin/am/index")
             # 用户管理
-            user_manager_menu_permission = await MenuPermission.create(name="用户管理",
-                                                                       code="/mvc/admin/user/menu",
+            user_manager_menu_permission = await MenuPermission.create(name="用户管理", code="/mvc/admin/user/menu",
                                                                        parent=all_site_manager_permission)
-            user_manager_permission = await MenuPermission.create(name="用户管理",
-                                                                  code="/user/table",
+            user_manager_permission = await MenuPermission.create(name="用户管理", code="/mvc/admin/user/table",
                                                                   parent=user_manager_menu_permission)
             # 用户管理及其子权限
-            await MenuPermission.create(name="用户数据", code="/mvc/admin/user/data",
-                                        parent=user_manager_permission)
-            await MenuPermission.create(name="添加用户", code="/mvc/admin/user/add",
-                                        parent=user_manager_permission)
-            await MenuPermission.create(name="删除用户", code="/mvc/admin/user/del",
-                                        parent=user_manager_permission)
+            await MenuPermission.create(name="用户数据", code="/mvc/admin/user/data", parent=user_manager_permission)
+            await MenuPermission.create(name="添加用户", code="/mvc/admin/user/add", parent=user_manager_permission)
+            await MenuPermission.create(name="删除用户", code="/mvc/admin/user/del", parent=user_manager_permission)
             user_admin_modify_permission = await MenuPermission.create(name="修改用户", code="/mvc/admin/user/admin/modify",
                                                                        parent=user_manager_permission)
             await MenuPermission.create(name="修改用户信息", code="/mvc/admin/user/info/admin/modify",

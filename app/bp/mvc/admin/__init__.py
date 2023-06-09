@@ -12,6 +12,7 @@ admin_bp = Blueprint("admin", url_prefix="/admin")
 
 # 注册蓝图路由
 # 首页(站点管理选择)
+admin_bp.add_route(AdminSelectIndexView.as_view(), "/select/index", name="select_index")
 
 # 全站管理后台首页
 admin_bp.add_route(AdminAmIndexView.as_view(), "/am/index", name="am_index")

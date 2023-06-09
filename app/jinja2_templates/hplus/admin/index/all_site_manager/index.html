@@ -12,7 +12,7 @@
 {% endblock head_css %}
 
 {% block body %}
-    {% set index_home = request.url_for("admin.welcome") %}
+    {% set index_home = request.url_for("admin.am_welcome") %}
     <body class="fixed-sidebar full-height-layout gray-bg" style="overflow: hidden;">
     <div id="wrapper">
         <!--左侧导航开始-->
@@ -22,7 +22,7 @@
                 <ul class="nav" id="side-menu">
                     <li class="nav-header">
                         <div class="dropdown profile-element">
-                            <a data-toggle="dropdown" class="dropdown-toggle" href="#">
+                            <a data-toggle="dropdown" class="dropdown-toggle" href="javascript:;">
                                 <span class="clear">
                                     <span class="block m-t-xs"><strong class="font-bold">欢迎回来</strong></span>
                                     <span class="text-muted text-xs block">{{ user.username }}<b
@@ -43,7 +43,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#">
+                        <a href="javascript:;">
                             <i class="fa fa-users"></i>
                             <span class="nav-label">用户管理</span>
                             <span class="fa arrow"></span>
@@ -61,7 +61,7 @@
                         </ul>
                     </li>
                     <li>
-                        <a href="#">
+                        <a href="javascript:;">
                             <i class="fa fa-desktop"></i>
                             <span class="nav-label">系统配置</span>
                             <span class="fa arrow"></span>
@@ -73,6 +73,12 @@
                             </li>
                         </ul>
                     </li>
+                    <li>
+                        <a href="{{ request.url_for('admin.select_index') }}">
+                            <i class="fa fa-map-o"></i>
+                            <span class="nav-label">站点选择</span>
+                        </a>
+                    </li>
                 </ul>
             </div>
         </nav>
@@ -82,13 +88,13 @@
             <div class="row border-bottom">
                 <nav class="navbar navbar-static-top" role="navigation" style="margin-bottom: 0;">
                     <div class="navbar-header">
-                        <a class="navbar-minimalize minimalize-styl-2 btn btn-primary" href="#"
+                        <a class="navbar-minimalize minimalize-styl-2 btn btn-primary" href="javascript:;"
                            title="隐藏/显示左侧菜单"><i class="fa fa-bars"></i> </a>
                         <strong style="float: left; margin: 13px 5px 5px 20px; font-size: 22px; color: inherit;">内容管理系统</strong>
                     </div>
                     <ul class="nav navbar-top-links navbar-right">
                         <li class="dropdown">
-                            <a class="dropdown-toggle count-info" data-toggle="dropdown" href="#"> <i
+                            <a class="dropdown-toggle count-info" data-toggle="dropdown" href="javascript:;"> <i
                                     class="fa fa-envelope"></i> <span class="label label-warning">16</span> </a>
                             <ul class="dropdown-menu dropdown-messages">
                                 <li class="m-t-xs">
@@ -122,7 +128,7 @@
                             </ul>
                         </li>
                         <li class="dropdown">
-                            <a class="dropdown-toggle count-info" data-toggle="dropdown" href="#"> <i
+                            <a class="dropdown-toggle count-info" data-toggle="dropdown" href="javascript:;"> <i
                                     class="fa fa-bell"></i> <span class="label label-primary">8</span> </a>
                             <ul class="dropdown-menu dropdown-alerts">
                                 <li>
@@ -175,7 +181,7 @@
                         <li class="J_tabCloseAll"><a>全部关闭</a></li>
                     </ul>
                 </div>
-                <a href="#" class="roll-nav roll-right tabReload"><i class="fa fa-refresh"></i> 刷新</a>
+                <a href="javascript:;" class="roll-nav roll-right tabReload"><i class="fa fa-refresh"></i> 刷新</a>
             </div>
             <div class="row J_mainContent" id="content-main">
                 <iframe class="J_iframe" name="iframe0" width="100%" height="100%" src="{{ index_home }}"
@@ -197,7 +203,6 @@
                                 <span>
                                     固定宽度
                                 </span>
-
                                 <div class="switch">
                                     <div class="onoffswitch">
                                         <input type="checkbox" name="boxedlayout" class="onoffswitch-checkbox"
@@ -212,21 +217,21 @@
                             <div class="title">皮肤选择</div>
                             <div class="setings-item default-skin nb">
                                 <span class="skin-name">
-                                    <a href="#" class="s-skin-0">
+                                    <a href="javascript:;" class="s-skin-0">
                                         默认皮肤
                                     </a>
                                 </span>
                             </div>
                             <div class="setings-item blue-skin nb">
                                 <span class="skin-name">
-                                    <a href="#" class="s-skin-1">
+                                    <a href="javascript:;" class="s-skin-1">
                                         蓝色主题
                                     </a>
                                 </span>
                             </div>
                             <div class="setings-item yellow-skin nb">
                                 <span class="skin-name">
-                                    <a href="#" class="s-skin-3">
+                                    <a href="javascript:;" class="s-skin-3">
                                         黄色/紫色主题
                                     </a>
                                 </span>

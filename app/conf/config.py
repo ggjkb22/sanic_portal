@@ -62,7 +62,7 @@ class BaseConifg(Config):
     CUSTOM_SESSION_PSW_EXPIRED: str = "psw_expired_current_user"
     # MVC的登录界面与管理界面首页路由端点
     CUSTOM_MVC_LOGIN_POINT: str = "auth.login"
-    CUSTOM_MVC_ADMIN_INDEX_POINT: str = "admin.index"
+    CUSTOM_MVC_ADMIN_INDEX_POINT: str = "admin.select_index"
     # 初始管理员用户名与密码
     CUSTOM_DEFAULT_ADMIN_USERNAME: str = os.getenv("MY_APP_DEFAULT_ADMIN_USERNAME", "qrj")
     CUSTOM_DEFAULT_ADMIN_PSW: str = os.getenv("MY_APP_DEFAULT_ADMIN_PSW", "hello_qrj")
