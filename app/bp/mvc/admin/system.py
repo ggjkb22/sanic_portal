@@ -30,7 +30,7 @@ class SystemAuthSettingsView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        await hplus_menu_permission_check(current_user, request.name)
+        await hplus_menu_permission_check(current_user, request.path)
         settings = await SystemSetting.get_or_init_settings_sql()
         temp_ctx = {
             "request": request,
@@ -43,7 +43,7 @@ class SystemAuthSettingsView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        await hplus_menu_permission_check(current_user, request.name)
+        await hplus_menu_permission_check(current_user, request.path)
         # 验证表单
         success, data = SystemAuthSettingForm.validate_sanic_form(request)
         if not success:

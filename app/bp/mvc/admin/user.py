@@ -32,7 +32,7 @@ class UserTableView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        await hplus_menu_permission_check(current_user, request.name)
+        await hplus_menu_permission_check(current_user, request.path)
         temp_ctx = {
             "request": request,
         }
@@ -93,7 +93,7 @@ class UsersDataView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        # await hplus_menu_permission_check(current_user, request.name)
+        await hplus_menu_permission_check(current_user, request.path)
         success, data = UserSearchArgs.validate_sanic_args(request)
         if not success:
             self.res_json["status_code"] = 406
@@ -149,7 +149,7 @@ class UserAddView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        await hplus_menu_permission_check(current_user, request.name)
+        await hplus_menu_permission_check(current_user, request.path)
         # 获取系统配置
         settings = await SystemSetting.auto_get_settings()
         # 获取所有角色
@@ -167,7 +167,7 @@ class UserAddView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        await hplus_menu_permission_check(current_user, request.name)
+        await hplus_menu_permission_check(current_user, request.path)
         # 验证表单
         success, data = UserAddForm.validate_sanic_form(request)
         if not success:
@@ -310,7 +310,7 @@ class UserAdminModifyView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        await hplus_menu_permission_check(current_user, request.name)
+        await hplus_menu_permission_check(current_user, request.path)
         # 用户ID验证
         user_id = request.args.get("user_id")
         if user_id is None:
@@ -348,7 +348,7 @@ class UserInfoAdminModifyView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        await hplus_menu_permission_check(current_user, request.name)
+        await hplus_menu_permission_check(current_user, request.path)
         # 表单验证
         success, data = UserInfoAdminModifyForm.validate_sanic_form(request)
         if not success:
@@ -387,7 +387,7 @@ class UserPswAdminModifyView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        await hplus_menu_permission_check(current_user, request.name)
+        await hplus_menu_permission_check(current_user, request.path)
         success, data = UserPswAdminModifyForm.validate_sanic_form(request)
         if not success:
             self.res_json["status_code"] = 406
@@ -428,7 +428,7 @@ class UserDelView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        await hplus_menu_permission_check(current_user, request.name)
+        await hplus_menu_permission_check(current_user, request.path)
         user_id = request.args.get("user_id")
         if user_id:
             request.form.update({"user_ids": [user_id]})

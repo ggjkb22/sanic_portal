@@ -58,48 +58,38 @@ async def init_menu_permission():
         async with in_transaction() as connector:
             # 全站管理
             all_site_manager_permission = await MenuPermission.create(name="全站管理",
-                                                                      code=f"{custom_config.CUSTOM_APP_NAME}.admin.all_site_manager")
+                                                                      code="/mvc/admin/am/index")
             # 用户管理
             user_manager_menu_permission = await MenuPermission.create(name="用户管理",
-                                                                  code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_menu",
-                                                                  parent=all_site_manager_permission)
+                                                                       code="/mvc/admin/user/menu",
+                                                                       parent=all_site_manager_permission)
             user_manager_permission = await MenuPermission.create(name="用户管理",
-                                                                  code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_table",
+                                                                  code="/user/table",
                                                                   parent=user_manager_menu_permission)
             # 用户管理及其子权限
-            await MenuPermission.create(name="用户数据",code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_data",
+            await MenuPermission.create(name="用户数据", code="/mvc/admin/user/data",
                                         parent=user_manager_permission)
-            await MenuPermission.create(name="添加用户", code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_add",
+            await MenuPermission.create(name="添加用户", code="/mvc/admin/user/add",
                                         parent=user_manager_permission)
-            await MenuPermission.create(name="删除用户", code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_del",
+            await MenuPermission.create(name="删除用户", code="/mvc/admin/user/del",
                                         parent=user_manager_permission)
-            user_admin_modify_permission = await MenuPermission.create(name="修改用户",
-                                                                       code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_admin_modify",
+            user_admin_modify_permission = await MenuPermission.create(name="修改用户", code="/mvc/admin/user/admin/modify",
                                                                        parent=user_manager_permission)
-            await MenuPermission.create(name="修改用户信息",
-                                        code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_info_admin_modify",
+            await MenuPermission.create(name="修改用户信息", code="/mvc/admin/user/info/admin/modify",
                                         parent=user_admin_modify_permission)
-            await MenuPermission.create(name="修改用户密码",
-                                        code=f"{custom_config.CUSTOM_APP_NAME}.admin.user_psw_admin_modify",
+            await MenuPermission.create(name="修改用户密码", code="/mvc/admin/user/psw/admin/modify",
                                         parent=user_admin_modify_permission)
             # 角色管理及其子权限
-            role_manager_permission = await MenuPermission.create(name="角色管理",
-                                                                  code=f"{custom_config.CUSTOM_APP_NAME}.admin.role_table",
+            role_manager_permission = await MenuPermission.create(name="角色管理", code="/mvc/admin/role/table",
                                                                   parent=user_manager_menu_permission)
-            await MenuPermission.create(name="角色数据", code=f"{custom_config.CUSTOM_APP_NAME}.admin.role_data",
-                                        parent=role_manager_permission)
-            await MenuPermission.create(name="添加角色", code=f"{custom_config.CUSTOM_APP_NAME}.admin.role_add",
-                                        parent=role_manager_permission)
-            await MenuPermission.create(name="删除角色", code=f"{custom_config.CUSTOM_APP_NAME}.admin.role_del",
-                                        parent=role_manager_permission)
-            await MenuPermission.create(name="修改角色", code=f"{custom_config.CUSTOM_APP_NAME}.admin.role_modify",
-                                        parent=role_manager_permission)
+            await MenuPermission.create(name="角色数据", code="/mvc/admin/role/data", parent=role_manager_permission)
+            await MenuPermission.create(name="添加角色", code="/mvc/admin/role/add", parent=role_manager_permission)
+            await MenuPermission.create(name="删除角色", code="/mvc/admin/role/del", parent=role_manager_permission)
+            await MenuPermission.create(name="修改角色", code="/mvc/admin/role/modify", parent=role_manager_permission)
             # 系统设置及其子权限
-            system_settings_menu_permission = await MenuPermission.create(name="系统配置",
-                                                                     code=f"{custom_config.CUSTOM_APP_NAME}.admin.system_menu",
-                                                                     parent=all_site_manager_permission)
-            await MenuPermission.create(name="认证配置",
-                                        code=f"{custom_config.CUSTOM_APP_NAME}.admin.system_auth_modify",
+            system_settings_menu_permission = await MenuPermission.create(name="系统配置", code="/mvc/admin/system/menu",
+                                                                          parent=all_site_manager_permission)
+            await MenuPermission.create(name="认证配置", code="/mvc/admin/system/auth/modify",
                                         parent=system_settings_menu_permission)
     except IntegrityError as e:
         click.echo("初始化权限失败，已有需初始化的权限存在")
@@ -121,7 +111,7 @@ def init_app():
             await Role.get_or_none()
             init_super_admin_role = await Role.get_or_create(name="初始超级管理员",
                                                              defaults={
-                                                                "description": "init-app初始化时创建的超级管理员"
+                                                                 "description": "init-app初始化时创建的超级管理员"
                                                              })
             if init_super_admin_role[1]:
                 click.echo("正在添加初始管理员角色权限")

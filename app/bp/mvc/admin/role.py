@@ -31,7 +31,7 @@ class RoleTableView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        await hplus_menu_permission_check(current_user, request.name)
+        await hplus_menu_permission_check(current_user, request.path)
         temp_ctx = {
             "request": request,
         }
@@ -87,7 +87,7 @@ class RolesDataView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        # await hplus_menu_permission_check(current_user, request.name)
+        # await hplus_menu_permission_check(current_user, request.path)
         success, data = RoleSearchArgs.validate_sanic_args(request)
         if not success:
             self.res_json["status_code"] = 406
@@ -140,7 +140,7 @@ class RoleAddView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        await hplus_menu_permission_check(current_user, request.name)
+        await hplus_menu_permission_check(current_user, request.path)
         # 获取所有菜单权限
         all_menu_permissions = await MenuPermission.auto_get_all_menu_permissions(return_type="dict")
         # 打开第一个级别的ztree菜单
@@ -159,7 +159,7 @@ class RoleAddView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        await hplus_menu_permission_check(current_user, request.name)
+        await hplus_menu_permission_check(current_user, request.path)
         # 验证表单
         success, data = RoleAddForm.validate_sanic_form(request)
         if not success:
@@ -195,7 +195,7 @@ class RoleModifyView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        await hplus_menu_permission_check(current_user, request.name)
+        await hplus_menu_permission_check(current_user, request.path)
         # 用户ID验证
         role_id = request.args.get("role_id")
         if role_id is None:
@@ -225,7 +225,7 @@ class RoleModifyView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        await hplus_menu_permission_check(current_user, request.name)
+        await hplus_menu_permission_check(current_user, request.path)
         # 表单验证
         success, data = RoleModifyForm.validate_sanic_form(request)
         if not success:
@@ -262,7 +262,7 @@ class RoleDelView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        await hplus_menu_permission_check(current_user, request.name)
+        await hplus_menu_permission_check(current_user, request.path)
         role_id = request.args.get("role_id")
         if role_id:
             request.form.update({"role_ids": [role_id]})

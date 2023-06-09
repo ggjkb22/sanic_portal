@@ -5,44 +5,44 @@
 from datetime import datetime
 from sanic.views import HTTPMethodView
 from sanic.request import Request
-from sanic import redirect
 from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
 from app.orm.models.auth import User
+from app.tools.state_check.menu_permission_check import hplus_menu_permission_check
 
 
-__all__ = ("AdminIndexView", "AdminIndexWelcomeView")
+__all__ = ("AdminAmIndexView", "AdminAmIndexWelcomeView")
 
 
-class AdminIndexView(HTTPMethodView):
-    """管理界面首页视图"""
+class AdminAmIndexView(HTTPMethodView):
+    """管理界面全站管理首页视图"""
 
     async def get(self, request: Request):
         # 登录状态验证
-        current_user = await login_check(request)
-        user = await User.get_or_none(pk=current_user)
-        if user is None:
-            return redirect(request.url_for("auth.logout"))
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        await hplus_menu_permission_check(current_user, request.path)
         # 获取当前登录用户的权限, 用于控制前端菜单的显示
-        menu_permissions = await user.auto_get_menu_permissions()
+        menu_permissions = await current_user.auto_get_menu_permissions()
         temp_ctx = {
             "request": request,
-            "user": user,
+            "user": current_user,
             "menu_permissions": menu_permissions,
         }
-        return await jinja2_async_render("hplus/admin/index.html", ctx=temp_ctx)
+        return await jinja2_async_render("hplus/admin/index/all_site_manager/index.html", ctx=temp_ctx)
 
 
-class AdminIndexWelcomeView(HTTPMethodView):
-    """管理界面首页介绍页面视图"""
+class AdminAmIndexWelcomeView(HTTPMethodView):
+    """管理界面首页全站管理介绍页面视图"""
 
     async def get(self, request: Request):
         # 登录状态验证
-        current_user = await login_check(request)
-        user = await User.get_or_none(pk=current_user)
-        if user is None:
-            return redirect(request.url_for("auth.logout"))
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        await hplus_menu_permission_check(current_user, "/mvc/admin/am/index")
         temp_ctx = {
             "request": request,
         }
-        return await jinja2_async_render("hplus/admin/welcome.html", ctx=temp_ctx)
+        return await jinja2_async_render("hplus/admin/index/all_site_manager/welcome.html", ctx=temp_ctx)
