@@ -5,3 +5,4 @@
 from .subsite import *
 from .topic import *
 from .content import *
+from .attachment import *

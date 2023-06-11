@@ -33,6 +33,17 @@ class User(AbstractPKModel):
                                    forward_key="role_id", backward_key="user_id", on_delete="CASCADE",
                                    description="用户的角色")
     user_role_rel: fields.ReverseRelation["UserRoleRel"]
+    # 与子站的关系
+    subsites: fields.ReverseRelation["SubSite"]
+    # 与栏目的关系
+    topics: fields.ReverseRelation["Topic"]
+    # 与内容类型的关系
+    content_types: fields.ReverseRelation["ContentType"]
+    # 与内容的关系
+    check_back_contents: fields.ReverseRelation["Content"]
+    check_approve_contents: fields.ReverseRelation["Content"]
+    recycle_bin_contents: fields.ReverseRelation["Content"]
+    contents: fields.ReverseRelation["Content"]
 
     class Meta:
         table = 'auth_user'
