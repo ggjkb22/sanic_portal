@@ -9,10 +9,8 @@ from app.orm.models.base import AbstractPKModel, MixinTimeFiled
 
 class AttachmentImage(AbstractPKModel):
     """上传的图片数据模型"""
-    name = fields.CharField(max_length=200, null=True, description="图片名称")
     path = fields.CharField(max_length=400, null=False, description="图片位置")
     create_datetime = fields.DatetimeField(auto_now_add=True, description='创建时间')
-    content = fields.ForeignKeyField("all_models.Content", on_delete=fields.CASCADE)
     uploader = fields.ForeignKeyField("all_models.User", on_delete=fields.RESTRICT, null=False,
                                       related_name="attachment_images", description="上传者")
 
@@ -24,7 +22,6 @@ class AttachmentImage(AbstractPKModel):
 
 class AttachmentVideo(AbstractPKModel):
     """上传的视频数据模型"""
-    name = fields.CharField(max_length=200, null=True, description="视频名称")
     path = fields.CharField(max_length=400, null=False, description="视频位置")
     create_datetime = fields.DatetimeField(auto_now_add=True, description='创建时间')
     uploader = fields.ForeignKeyField("all_models.User", on_delete=fields.RESTRICT, null=False,
@@ -38,7 +35,6 @@ class AttachmentVideo(AbstractPKModel):
 
 class AttachmentFile(AbstractPKModel):
     """上传的文件数据模型"""
-    name = fields.CharField(max_length=200, null=True, description="附件名称")
     path = fields.CharField(max_length=400, null=False, description="附件位置")
     create_datetime = fields.DatetimeField(auto_now_add=True, description='创建时间')
     uploader = fields.ForeignKeyField("all_models.User", on_delete=fields.RESTRICT, null=False,
