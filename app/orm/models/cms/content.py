@@ -42,7 +42,6 @@ class Content(AbstractPKModel, MixinTimeFiled, MixinViewCountFiled):
     external_link = fields.CharField(max_length=2083, null=True, description="外部链接")
     status = fields.IntEnumField(ContentStatus, null=False, description="状态")
     is_top = fields.BooleanField(default=False, description="是否置顶")
-    is_top_datetime = fields.DatetimeField(null=True, description="置顶时间")
     check_back_reason = fields.CharField(max_length=500, null=True, description="退回修改原因")
     check_back_datetime = fields.DatetimeField(null=True, description="退回修改时间")
     check_approve_datetime = fields.DatetimeField(null=True, description="审核通过时间")
@@ -72,7 +71,7 @@ class Content(AbstractPKModel, MixinTimeFiled, MixinViewCountFiled):
     class Meta:
         table = "cms_content"
         table_description = "CMS内容数据模型"
-        ordering = ("-is_top", "-is_top_datetime", "-sort_datetime", "-create_datetime", "-modify_datetime")
+        ordering = ("-is_top", "-sort_datetime", "-create_datetime", "-modify_datetime")
 
 
 class ContentText(AbstractPKModel):
