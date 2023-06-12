@@ -18,7 +18,7 @@ class Topic(AbstractPKModel, MixinTimeFiled, MixinViewCountFiled):
     """
     name = fields.CharField(max_length=160, null=False, description="栏目名称")
     prefix_path = fields.CharField(max_length=320, null=False, unique=True, index=True, description="栏目路由前缀")
-    external_link = fields.CharField(max_length=2083, null=True, description='外部链接')
+    external_link = fields.CharField(max_length=2083, null=True, description="外部链接")
     has_text = fields.BooleanField(default=False, description="是否有内容")
     custom_topic_template = fields.CharField(max_length=500, null=False, description="栏目的前端渲染模板")
     custom_topic_text_template = fields.CharField(max_length=500, null=False, description="栏目本身内容的前端渲染模板")
@@ -31,6 +31,10 @@ class Topic(AbstractPKModel, MixinTimeFiled, MixinViewCountFiled):
     childrens: fields.ReverseRelation["Topic"]
     contents: fields.ReverseRelation["Content"]
     topic_text: fields.ReverseRelation["TopicText"]  # 栏目内容
+    # 图片、视频、附件 都使用JSON格式进行存储
+    attachment_images = fields.JSONField(null=True, description="封面图")
+    attachment_videos = fields.JSONField(null=True, description="视频")
+    attachment_files = fields.JSONField(null=True, description="附件")
 
     class Meta:
         table = "cms_topic"

@@ -38,40 +38,41 @@ class Content(AbstractPKModel, MixinTimeFiled, MixinViewCountFiled):
         **内容类型模型:
             1.与内容模型是一对多关系
     """
-    title = fields.CharField(max_length=500, null=False, index=True, description='标题')
-    external_link = fields.CharField(max_length=2083, null=True, description='外部链接')
-    status = fields.IntEnumField(ContentStatus, null=False, description='状态')
-    is_top = fields.BooleanField(default=False, description='是否置顶')
-    is_top_datetime = fields.DatetimeField(null=True, description='置顶时间')
-    check_back_reason = fields.CharField(max_length=500, null=True, description='退回修改原因')
-    check_back_datetime = fields.DatetimeField(null=True, description='退回修改时间')
-    check_approve_datetime = fields.DatetimeField(null=True, description='审核通过时间')
-    recycle_bin_datetime = fields.DatetimeField(null=True, description='加入回收站时间')
-    sort_datetime = fields.DatetimeField(null=False, default=datetime.now, description='排序时间')
+    title = fields.CharField(max_length=500, null=False, index=True, description="标题")
+    external_link = fields.CharField(max_length=2083, null=True, description="外部链接")
+    status = fields.IntEnumField(ContentStatus, null=False, description="状态")
+    is_top = fields.BooleanField(default=False, description="是否置顶")
+    is_top_datetime = fields.DatetimeField(null=True, description="置顶时间")
+    check_back_reason = fields.CharField(max_length=500, null=True, description="退回修改原因")
+    check_back_datetime = fields.DatetimeField(null=True, description="退回修改时间")
+    check_approve_datetime = fields.DatetimeField(null=True, description="审核通过时间")
+    recycle_bin_datetime = fields.DatetimeField(null=True, description="加入回收站时间")
+    sort_datetime = fields.DatetimeField(null=False, default=datetime.now, description="排序时间")
     custom_content_template = fields.CharField(max_length=500, null=False, description="内容的前端渲染模板")
-    authors = fields.CharField(max_length=300, null=True, description='作者')
-    content_types = fields.ManyToManyField('all_models.ContentType', related_name='contents', through='cms_content_content_type',
-                                            description='内容类型')
-    topic = fields.ForeignKeyField('all_models.Topic', on_delete=fields.RESTRICT, null=False, related_name='contents',
-                                    description='所属栏目')
-    check_back_user = fields.ForeignKeyField('all_models.User', on_delete=fields.RESTRICT, null=True, related_name='check_back_contents',
+    authors = fields.CharField(max_length=300, null=True, description="作者")
+    content_types = fields.ManyToManyField("all_models.ContentType", related_name="contents", through="cms_content_content_type",
+                                            description="内容类型")
+    topic = fields.ForeignKeyField("all_models.Topic", on_delete=fields.RESTRICT, null=False, related_name="contents",
+                                    description="所属栏目")
+    check_back_user = fields.ForeignKeyField("all_models.User", on_delete=fields.RESTRICT, null=True, related_name="check_back_contents",
                                              description="退回人")
-    check_approve_user = fields.ForeignKeyField('all_models.User', on_delete=fields.RESTRICT, null=True, related_name='check_approve_contents',
-                                    description='审核人')
-    recycle_bin_user = fields.ForeignKeyField('all_models.User', on_delete=fields.RESTRICT, null=True, related_name='recycle_bin_contents',
-                                    description='删除人')
-    creator = fields.ForeignKeyField('all_models.User', on_delete=fields.RESTRICT, null=False, related_name='contents',
-                                    description='创建者')
+    check_approve_user = fields.ForeignKeyField("all_models.User", on_delete=fields.RESTRICT, null=True, related_name="check_approve_contents",
+                                    description="审核人")
+    recycle_bin_user = fields.ForeignKeyField("all_models.User", on_delete=fields.RESTRICT, null=True, related_name="recycle_bin_contents",
+                                    description="删除人")
+    creator = fields.ForeignKeyField("all_models.User", on_delete=fields.RESTRICT, null=False, related_name="contents",
+                                    description="创建者")
     # ContentText 一对一关系
-    content_text: fields.ReverseRelation['ContentText']
-    # 图片与附件, 可以使用多对多关系, 在构建的中间表中使用额外的字段标明用途
-    attachment_images = fields.JSONField(null=True, description='封面图')
-    attachment_files = fields.JSONField(null=True, description='附件')
+    content_text: fields.ReverseRelation["ContentText"]
+    # 图片、视频、附件 都使用JSON格式进行存储
+    attachment_images = fields.JSONField(null=True, description="封面图")
+    attachment_videos = fields.JSONField(null=True, description="视频")
+    attachment_files = fields.JSONField(null=True, description="附件")
 
     class Meta:
-        table = 'cms_content'
-        table_description = 'CMS内容数据模型'
-        ordering = ('-is_top', '-is_top_datetime', '-sort_datetime', '-create_datetime', '-modify_datetime')
+        table = "cms_content"
+        table_description = "CMS内容数据模型"
+        ordering = ("-is_top", "-is_top_datetime", "-sort_datetime", "-create_datetime", "-modify_datetime")
 
 
 class ContentText(AbstractPKModel):
@@ -79,13 +80,13 @@ class ContentText(AbstractPKModel):
     内容的内容文本的数据库模型
         1.因为该数据可能很长很大,因此我们为了Topic模型的加载速度,将其单独分出来(好像也是可以不分,然后用only做)
     """
-    text = fields.TextField(null=True, description='内容文本')
-    content = fields.OneToOneField('all_models.Content', related_name='content_text')
+    text = fields.TextField(null=True, description="内容文本")
+    content = fields.OneToOneField("all_models.Content", related_name="content_text")
 
     class Meta:
-        table = 'cms_content_text'
-        table_description = 'CMS内容的文本数据模型'
-        ordering = ('id',)
+        table = "cms_content_text"
+        table_description = "CMS内容的文本数据模型"
+        ordering = ("id",)
 
 
 class ContentType(AbstractPKModel, MixinTimeFiled):
@@ -94,13 +95,13 @@ class ContentType(AbstractPKModel, MixinTimeFiled):
         1.用于动态生成内容的类型
         2.内容类型可用于前端进行特定区域展示
     """
-    name = fields.CharField(max_length=100, null=False, unique=True, description='内容类型名称')
-    description = fields.CharField(max_length=300, null=True, description='备注')
-    creator = fields.ForeignKeyField('all_models.User', on_delete=fields.RESTRICT, null=False, related_name='content_types',
-                                    description='创建者')
-    contents: fields.ManyToManyRelation['Content']
+    name = fields.CharField(max_length=100, null=False, unique=True, description="内容类型名称")
+    description = fields.CharField(max_length=300, null=True, description="备注")
+    creator = fields.ForeignKeyField("all_models.User", on_delete=fields.RESTRICT, null=False, related_name="content_types",
+                                    description="创建者")
+    contents: fields.ManyToManyRelation["Content"]
 
     class Meta:
-        table = 'cms_content_type'
-        table_description = 'CMS内容类型的数据模型'
-        ordering = ('id',)
+        table = "cms_content_type"
+        table_description = "CMS内容类型的数据模型"
+        ordering = ("id",)
