@@ -50,7 +50,7 @@ class TopicText(AbstractPKModel):
     """
     text = fields.TextField(null=True, description="栏目内容文本")
     topic = fields.OneToOneField("all_models.Topic", null=False, on_delete=fields.CASCADE,
-                                                                   related_name="topic_text")
+                                related_name="topic_text")
 
     class Meta:
         table = "cms_topic_text"
