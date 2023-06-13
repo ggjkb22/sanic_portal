@@ -35,8 +35,6 @@ class User(AbstractPKModel):
     user_role_rel: fields.ReverseRelation["UserRoleRel"]
     # 与子站的关系
     subsites: fields.ReverseRelation["SubSite"]
-    # 与栏目的关系
-    topics: fields.ReverseRelation["Topic"]
     # 与内容类型的关系
     content_types: fields.ReverseRelation["ContentType"]
     # 与内容的关系

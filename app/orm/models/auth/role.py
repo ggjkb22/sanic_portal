@@ -20,13 +20,18 @@ class Role(AbstractPKModel, MixinTimeFiled):
     """
     name = fields.CharField(max_length=50, null=False, unique=True, index=True, description="角色名称")
     description = fields.CharField(max_length=300, null=True, description="备注")
-
-    users: fields.ManyToManyRelation["User"]  # 与User多对多关系
-    user_role_rel: fields.ReverseRelation["UserRoleRel"]  # 与auth_user_role_rel中间表一对多关系
     # 与 MenuPermission 多对多关系(使用默认中间表)
     menu_permissions = fields.ManyToManyField("all_models.MenuPermission", related_name="roles", on_delete="CASCADE",
                                               through="auth_role_menu_permission",
                                               description="角色的菜单权限")
+    topics = fields.ManyToManyField("all_models.Topic", related_name="roles", null=True, on_delete=fields.CASCADE,
+                                    through="auth_role_topic_rel", forward_key="topic_id", backward_key="role_id",
+                                    description="角色的栏目数据权限")
+    role_topic_rel: fields.ReverseRelation["RoleTopicRel"]
+    users: fields.ManyToManyRelation["User"]  # 与User多对多关系
+    user_role_rel: fields.ReverseRelation["UserRoleRel"]  # 与auth_user_role_rel中间表一对多关系
+
+
 
     class Meta:
         table = 'auth_role'
@@ -79,3 +84,5 @@ class UserRoleRel(AbstractPKModel):
         table_description = '权限系统中的用户与角色的多对多中间表'
         ordering = ('id',)
         unique_together = (('user', 'role'),)  # 联合唯一(用户ID与角色ID)
+
+

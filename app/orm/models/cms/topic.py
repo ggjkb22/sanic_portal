@@ -2,6 +2,8 @@
 # Date:   2023-6-10
 # Desc:   CMS栏目数据模型
 
+
+from enum import IntEnum
 from tortoise import fields
 from app.orm.models.base import AbstractPKModel, MixinTimeFiled, MixinViewCountFiled
 
@@ -17,7 +19,8 @@ class Topic(AbstractPKModel, MixinTimeFiled, MixinViewCountFiled):
         6.parent_topic为空则表示
     """
     name = fields.CharField(max_length=160, null=False, description="栏目名称")
-    prefix_path = fields.CharField(max_length=320, null=False, unique=True, index=True, description="栏目路由前缀")
+    prefix_path = fields.CharField(max_length=320, null=False, unique=True, index=True, description="栏目路径前缀")
+    description = fields.CharField(max_length=500, null=True, description="备注")
     external_link = fields.CharField(max_length=2083, null=True, description="外部链接")
     has_text = fields.BooleanField(default=False, description="是否有内容")
     custom_topic_template = fields.CharField(max_length=500, null=False, description="栏目的前端渲染模板")
@@ -31,6 +34,8 @@ class Topic(AbstractPKModel, MixinTimeFiled, MixinViewCountFiled):
     childrens: fields.ReverseRelation["Topic"]
     contents: fields.ReverseRelation["Content"]
     topic_text: fields.ReverseRelation["TopicText"]  # 栏目内容
+    roles: fields.ManyToManyRelation["Role"]  # 与User多对多关系
+    role_topic_rel: fields.ReverseRelation["RoleTopicRel"]
     # 图片、视频、附件 都使用JSON格式进行存储
     attachment_images = fields.JSONField(null=True, description="封面图")
     attachment_videos = fields.JSONField(null=True, description="视频")
@@ -56,3 +61,24 @@ class TopicText(AbstractPKModel):
         table = "cms_topic_text"
         table_description = "CMS栏目内容数据模型"
         ordering = ("id",)
+
+
+class TopicDataPermission(IntEnum):
+    """栏目数据权限枚举类"""
+    publish = 1
+    audit = 2
+
+
+class RoleTopicRel(AbstractPKModel):
+    """Role与Topic多对多关联表"""
+    role = fields.ForeignKeyField("all_models.Role", related_name="role_topic_rel", null=False,
+                                  on_delete=fields.CASCADE, description="与角色关联的外键")
+    topic = fields.ForeignKeyField("all_models.Topic", related_name="role_topic_rel", null=False,
+                                  on_delete=fields.CASCADE, description="与栏目关联的外键")
+    data_level = fields.IntEnumField(TopicDataPermission, null=False, description="角色的栏目数据权限等级")
+
+    class Meta:
+        table = "auth_role_topic_rel"
+        table_description = '权限系统中的角色与栏目的多对多中间表'
+        ordering = ('id',)
+        unique_together = (('role', 'topic'),)  # 联合唯一(用户ID与角色ID)

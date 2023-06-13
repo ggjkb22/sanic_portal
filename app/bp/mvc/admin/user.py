@@ -12,8 +12,7 @@ from tortoise.transactions import in_transaction
 from tortoise.expressions import Q
 from app.tools.template import jinja2_async_render
 from app.orm.models.system import SystemSetting
-from app.orm.models.auth.user import User
-from app.orm.models.auth.role import Role
+from app.orm.models.auth import User, Role
 from app.verify.form.admin import *
 from app.tools.state_check.menu_permission_check import hplus_menu_permission_check
 from app.tools.state_check.login_state import login_check
