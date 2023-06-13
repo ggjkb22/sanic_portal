@@ -19,6 +19,7 @@ class SubSiteSearchArgs(SanicVerifyBaseModel):
     limit: Optional[int] = Field(default=None, gt=0, description="限制数")
     id: Optional[str] = Field(default=None, description="子站ID字段的查询关键词")
     name: Optional[str] = Field(default=None, description="站点名称字段的查询关键词")
+    prefix_path: Optional[str] = Field(default=None, description="站点路径前缀字段的查询关键词")
     description: Optional[str] = Field(default=None, description="描述字段的查询关键词")
     recycled_delete_days: Optional[int] = Field(default=None, description="回收站定期清理时间字段的查询关键词")
     creator: Optional[str] = Field(default=None, description="创建者字段的查询关键词")

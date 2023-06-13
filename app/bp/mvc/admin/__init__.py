@@ -7,6 +7,7 @@ from .system import *
 from .index import *
 from .user import *
 from .role import *
+from .subsite import *
 
 admin_bp = Blueprint("admin", url_prefix="/admin")
 
@@ -37,6 +38,10 @@ admin_bp.add_route(RolesDataView.as_view(), "/role/data", name="role_data")
 admin_bp.add_route(RoleAddView.as_view(), "/role/add", name="role_add")
 admin_bp.add_route(RoleDelView.as_view(), "/role/del", name="role_del")
 admin_bp.add_route(RoleModifyView.as_view(), "/role/modify", name="role_modify")
+
+# 子站
+admin_bp.add_route(SubSiteTableView.as_view(), "/subsite/table", name="subsite_table")
+admin_bp.add_route(SubSitesDataView.as_view(), "/subsite/data", name="subsite_data")
 
 # 系统设置
 admin_bp.add_route(SystemAuthSettingsView.as_view(), "/system/auth/modify", name="system_auth_modify")

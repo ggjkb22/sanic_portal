@@ -67,13 +67,7 @@
                                                onclick="changeDropMenuButton('#dtRangeSearchButton', 'create_datetime', '创建日期')">创建日期</a>
                                         </li>
                                         <li><a href="javascript:;"
-                                               onclick="changeDropMenuButton('#dtRangeSearchButton', 'psw_last_modified_datetime', '密码最后修改日期')">密码最后修改日期</a>
-                                        </li>
-                                        <li><a href="javascript:;"
-                                               onclick="changeDropMenuButton('#dtRangeSearchButton', 'info_last_modified_datetime', '信息最后修改日期')">信息最后修改日期</a>
-                                        </li>
-                                        <li><a href="javascript:;"
-                                               onclick="changeDropMenuButton('#dtRangeSearchButton', 'last_login_dt', '最后登录日期')">最后登录日期</a>
+                                               onclick="changeDropMenuButton('#dtRangeSearchButton', 'modify_datetime', '修改日期')">修改日期</a>
                                         </li>
                                         <li><a href="javascript:;"
                                                onclick="changeDropMenuButton('#dtRangeSearchButton', 'all_dt_field', '所有时间')">所有时间</a>
@@ -95,13 +89,13 @@
                 </div>
                 <div class="ibox ">
                     <div class="ibox-content">
-                        <div class="btn-group-sm" id="UserTableToolbar" role="group">
-                            <a class="btn btn-success" onclick="userAddFrame()"><i class="fa fa-plus"></i>新增</a>
-                            <a class="btn btn-primary" onclick="userEditForm()"><i class="fa fa-edit"></i>编辑</a>
-                            <a class="btn btn-danger" onclick="userDelConfirm()"><i class="fa fa-remove"></i>删除</a>
+                        <div class="btn-group-sm" id="SubsiteTableToolbar" role="group">
+                            <a class="btn btn-success" onclick="subsiteAddFrame()"><i class="fa fa-plus"></i>新增</a>
+                            <a class="btn btn-primary" onclick="subsiteEditForm()"><i class="fa fa-edit"></i>编辑</a>
+                            <a class="btn btn-danger" onclick="subsiteDelConfirm()"><i class="fa fa-remove"></i>删除</a>
                             <a class="btn btn-warning" onclick="dataExport()"><i class="fa fa-download"></i>导出</a>
                         </div>
-                        <table id="UserTable"></table>
+                        <table id="SubsiteTable"></table>
                     </div>
                 </div>
             </div>
@@ -136,11 +130,13 @@
         function resetCustomSearchForm() {
             document.getElementById('customSearchForm').reset();
             $("#keywordDefaultA").click();
+            $("#dtDefaultA").click();
+            commitCustomSearchForm();
         };
 
         // 提交自定义查询
         function commitCustomSearchForm() {
-            $("#UserTable").bootstrapTable("refresh");
+            $("#SubsiteTable").bootstrapTable("refresh");
         };
 
         // 刷新当前标签页
@@ -168,9 +164,9 @@
             ;
         };
         // 初始化表格
-        $('#UserTable').bootstrapTable({
-            url: '{{ request.url_for("admin.user_data") }}',
-            toolbar: '#UserTableToolbar',
+        $('#SubsiteTable').bootstrapTable({
+            url: '{{ request.url_for("admin.subsite_data") }}',
+            toolbar: '#SubsiteTableToolbar',
             uniqueId: 'id',
             cache: false,
             // striped: true,
@@ -196,7 +192,6 @@
             queryParams: function (params) {
                 var keywordField = $("#keywordSearchButton").attr("field");
                 var keywordVal = $("#keywordSearchInput").val();
-                var canUse = $("#canUseSearch").val();
                 var dtRangeSearchField = $("#dtRangeSearchButton").attr("field");
                 var startDt = $("#startDt").val();
                 var endDt = $("#endDt").val();
@@ -206,7 +201,6 @@
                     offset: params.offset,
                     limit: params.limit,
                     [keywordField]: keywordVal,
-                    can_use: canUse,
                     [dtRangeSearchField]: [startDt, endDt]
                 };
                 return temp
@@ -214,7 +208,7 @@
             onLoadSuccess: function (data) {
                 if (data.status_code === 200) {
                     // 对上下页进行限制
-                    var page = $("#UserTable").bootstrapTable("getOptions");
+                    var page = $("#SubsiteTable").bootstrapTable("getOptions");
                     if (page.pageNumber == 1) {
                         $(".page-pre").addClass("disabled");
                         $(".page-next").removeClass("disabled");
@@ -233,7 +227,7 @@
                     ;
                 } else {
                     window.parent.toastr.error(data.errors || "未指定的错误");
-                    $('#UserTable').bootstrapTable("removeAll");
+                    $('#SubsiteTable').bootstrapTable("removeAll");
                 }
                 ;
             },
@@ -253,62 +247,47 @@
                 checkbox: true
             }, {
                 field: 'id',
-                title: '用户ID',
+                title: '子站ID',
                 align: 'center',
                 sortable: true
             }, {
-                field: 'username',
-                title: '用户名',
+                field: 'name',
+                title: '站点名称',
                 align: 'center',
                 sortable: true
+            }, {
+                field: 'prefix_path',
+                title: '站点路径前缀',
+                align: 'center',
+                sortable: true,
             }, {
                 field: 'description',
                 title: '描述',
                 align: 'center',
                 sortable: true,
-            }, {
-                field: 'can_use',
-                title: '是否可用',
+            },{
+                field: 'recycled_delete_days',
+                title: '回收站定期清理时间',
                 align: 'center',
                 sortable: true,
-                formatter: function (res) {
-                    if (res) {
-                        return "<span class='label-primary' style='padding: 4px;'>可用</span>"
-                    } else {
-                        return "<span class='label-danger' style='padding: 4px;'>禁用</span>"
-                    }
-                }
+            }, {
+                field: 'creator',
+                title: '创建者',
+                align: 'center',
+                sortable: true,
             }, {
                 field: 'create_datetime',
-                title: '创建日期',
+                title: '创建时间',
                 align: 'center',
                 sortable: true,
                 visible: false,
                 formatter: dtHandler
             }, {
-                field: 'psw_last_modified_datetime',
-                title: '密码最后修改日期',
+                field: 'modify_datetime',
+                title: '修改时间',
                 align: 'center',
                 sortable: true,
                 visible: false,
-                formatter: dtHandler
-            }, {
-                field: 'info_last_modified_datetime',
-                title: '信息最后修改日期',
-                align: 'center',
-                sortable: true,
-                visible: false,
-                formatter: dtHandler
-            }, {
-                field: 'last_login_ip',
-                title: '最后登录IP',
-                align: 'center',
-                sortable: true,
-            }, {
-                field: 'last_login_dt',
-                title: '最后登录日期',
-                align: 'center',
-                sortable: true,
                 formatter: dtHandler
             }, {
                 field: 'operations',
@@ -317,7 +296,7 @@
                 sortable: false,
                 width: 140,
                 formatter: function (value, row, index) {
-                    var html_str = '<a class="btn btn-success btn-xs" style="margin-right: 5px;" ef="javascript:;" onclick="userSingleEditForm(' + row.id + ')"><i class="fa fa-edit"></i>编辑</a><a class="btn btn-danger btn-xs " style="margin-right: 5px;" href="javascript:;" onclick="userSingleDelConfirm(' + row.id + ',\'' + row.username + '\')"><i class="fa fa-remove"></i>删除</a>';
+                    var html_str = '<a class="btn btn-danger btn-xs " style="margin-right: 5px;" href="javascript:;" onclick="userSingleDelConfirm(' + row.id + ',\'' + row.name + '\')"><i class="fa fa-remove"></i>删除</a>';
                     return html_str;
                 }
             }]
@@ -363,7 +342,7 @@
         laydate(start);
         laydate(end);
         // 添加用户弹窗(上方按钮)
-        var userAddFrame = function () {
+        var subsiteAddFrame = function () {
             var lo = window.parent.layer.open({
                 type: 2,
                 title: "添加用户",
@@ -381,8 +360,8 @@
             });
         };
         // 编辑用户(上方按钮)
-        var userEditForm = function () {
-            var select_rows = $('#UserTable').bootstrapTable("getSelections");
+        var subsiteEditForm = function () {
+            var select_rows = $('#SubsiteTable').bootstrapTable("getSelections");
             var select_rows_length = select_rows.length;
             if (select_rows_length <= 0) {
                 parent.layer.msg("请选择一条记录")
@@ -403,8 +382,8 @@
             ;
         };
         // 删除用户(上方按钮)
-        var userDelConfirm = function () {
-            var select_rows = $('#UserTable').bootstrapTable("getSelections");
+        var subsiteDelConfirm = function () {
+            var select_rows = $('#SubsiteTable').bootstrapTable("getSelections");
             var select_rows_length = select_rows.length;
             if (select_rows_length <= 0) {
                 parent.layer.msg("请至少选择一条记录")
@@ -507,7 +486,7 @@
             var dtRangeSearchField = $("#dtRangeSearchButton").attr("field");
             var startDt = $("#startDt").val();
             var endDt = $("#endDt").val();
-            var table = $("#UserTable").bootstrapTable("getOptions")
+            var table = $("#SubsiteTable").bootstrapTable("getOptions")
             var temp = {
                 sort: table.sortName,
                 order: table.sortOrder,

@@ -11,6 +11,7 @@ from tortoise.transactions import in_transaction
 from tortoise.exceptions import IntegrityError
 from app.orm import t_instance_serialize, t_queryset_serialize
 from app.orm.models.auth import *
+from app.orm.models.cms import *
 from app.orm.models.system import SystemSetting
 from app.conf import get_config
 
@@ -80,6 +81,13 @@ async def init_menu_permission():
             await MenuPermission.create(name="添加角色", code="/mvc/admin/role/add", parent=role_manager_permission)
             await MenuPermission.create(name="删除角色", code="/mvc/admin/role/del", parent=role_manager_permission)
             await MenuPermission.create(name="修改角色", code="/mvc/admin/role/modify", parent=role_manager_permission)
+            # 子站管理及其子权限
+            subsite_manager_permission = await MenuPermission.create(name="子站管理", code="/mvc/admin/subsite/table",
+                                                                  parent=all_site_manager_permission)
+            await MenuPermission.create(name="子站数据", code="/mvc/admin/subsite/data", parent=subsite_manager_permission)
+            await MenuPermission.create(name="添加子站", code="/mvc/admin/subsite/add", parent=subsite_manager_permission)
+            await MenuPermission.create(name="删除子站", code="/mvc/admin/subsite/del", parent=subsite_manager_permission)
+            
             # 系统设置及其子权限
             system_settings_menu_permission = await MenuPermission.create(name="系统配置", code="/mvc/admin/system/menu",
                                                                           parent=all_site_manager_permission)
@@ -140,7 +148,7 @@ def testdb():
         from typing import List
         custom_config = get_config()
         await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
-        res = await MenuPermission.all().values("id", "name", "parent_id")
+        res = await SubSite.all().select_related("creator")
         pprint(res)
 
     run_async(inner())
