@@ -2,6 +2,7 @@
 # Date:   2023-6-6
 # Desc:   通用的验证器
 
+import re
 from datetime import datetime
 from typing import Optional, Tuple
 from app.conf import get_config
@@ -48,5 +49,10 @@ def dt_range_tuple_asc(dt_range_tuple: Tuple[datetime, datetime]):
     return sorted(dt_range_tuple)
 
 
-
+def validate_prefix_regexp(prefix: str):
+    """路径前缀正则匹配"""
+    re_res = re.match(r"[a-z0-9]+(?:-[a-z0-9]+)*", prefix)
+    if re_res is None:
+        raise ValueError("只能包含字母数字与横线")
+    return prefix
 

@@ -273,6 +273,11 @@ class RoleDelView(HTTPMethodView):
             self.res_json["message"] = "表单验证失败"
             self.res_json["errors"] = "表单参数错误"
             return json(self.res_json)
+        if 1 in data.role_ids:
+            self.res_json["status_code"] = 406
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["errors"] = "不能删除初始管理员角色"
+            return json(self.res_json)
         async with in_transaction() as connection:
             filter_q = [Q(pk=_id) for _id in data.role_ids]
             roles = await Role.filter(Q(*filter_q, join_type="OR")).delete()

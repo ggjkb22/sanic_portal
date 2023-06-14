@@ -17,11 +17,10 @@ from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
 from app.tools.state_check.menu_permission_check import hplus_menu_permission_check
 from app.verify.args.admin import SubSiteSearchArgs
+from app.verify.form.admin.subsite import *
 from app.tools.data_export import async_data_export_xlsx
 
-
-
-__all__ = ("SubSiteTableView", "SubSitesDataView")
+__all__ = ("SubSiteTableView", "SubSitesDataView", "SubSiteAddView", "SubSiteDelView", "SubSiteIndexView")
 
 
 class SubSiteTableView(HTTPMethodView):
@@ -37,7 +36,6 @@ class SubSiteTableView(HTTPMethodView):
             "request": request,
         }
         return await jinja2_async_render("hplus/admin/subsite/subsite_table.html", temp_ctx)
-
 
 
 class SubSitesDataView(HTTPMethodView):
@@ -75,7 +73,8 @@ class SubSitesDataView(HTTPMethodView):
                 else:
                     q_list.append(Q(Q(id__icontains=filter_v), Q(name__icontains=filter_v),
                                     Q(description__icontains=filter_v), Q(prefix_path__icontains=filter_v),
-                                    Q(recycled_delete_days__icontains=filter_v), Q(creator__username__icontains=filter_v), 
+                                    Q(recycled_delete_days__icontains=filter_v),
+                                    Q(creator__username__icontains=filter_v),
                                     join_type="OR"))
             elif isinstance(filter_v, tuple) or isinstance(filter_v, list):
                 if isinstance(filter_v[0], datetime) and isinstance(filter_v[1], datetime):
@@ -102,9 +101,10 @@ class SubSitesDataView(HTTPMethodView):
             return json(self.res_json)
         offset, limit, order, sort = data.offset, data.limit, data.order, data.sort
         values = ["id", "name", "prefix_path", "description", "recycled_delete_days",
-                  "creator__username", "create_datetime", "modify_datetime"]
+                  "creator", "create_datetime", "modify_datetime"]
         if sort not in values:
             sort = "id"
+        del values[5]
         search_dict = data.dict(exclude_unset=True, exclude_none=True, exclude={"offset", "limit", "order", "sort"})
         need_filter, q_express = self.generate_search_q(search_dict)
         if not need_filter:
@@ -112,10 +112,10 @@ class SubSitesDataView(HTTPMethodView):
         else:
             search_filter = SubSite.filter(Q(*q_express, join_type="AND")).select_related("creator")
         if request.args.get("export") == "xlsx":
-            subsites = await search_filter.order_by(f"{order}{sort}").values(*values)
+            subsites = await search_filter.order_by(f"{order}{sort}").values(*values, creator="creator__username")
             byte_stream = await async_data_export_xlsx(subsites,
-                                                       ["子站ID", "站点名称", "站点路径前缀", "描述", "回收站定期清理时间",
-                                                        "创建者", "创建时间", "修改时间"])
+                                                       ["子站ID", "站点名称", "站点路径前缀", "描述",
+                                                        "回收站定期清理间隔", "创建时间", "修改时间", "创建者"])
 
             async def _stream_fn(response):
                 while True:
@@ -128,8 +128,108 @@ class SubSitesDataView(HTTPMethodView):
             response.headers["Content-Disposition"] = "attachment; filename=站点数据导出.xlsx"
             return response
         else:
-            subsites = await search_filter.order_by(f"{order}{sort}").offset(offset).limit(limit).values(*values)
+            subsites = await search_filter.order_by(f"{order}{sort}").offset(offset).limit(limit).values(*values, creator="creator__username")
             subsite_total = await search_filter.count()
             self.res_json["rows"] = subsites
             self.res_json["total"] = subsite_total
             return json(self.res_json, dumps=orjson.dumps)
+
+
+class SubSiteAddView(HTTPMethodView):
+    """添加角色视图"""
+
+    def __init__(self):
+        self.res_json = {
+            "status_code": 200,
+            "message": "站点添加成功"
+        }
+
+    async def get(self, request: Request):
+        # 登录状态验证
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        await hplus_menu_permission_check(current_user, request.path)
+        # 获取所有菜单权限
+        temp_ctx = {
+            "request": request,
+        }
+        return await jinja2_async_render("hplus/admin/subsite/subsite_add_form.html", temp_ctx)
+
+    async def post(self, request: Request):
+        # 登录状态验证
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        await hplus_menu_permission_check(current_user, request.path)
+        # 验证表单
+        success, data = SubSiteAddForm.validate_sanic_form(request)
+        if not success:
+            self.res_json["status_code"] = 406
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["errors"] = data
+            return json(self.res_json)
+        # 验证站点名称是否存在
+        subsite_exists = await SubSite.exists(name=data.name)
+        if subsite_exists:
+            self.res_json["status_code"] = 406
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["errors"] = {"name": "该站点名称已存在"}
+            return json(self.res_json)
+        # 验证站点路径前缀是否存在
+        subsite_exists = await SubSite.exists(prefix_path=data.prefix_path)
+        if subsite_exists:
+            self.res_json["status_code"] = 406
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["errors"] = {"name": "该站点路径前缀已存在"}
+            return json(self.res_json)
+        # 创建站点
+        create_data = data.dict()
+        create_data.update({"creator": current_user})
+        await SubSite.auto_create(create_data)
+        return json(self.res_json)
+
+
+class SubSiteDelView(HTTPMethodView):
+    """子站删除视图"""
+
+    def __init__(self):
+        self.res_json = {
+            "status_code": 200,
+            "message": "角色删除成功"
+        }
+
+    async def post(self, request: Request):
+        # 登录状态验证
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        await hplus_menu_permission_check(current_user, request.path)
+        subsite_id = request.args.get("subsite_id")
+        if subsite_id:
+            request.form.update({"subsite_ids": [subsite_id]})
+        # 验证表单
+        success, data = SubSiteDelForm.validate_sanic_form(request)
+        if not success:
+            self.res_json["status_code"] = 406
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["errors"] = "表单参数错误"
+            return json(self.res_json)
+        async with in_transaction() as connection:
+            filter_q = [Q(pk=_id) for _id in data.subsite_ids]
+            subsites = await SubSite.filter(Q(*filter_q, join_type="OR")).delete()
+
+
+class SubSiteIndexView(HTTPMethodView):
+    """单个子站的后台管理界面视图"""
+
+    async def get(self, request: Request):
+        # 登录状态验证
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        await hplus_menu_permission_check(current_user, request.path)
+        temp_ctx = {
+            "request": request,
+        }
+        return await jinja2_async_render("hplus/admin/index/subsite/index.html", temp_ctx)

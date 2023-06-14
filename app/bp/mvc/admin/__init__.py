@@ -42,6 +42,10 @@ admin_bp.add_route(RoleModifyView.as_view(), "/role/modify", name="role_modify")
 # 子站
 admin_bp.add_route(SubSiteTableView.as_view(), "/subsite/table", name="subsite_table")
 admin_bp.add_route(SubSitesDataView.as_view(), "/subsite/data", name="subsite_data")
+admin_bp.add_route(SubSiteAddView.as_view(), "/subsite/add", name="subsite_add")
+admin_bp.add_route(SubSiteDelView.as_view(), "/subsite/del", name="subsite_del")
+# 子站管理后台首页
+admin_bp.add_route(SubSiteIndexView.as_view(), "/subsite/<prefix:slug>/index", name="subsite_index")
 
 # 系统设置
 admin_bp.add_route(SystemAuthSettingsView.as_view(), "/system/auth/modify", name="system_auth_modify")

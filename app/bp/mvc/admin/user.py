@@ -189,10 +189,9 @@ class UserAddView(HTTPMethodView):
             self.res_json["errors"] = {"username": "该用户名已存在"}
             return json(self.res_json)
         # 创建用户
-        async with in_transaction() as connection:
-            user = User(username=data.username, description=data.description, can_use=data.can_use)
-            await user.set_psw(data.password)
-            await user.save()
+        user = User(username=data.username, description=data.description, can_use=data.can_use)
+        await user.set_psw(data.password)
+        await user.save()
         # 更新用户角色
         await user.update_roles(data.roles)
         return json(self.res_json)
@@ -437,6 +436,11 @@ class UserDelView(HTTPMethodView):
             self.res_json["status_code"] = 406
             self.res_json["message"] = "表单验证失败"
             self.res_json["errors"] = "表单参数错误"
+            return json(self.res_json)
+        if 1 in data.user_ids:
+            self.res_json["status_code"] = 406
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["errors"] = "不能删除初始管理员用户"
             return json(self.res_json)
         if current_user_id in data.user_ids:
             self.res_json["status_code"] = 406

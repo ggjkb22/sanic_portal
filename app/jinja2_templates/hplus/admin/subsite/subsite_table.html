@@ -91,7 +91,6 @@
                     <div class="ibox-content">
                         <div class="btn-group-sm" id="SubsiteTableToolbar" role="group">
                             <a class="btn btn-success" onclick="subsiteAddFrame()"><i class="fa fa-plus"></i>新增</a>
-                            <a class="btn btn-primary" onclick="subsiteEditForm()"><i class="fa fa-edit"></i>编辑</a>
                             <a class="btn btn-danger" onclick="subsiteDelConfirm()"><i class="fa fa-remove"></i>删除</a>
                             <a class="btn btn-warning" onclick="dataExport()"><i class="fa fa-download"></i>导出</a>
                         </div>
@@ -296,7 +295,7 @@
                 sortable: false,
                 width: 140,
                 formatter: function (value, row, index) {
-                    var html_str = '<a class="btn btn-danger btn-xs " style="margin-right: 5px;" href="javascript:;" onclick="userSingleDelConfirm(' + row.id + ',\'' + row.name + '\')"><i class="fa fa-remove"></i>删除</a>';
+                    var html_str = '<a class="btn btn-danger btn-xs " style="margin-right: 5px;" href="javascript:;" onclick="subSiteSingleDelConfirm(' + row.id + ',\'' + row.name + '\')"><i class="fa fa-remove"></i>删除</a>';
                     return html_str;
                 }
             }]
@@ -341,47 +340,25 @@
         };
         laydate(start);
         laydate(end);
-        // 添加用户弹窗(上方按钮)
+        // 添加站点弹窗(上方按钮)
         var subsiteAddFrame = function () {
             var lo = window.parent.layer.open({
                 type: 2,
-                title: "添加用户",
+                title: "添加站点",
                 closeBtn: 1,
                 shadeClose: false,
                 shade: 0.3,
                 area: ['850px', '650px'],
                 maxmin: true,
                 //move: false,
-                content: '{{ request.url_for("admin.user_add") }}', //iframe的url，no代表不显示滚动条
+                content: '{{ request.url_for("admin.subsite_add") }}', //iframe的url，no代表不显示滚动条
                 yes: function (index) {
                     var iframeForm = window.parent.layer.getChildFrame('form', index);
                     iframeForm.submit();
                 }
             });
         };
-        // 编辑用户(上方按钮)
-        var subsiteEditForm = function () {
-            var select_rows = $('#SubsiteTable').bootstrapTable("getSelections");
-            var select_rows_length = select_rows.length;
-            if (select_rows_length <= 0) {
-                parent.layer.msg("请选择一条记录")
-            } else {
-                var lo = window.parent.layer.open({
-                    type: 2,
-                    title: "编辑用户",
-                    closeBtn: 1,
-                    shadeClose: false,
-                    shade: 0.3,
-                    area: ['850px', '550px'],
-                    maxmin: true,
-                    //move: false,
-                    content: '{{ request.url_for("admin.user_admin_modify") }}?user_id=' + select_rows[0].id
-                });
-            }
-            ;
-            ;
-        };
-        // 删除用户(上方按钮)
+        // 删除站点(上方按钮)
         var subsiteDelConfirm = function () {
             var select_rows = $('#SubsiteTable').bootstrapTable("getSelections");
             var select_rows_length = select_rows.length;
@@ -392,23 +369,23 @@
                         btn: ['确定', '取消'],
                         shade: 0.3
                     }, function () {
-                        var user_ids = [];
+                        var subsite_ids = [];
                         for (var i = 0; i < select_rows_length; i++) {
-                            user_ids.push(select_rows[i].id);
+                            subsite_ids.push(select_rows[i].id);
                         }
                         ;
                         $.ajax({
                             type: 'post',
-                            url: '{{ request.url_for("admin.user_del") }}',
+                            url: '{{ request.url_for("admin.subsite_del") }}',
                             traditional: true,
                             data: {
-                                user_ids: user_ids
+                                subsite_ids: subsite_ids
                             },
                             success: function (res) {
                                 var code = res.status_code
                                 if (code === 200) {
                                     refreshTab();
-                                    parent.toastr.success("用户删除成功");
+                                    parent.toastr.success("站点删除成功");
                                 } else if (code === 403) {
                                     window.parent.toastr.warning(res.message)
                                 } else if (code === 406) {
@@ -430,35 +407,21 @@
             }
             ;
         };
-        // 编辑用户(表格中操作按钮)
-        var userSingleEditForm = function (userId) {
-            var lo = window.parent.layer.open({
-                type: 2,
-                title: "编辑用户",
-                closeBtn: 1,
-                shadeClose: false,
-                shade: 0.3,
-                area: ['850px', '550px'],
-                maxmin: true,
-                //move: false,
-                content: '{{ request.url_for("admin.user_admin_modify") }}?user_id=' + userId
-            });
-        };
-        // 删除用户(表格中操作按钮)
-        var userSingleDelConfirm = function (userId, username) {
-            var index = parent.layer.confirm("确定删除该用户( " + username + " )吗？", {
+        // 删除站点(表格中操作按钮)
+        var subSiteSingleDelConfirm = function (subsiteId, subsiteName) {
+            var index = parent.layer.confirm("确定删除该站点( " + subsiteName + " )吗？", {
                     btn: ['确定', '取消'],
                     shade: 0.3
                 }, function () {
                     $.ajax({
                         type: 'post',
-                        url: '{{ request.url_for("admin.user_del") }}?user_id=' + userId,
+                        url: '{{ request.url_for("admin.subsite_del") }}?subsite_id=' + subsiteId,
                         traditional: true,
                         success: function (res) {
                             var code = res.status_code
                             if (code === 200) {
                                 refreshTab();
-                                parent.toastr.success("用户删除成功");
+                                parent.toastr.success("站点删除成功");
                             } else if (code === 403) {
                                 window.parent.toastr.warning(res.message)
                             } else if (code === 406) {
@@ -491,12 +454,11 @@
                 sort: table.sortName,
                 order: table.sortOrder,
                 [keywordField]: keywordVal,
-                can_use: canUse,
                 [dtRangeSearchField]: [startDt, endDt],
                 export: 'xlsx'
             };
             var params = $.param(temp)
-            window.open('{{ request.url_for("admin.user_data") }}?' + params)
+            window.open('{{ request.url_for("admin.subsite_data") }}?' + params)
         };
     </script>
 {% endblock body_end_js %}
