@@ -1,5 +1,5 @@
 {% extends 'hplus/base.html' %}
-{% block title %}用户管理页面{% endblock title %}
+{% block title %}站点管理页面{% endblock title %}
 
 {% block head_css %}
     <link href="{{ request.url_for('static', filename='hplus/css/bootstrap.min.css') }}" rel="stylesheet">
@@ -238,7 +238,7 @@
                 if (res.responseText.indexOf("权限不足") != -1) {
                     window.parent.toastr.warning("当前用户权限不足！");
                 } else {
-                    window.parent.toastr.error("用户数据加载失败，请稍后刷新重试！");
+                    window.parent.toastr.error("站点数据加载失败，请稍后刷新重试！");
                 }
                 ;
             },
@@ -253,7 +253,11 @@
                 field: 'name',
                 title: '站点名称',
                 align: 'center',
-                sortable: true
+                sortable: true,
+                formatter: function (value, row, index) {
+                    var html_str = '<a target="_blank" href="' + "{{ request.scheme }}://{{ request.host }}/mvc/admin/subsite/" + row.prefix_path + "/index" + '">' + value + '</a>';
+                    return html_str;
+                }
             }, {
                 field: 'prefix_path',
                 title: '站点路径前缀',

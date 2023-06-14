@@ -220,10 +220,11 @@ class SubSiteDelView(HTTPMethodView):
             subsites = await SubSite.filter(Q(*filter_q, join_type="OR")).delete()
 
 
+from sanic import html
 class SubSiteIndexView(HTTPMethodView):
     """单个子站的后台管理界面视图"""
 
-    async def get(self, request: Request):
+    async def get(self, request: Request, prefix: str):
         # 登录状态验证
         current_user_id = await login_check(request)
         # 用户权限检查
