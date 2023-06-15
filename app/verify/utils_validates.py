@@ -32,9 +32,11 @@ def order_validate(order: Optional[str]):
     """排序的order参数验证"""
     if order is None:
         order = ""
+    order = order.strip()
+    if order == "asc":
+        return ""
     else:
-        order = "" if order.strip() == "asc" else "-"
-    return order
+        return "-"
 
 
 def sort_validate(sort: Optional[str]):
@@ -55,4 +57,3 @@ def validate_prefix_regexp(prefix: str):
     if re_res is None:
         raise ValueError("只能包含字母数字与横线")
     return prefix
-

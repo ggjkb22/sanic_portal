@@ -33,7 +33,7 @@ class MixinViewCountFiled:
     用于继承访问量字段的 MixIn
         1.通过中间件写入redis,再定期写入该数据库字段
     """
-    views_total = fields.IntField(default=0,description='总访问量')
-    views_month = fields.IntField(default=0,description='月访问量')
-    views_week = fields.IntField(default=0,description='周访问量')
-    views_today = fields.IntField(default=0,description='当日访问量')
+    views_total = fields.IntField(default=0, description='总访问量')
+    views_month = fields.IntField(default=0, description='月访问量')
+    views_week = fields.IntField(default=0, description='周访问量')
+    views_today = fields.IntField(default=0, description='当日访问量')

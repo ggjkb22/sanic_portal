@@ -9,12 +9,13 @@
     <link href="{{ request.url_for('static', filename='hplus/css/style.css ') }}" rel="stylesheet">
     <link href="{{ request.url_for('static', filename='hplus/css/plugins/bootstrap-table/bootstrap-table.min.css') }}"
           rel="stylesheet">
+    <link href="{{ request.url_for('static', filename='hplus/css/plugins/laydate/laydate.css') }}" rel="stylesheet">
     <link href="{{ request.url_for('static', filename='hplus/css/plugins/toastr/toastr.min.css ') }}" rel="stylesheet">
 {% endblock head_css %}
 
 {% block body %}
 <body class="gray-bg top-navigation">
-    <div id="wrapper">
+    <div>
         <div id="page-wrapper" class="gray-bg">
             <div class="row border-bottom white-bg">
                 <nav class="navbar navbar-static-top" role="navigation">
@@ -63,7 +64,7 @@
                         <div class="col-sm-12">
                             <div class="ibox ">
                                 <div class="ibox-content">
-                                    <form id="customSearchDiv"  role="form" class="form-inline" id="customSearchForm" style="display: block; margin-bottom: 15px;">
+                                    <form id="customSearchForm" role="form" class="form-inline" style="display: block; margin-bottom: 15px;">
                                         <div class="form-group inline-form">
                                             <label class="control-label inline-form-label">关键词：</label>
                                             <div class="input-group-btn btn-inline">
@@ -72,24 +73,29 @@
                                                         class="caret"></span></button>
                                                 <ul class="dropdown-menu search-menu">
                                                     <li><a href="javascript:;"
-                                                           onclick="changeDropMenuButton('#keywordSearchButton', 'id', '用户ID')">用户ID</a>
+                                                           onclick="changeDropMenuButton('#keywordSearchButton', 'id', '站点ID')">站点ID</a>
                                                     </li>
                                                     <li><a href="javascript:;"
-                                                           onclick="changeDropMenuButton('#keywordSearchButton', 'username', '用户名')">用户名</a>
+                                                           onclick="changeDropMenuButton('#keywordSearchButton', 'name', '站点名称')">站点名称</a>
+                                                    </li>
+                                                    <li><a href="javascript:;"
+                                                           onclick="changeDropMenuButton('#keywordSearchButton', 'prefix_path', '站点路径前缀')">站点路径前缀</a>
                                                     </li>
                                                     <li><a href="javascript:;"
                                                            onclick="changeDropMenuButton('#keywordSearchButton', 'description', '描述')">描述</a>
                                                     </li>
                                                     <li><a href="javascript:;"
-                                                           onclick="changeDropMenuButton('#keywordSearchButton', 'last_login_ip', '最后登录IP')">最后登录IP</a>
+                                                           onclick="changeDropMenuButton('#keywordSearchButton', 'creator', '创建者')">创建者</a>
+                                                    </li>
+                                                    <li><a href="javascript:;"
+                                                           onclick="changeDropMenuButton('#keywordSearchButton', 'recycled_delete_days', '回收站定期清理时间')">回收站定期清理时间</a>
                                                     </li>
                                                     <li><a id="keywordDefaultA" href="javascript:;"
                                                            onclick="changeDropMenuButton('#keywordSearchButton', 'all_keyword_field', '全文检索')">全文检索</a>
                                                     </li>
                                                 </ul>
                                             </div>
-                                            <input type="text" placeholder="请输入关键词" id="keywordSearchInput"
-                                                   class="form-control">
+                                            <input type="text" placeholder="请输入关键词" id="keywordSearchInput" class="form-control">
                                         </div>
                                         <div class="form-group inline-form">
                                             <label class="control-label inline-form-label">时间范围：</label>
@@ -102,13 +108,7 @@
                                                            onclick="changeDropMenuButton('#dtRangeSearchButton', 'create_datetime', '创建日期')">创建日期</a>
                                                     </li>
                                                     <li><a href="javascript:;"
-                                                           onclick="changeDropMenuButton('#dtRangeSearchButton', 'psw_last_modified_datetime', '密码最后修改日期')">密码最后修改日期</a>
-                                                    </li>
-                                                    <li><a href="javascript:;"
-                                                           onclick="changeDropMenuButton('#dtRangeSearchButton', 'info_last_modified_datetime', '信息最后修改日期')">信息最后修改日期</a>
-                                                    </li>
-                                                    <li><a href="javascript:;"
-                                                           onclick="changeDropMenuButton('#dtRangeSearchButton', 'last_login_dt', '最后登录日期')">最后登录日期</a>
+                                                           onclick="changeDropMenuButton('#dtRangeSearchButton', 'modify_datetime', '修改日期')">修改日期</a>
                                                     </li>
                                                     <li><a href="javascript:;"
                                                            onclick="changeDropMenuButton('#dtRangeSearchButton', 'all_dt_field', '所有时间')">所有时间</a>
@@ -125,12 +125,11 @@
                                                 class="fa fa-search"></i>&nbsp;搜索</a>
                                         <a class="btn btn-warning btn-rounded btn-sm" onclick="resetCustomSearchForm()"><i
                                                 class="fa fa-refresh"></i>&nbsp;重置</a>
-                                        <hr>
                                     </form>
-                                    <div class="btn-group-sm" id="UserTableToolbar" role="group">
+                                    <div class="btn-group-sm" id="SubSiteCanEnterTableToolbar" role="group">
                                         <a class="btn btn-warning" onclick="dataExport()"><i class="fa fa-download"></i>导出</a>
                                     </div>
-                                    <table id="subSiteTable"></table>
+                                    <table id="subSiteCanEnterTable"></table>
                                 </div>
                             </div>
                         </div>
@@ -152,24 +151,18 @@
     <script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/locale/bootstrap-table-zh-CN.min.js') }}"></script>
     <!-- 第三方插件 -->
     <script src="{{ request.url_for('static', filename='hplus/js/plugins/layer/layer.min.js') }}"></script>
+    <script src="{{ request.url_for('static', filename='hplus/js/plugins/layer/laydate/laydate.js') }}"></script>
     <script src="{{ request.url_for('static', filename='hplus/js/plugins/toastr/toastr.min.js ') }}"></script>
     <script type="text/javascript">
         toastr.options = {
             "closeButton": true,
             "debug": false,
-            // "newestOnTop": false,
             "progressBar": true,
-            "positionClass": "toast-top-center", // 提示框位置，这里填类名
+            "positionClass": "toast-top-center",
             "preventDuplicates": true,
-            // "onclick": null,
-            "showDuration": "300",              // 提示框渐显所用时间
-            "hideDuration": "300",              // 提示框隐藏渐隐时间
-            "timeOut": "2000",                  // 提示框持续时间
-            // "extendedTimeOut": "1000",
-            // "showEasing": "swing",
-            // "hideEasing": "linear",
-            // "showMethod": "fadeIn",
-            // "hideMethod": "fadeOut"
+            "showDuration": "300",
+            "hideDuration": "300",
+            "timeOut": "2000"
         };
         $("#userPswModifyA").click(function () {
             var lo = layer.open({
@@ -199,11 +192,13 @@
         function resetCustomSearchForm() {
             document.getElementById('customSearchForm').reset();
             $("#keywordDefaultA").click();
+            $("#dtDefaultA").click();
+            commitCustomSearchForm();
         };
 
         // 提交自定义查询
         function commitCustomSearchForm() {
-            $("#UserTable").bootstrapTable("refresh");
+            $("#subSiteCanEnterTable").bootstrapTable("refresh");
         };
         // 日期处理
         var dtHandler = function (res) {
@@ -222,9 +217,9 @@
             ;
         };
         // 初始化表格
-        $('#subSiteTable').bootstrapTable({
-            url: '{{ request.url_for("admin.user_data") }}',
-            toolbar: '#UserTableToolbar',
+        $('#subSiteCanEnterTable').bootstrapTable({
+            url: '{{ request.url_for("admin.subsite_can_enter_data") }}',
+            toolbar: '#SubSiteCanEnterTableToolbar',
             uniqueId: 'id',
             cache: false,
             // striped: true,
@@ -250,7 +245,6 @@
             queryParams: function (params) {
                 var keywordField = $("#keywordSearchButton").attr("field");
                 var keywordVal = $("#keywordSearchInput").val();
-                var canUse = $("#canUseSearch").val();
                 var dtRangeSearchField = $("#dtRangeSearchButton").attr("field");
                 var startDt = $("#startDt").val();
                 var endDt = $("#endDt").val();
@@ -260,7 +254,6 @@
                     offset: params.offset,
                     limit: params.limit,
                     [keywordField]: keywordVal,
-                    can_use: canUse,
                     [dtRangeSearchField]: [startDt, endDt]
                 };
                 return temp
@@ -268,7 +261,7 @@
             onLoadSuccess: function (data) {
                 if (data.status_code === 200) {
                     // 对上下页进行限制
-                    var page = $("#UserTable").bootstrapTable("getOptions");
+                    var page = $("#subSiteCanEnterTable").bootstrapTable("getOptions");
                     if (page.pageNumber == 1) {
                         $(".page-pre").addClass("disabled");
                         $(".page-next").removeClass("disabled");
@@ -282,89 +275,98 @@
                     ;
                     // 添加搜索按钮
                     if ($("#customSearch").length === 0) {
-                        $("button.btn.btn-default[name='refresh']").before("<button id='customSearch' class='btn btn-default' type='button' title='高级检索' onclick='toggleDom(\"#customSearchDiv\")'><i class='glyphicon glyphicon-search icon-search'></i></button>");
+                        $("button.btn.btn-default[name='refresh']").before("<button id='customSearch' class='btn btn-default' type='button' title='高级检索' onclick='toggleDom(\"#customSearchForm\")'><i class='glyphicon glyphicon-search icon-search'></i></button>");
                     }
                     ;
                 } else {
                     window.parent.toastr.error(data.errors || "未指定的错误");
-                    $('#UserTable').bootstrapTable("removeAll");
+                    $('#subSiteCanEnterTable').bootstrapTable("removeAll");
                 }
                 ;
             },
             onLoadError: function (status, res) {
                 if ($("#customSearch").length === 0) {
-                    $("button.btn.btn-default[name='refresh']").before("<button id='customSearch' class='btn btn-default' type='button' title='高级检索' onclick='toggleDom(\"#customSearchDiv\")'><i class='glyphicon glyphicon-search icon-search'></i></button>");
+                    $("button.btn.btn-default[name='refresh']").before("<button id='customSearch' class='btn btn-default' type='button' title='高级检索' onclick='toggleDom(\"#customSearchForm\")'><i class='glyphicon glyphicon-search icon-search'></i></button>");
                 }
                 ;
                 if (res.responseText.indexOf("权限不足") != -1) {
                     window.parent.toastr.warning("当前用户权限不足！");
                 } else {
-                    window.parent.toastr.error("用户数据加载失败，请稍后刷新重试！");
+                    window.parent.toastr.error("可管理站点数据加载失败，请稍后刷新重试！");
                 }
                 ;
             },
             columns: [{
-                checkbox: true
-            }, {
                 field: 'id',
-                title: '用户ID',
+                title: '子站ID',
                 align: 'center',
                 sortable: true
             }, {
-                field: 'username',
-                title: '用户名',
+                field: 'name',
+                title: '站点名称',
                 align: 'center',
-                sortable: true
+                sortable: true,
+                formatter: function (value, row, index) {
+                    var html_str = '<a target="_blank" href="' + "{{ request.scheme }}://{{ request.host }}/mvc/admin/subsite/" + row.prefix_path + "/index" + '">' + value + '</a>';
+                    return html_str;
+                }
+            }, {
+                field: 'prefix_path',
+                title: '站点路径前缀',
+                align: 'center',
+                sortable: true,
             }, {
                 field: 'description',
                 title: '描述',
                 align: 'center',
                 sortable: true,
-            }, {
-                field: 'can_use',
-                title: '是否可用',
+            },{
+                field: 'recycled_delete_days',
+                title: '回收站定期清理时间',
                 align: 'center',
                 sortable: true,
-                formatter: function (res) {
-                    if (res) {
-                        return "<span class='label-primary' style='padding: 4px;'>可用</span>"
-                    } else {
-                        return "<span class='label-danger' style='padding: 4px;'>禁用</span>"
-                    }
-                }
+            }, {
+                field: 'creator',
+                title: '创建者',
+                align: 'center',
             }, {
                 field: 'create_datetime',
-                title: '创建日期',
+                title: '创建时间',
+                align: 'center',
+                sortable: true,
+                formatter: dtHandler
+            }, {
+                field: 'modify_datetime',
+                title: '修改时间',
                 align: 'center',
                 sortable: true,
                 visible: false,
                 formatter: dtHandler
             }, {
-                field: 'psw_last_modified_datetime',
-                title: '密码最后修改日期',
-                align: 'center',
-                sortable: true,
-                visible: false,
-                formatter: dtHandler
-            }, {
-                field: 'info_last_modified_datetime',
-                title: '信息最后修改日期',
-                align: 'center',
-                sortable: true,
-                visible: false,
-                formatter: dtHandler
-            }, {
-                field: 'last_login_ip',
-                title: '最后登录IP',
+                field: 'views_today',
+                title: '当日访问量',
                 align: 'center',
                 sortable: true,
             }, {
-                field: 'last_login_dt',
-                title: '最后登录日期',
+                field: 'views_week',
+                title: '周访问量',
                 align: 'center',
                 sortable: true,
-                formatter: dtHandler
-            }]
+                visible: false
+            }, {
+                field: 'views_month',
+                title: '月访问量',
+                align: 'center',
+                sortable: true,
+                visible: false
+            }, {
+                field: 'views_total',
+                title: '总访问量',
+                align: 'center',
+                sortable: true,
+                visible: false
+            }
+            ]
         });
         // 初始化日期搜索框
         var start = {
@@ -410,21 +412,19 @@
         function dataExport(){
             var keywordField = $("#keywordSearchButton").attr("field");
             var keywordVal = $("#keywordSearchInput").val();
-            var canUse = $("#canUseSearch").val();
             var dtRangeSearchField = $("#dtRangeSearchButton").attr("field");
             var startDt = $("#startDt").val();
             var endDt = $("#endDt").val();
-            var table = $("#UserTable").bootstrapTable("getOptions")
+            var table = $("#SubsiteTable").bootstrapTable("getOptions")
             var temp = {
                 sort: table.sortName,
                 order: table.sortOrder,
                 [keywordField]: keywordVal,
-                can_use: canUse,
                 [dtRangeSearchField]: [startDt, endDt],
                 export: 'xlsx'
             };
             var params = $.param(temp)
-            window.open('{{ request.url_for("admin.user_data") }}?' + params)
+            window.open('{{ request.url_for("admin.subsite_can_enter_data") }}?' + params)
         };
     </script>
 {% endblock body_end_js %}

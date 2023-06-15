@@ -277,13 +277,11 @@
                 field: 'creator',
                 title: '创建者',
                 align: 'center',
-                sortable: true,
             }, {
                 field: 'create_datetime',
                 title: '创建时间',
                 align: 'center',
                 sortable: true,
-                visible: false,
                 formatter: dtHandler
             }, {
                 field: 'modify_datetime',
@@ -292,6 +290,29 @@
                 sortable: true,
                 visible: false,
                 formatter: dtHandler
+            }, {
+                field: 'views_today',
+                title: '当日访问量',
+                align: 'center',
+                sortable: true,
+            }, {
+                field: 'views_week',
+                title: '周访问量',
+                align: 'center',
+                sortable: true,
+                visible: false
+            }, {
+                field: 'views_month',
+                title: '月访问量',
+                align: 'center',
+                sortable: true,
+                visible: false
+            }, {
+                field: 'views_total',
+                title: '总访问量',
+                align: 'center',
+                sortable: true,
+                visible: false
             }, {
                 field: 'operations',
                 title: '操作',
@@ -449,7 +470,6 @@
         function dataExport(){
             var keywordField = $("#keywordSearchButton").attr("field");
             var keywordVal = $("#keywordSearchInput").val();
-            var canUse = $("#canUseSearch").val();
             var dtRangeSearchField = $("#dtRangeSearchButton").attr("field");
             var startDt = $("#startDt").val();
             var endDt = $("#endDt").val();

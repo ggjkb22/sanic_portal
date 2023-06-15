@@ -27,9 +27,9 @@ class RoleSearchArgs(SanicVerifyBaseModel):
     all_dt_field: Optional[Tuple[datetime, datetime]] = Field(default=None, description="所有时间的查询范围")
 
     # 验证器
-    _validate_sort = validator("sort", allow_reuse=True)(sort_validate)
-    _validate_order = validator("order", allow_reuse=True)(order_validate)
-    _validate_offset = validator("offset", allow_reuse=True)(offset_validate)
-    _validate_limit = validator("limit", allow_reuse=True)(limit_validate)
+    _validate_sort = validator("sort", allow_reuse=True, always=True)(sort_validate)
+    _validate_order = validator("order", allow_reuse=True, always=True)(order_validate)
+    _validate_offset = validator("offset", allow_reuse=True, always=True)(offset_validate)
+    _validate_limit = validator("limit", allow_reuse=True, always=True)(limit_validate)
     _validate_dt_order = validator("create_datetime", "modify_datetime", "all_dt_field", allow_reuse=True)(
         dt_range_tuple_asc)

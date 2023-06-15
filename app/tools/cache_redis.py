@@ -66,3 +66,7 @@ class CacheRedis:
     async def close(self):
         """关闭redis连接池"""
         await self.redis.close()
+
+    async def flushdb(self):
+        """清空redis的当前db"""
+        await self.redis.execute_command("flushdb async")
