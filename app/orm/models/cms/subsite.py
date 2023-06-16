@@ -6,11 +6,12 @@
 from typing import Dict, Set
 from sanic import Sanic
 from tortoise import fields
-from tortoise.expressions import Q
+from tortoise.expressions import Q, RawSQL
 from tortoise.transactions import in_transaction
 from app.orm.models.base import AbstractPKModel, MixinTimeFiled, MixinViewCountFiled
 from app.orm.models.auth.permission import MenuPermission
 from app.orm.models.auth.role import Role
+from app.verify.form.admin.subsite import SubSiteModifyForm
 
 __all__ = ("SubSite",)
 
@@ -52,12 +53,12 @@ class SubSite(AbstractPKModel, MixinTimeFiled, MixinViewCountFiled):
 
     @property
     def topic_del_menu_permission_code(self):
-        """本站点添加栏目的菜单权限代码"""
+        """本站点删除栏目的菜单权限代码"""
         return f"/mvc/admin/{self.prefix_path}/topic/del"
 
     @property
     def topic_modify_menu_permission_code(self):
-        """本站点添加栏目的菜单权限代码"""
+        """本站点修改栏目的菜单权限代码"""
         return f"/mvc/admin/{self.prefix_path}/topic/modify"
 
     class Meta:
@@ -111,3 +112,16 @@ class SubSite(AbstractPKModel, MixinTimeFiled, MixinViewCountFiled):
             # 都删除之后清空数据db的缓存
             cache_redis = Sanic.get_app().ctx.cache_redis
             await cache_redis.flushdb()
+
+    async def auto_modify(self, subsite_id: int, data: SubSiteModifyForm):
+        """修改站点重要信息"""
+        async with in_transaction() as connection:
+            # 修改菜单权限
+            MenuPermission.filter(name=f"{self.name}管理").update(name=RawSQL(f"REPLACE(name, '{self.name}', '{data.name}')"))
+            MenuPermission.filter(code__icontains=self.prefix_path).update(code=RawSQL(f"REPLACE(code, '{self.prefix_path}', '{data.prefix_path}')"))
+            # 修改站点数据
+            await self.update_from_dict(data.dict(exclude={"subsite_id",}))
+            # 都修改之后清空数据db的缓存
+            cache_redis = Sanic.get_app().ctx.cache_redis
+            await cache_redis.flushdb()
+

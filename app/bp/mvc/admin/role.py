@@ -241,7 +241,7 @@ class RoleModifyView(HTTPMethodView):
             self.res_json["errors"] = {"role_id": "该角色不存在"}
             return json(self.res_json)
         # 修改信息与信息最后更改时间
-        await role.update_from_dict(data.dict(exclude={"menu_permissions"}))
+        await role.update_from_dict(data.dict(exclude={"role_id", "menu_permissions"}))
         await role.save()
         # 更新用户角色
         await role.update_menu_permissions(data.menu_permissions)

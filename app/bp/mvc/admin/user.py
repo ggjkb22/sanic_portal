@@ -363,7 +363,7 @@ class UserInfoAdminModifyView(HTTPMethodView):
             return json(self.res_json)
         # 修改信息与信息最后更改时间
         async with in_transaction() as connection:
-            await user.update_from_dict(data.dict(exclude={"roles"}))
+            await user.update_from_dict(data.dict(exclude={"user_id", "roles"}))
             user.info_last_modified_datetime = datetime.now()
             await user.save()
         # 更新用户角色

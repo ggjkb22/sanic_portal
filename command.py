@@ -9,6 +9,7 @@ from pprint import pprint
 from tortoise import Tortoise, run_async
 from tortoise.transactions import in_transaction
 from tortoise.exceptions import IntegrityError
+from tortoise.expressions import F, RawSQL
 from app.orm.models.auth import *
 from app.orm.models.cms import *
 from app.orm.models.system import SystemSetting
@@ -86,6 +87,7 @@ async def init_menu_permission():
             await MenuPermission.create(name="子站数据", code="/mvc/admin/subsite/data", parent=subsite_manager_permission)
             await MenuPermission.create(name="添加子站", code="/mvc/admin/subsite/add", parent=subsite_manager_permission)
             await MenuPermission.create(name="删除子站", code="/mvc/admin/subsite/del", parent=subsite_manager_permission)
+            await MenuPermission.create(name="修改子站", code="/mvc/admin/subsite/modify", parent=subsite_manager_permission)
             
             # 系统设置及其子权限
             system_settings_menu_permission = await MenuPermission.create(name="系统配置", code="/mvc/admin/system/menu",
@@ -147,8 +149,9 @@ def testdb():
         from typing import List
         custom_config = get_config()
         await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
-        res = await SubSite.all().select_related("creator")
-        pprint(res)
+        # res = await SubSite.all().select_related("creator")
+        # pprint(res)
+        await User.filter(id=1).update(description=RawSQL("REPLACE(description, '初始', '原始')"))
 
     run_async(inner())
 

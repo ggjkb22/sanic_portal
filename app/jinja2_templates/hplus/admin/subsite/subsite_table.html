@@ -91,6 +91,7 @@
                     <div class="ibox-content">
                         <div class="btn-group-sm" id="SubsiteTableToolbar" role="group">
                             <a class="btn btn-success" onclick="subsiteAddFrame()"><i class="fa fa-plus"></i>新增</a>
+                            <a class="btn btn-primary" onclick="subsiteEditForm()"><i class="fa fa-edit"></i>编辑</a>
                             <a class="btn btn-danger" onclick="subsiteDelConfirm()"><i class="fa fa-remove"></i>删除</a>
                             <a class="btn btn-warning" onclick="dataExport()"><i class="fa fa-download"></i>导出</a>
                         </div>
@@ -169,7 +170,7 @@
             uniqueId: 'id',
             cache: false,
             // striped: true,
-            sortName: 'id',
+            sortName: 'sort_num',
             sortOrder: "asc",
             minimumCountColumns: 2,
             pagination: true,
@@ -268,7 +269,12 @@
                 title: '描述',
                 align: 'center',
                 sortable: true,
-            },{
+            }, {
+                field: 'sort_num',
+                title: '排序顺序',
+                align: 'center',
+                sortable: true,
+            }, {
                 field: 'recycled_delete_days',
                 title: '回收站定期清理时间',
                 align: 'center',
@@ -318,11 +324,11 @@
                 title: '操作',
                 align: 'center',
                 sortable: false,
-                width: 140,
                 formatter: function (value, row, index) {
                     var html_str1 = '<a class="btn btn-info btn-xs " style="margin-right: 5px;" target="_blank" href="' + "{{ request.scheme }}://{{ request.host }}/mvc/admin/subsite/" + row.prefix_path + "/index" + '"><i class="fa fa-external-link"></i>进入</a>';
-                    var html_str2 = '<a class="btn btn-danger btn-xs " style="margin-right: 5px;" href="javascript:;" onclick="subSiteSingleDelConfirm(' + row.id + ',\'' + row.name + '\')"><i class="fa fa-remove"></i>删除</a>';
-                    return html_str1 + html_str2;
+                    var html_str2 = '<a class="btn btn-success btn-xs" style="margin-right: 5px;" ef="javascript:;" onclick="subsiteSingleEditForm(' + row.id + ')"><i class="fa fa-edit"></i>编辑</a>'
+                    var html_str3 = '<a class="btn btn-danger btn-xs " style="margin-right: 5px;" href="javascript:;" onclick="subSiteSingleDelConfirm(' + row.id + ',\'' + row.name + '\')"><i class="fa fa-remove"></i>删除</a>';
+                    return html_str1 + html_str2 + html_str3;
                 }
             }]
         });
@@ -384,6 +390,27 @@
                 }
             });
         };
+        // 编辑站点(上方按钮)
+        var subsiteEditForm = function () {
+            var select_rows = $('#SubsiteTable').bootstrapTable("getSelections");
+            var select_rows_length = select_rows.length;
+            if (select_rows_length <= 0) {
+                parent.layer.msg("请选择一条记录")
+            } else {
+                var lo = window.parent.layer.open({
+                    type: 2,
+                    title: "编辑站点",
+                    closeBtn: 1,
+                    shadeClose: false,
+                    shade: 0.3,
+                    area: ['850px', '550px'],
+                    maxmin: true,
+                    //move: false,
+                    content: '{{ request.url_for("admin.subsite_modify") }}?subsite_id=' + select_rows[0].id
+                });
+            }
+            ;
+        };
         // 删除站点(上方按钮)
         var subsiteDelConfirm = function () {
             var select_rows = $('#SubsiteTable').bootstrapTable("getSelections");
@@ -432,6 +459,20 @@
                 );
             }
             ;
+        };
+        // 编辑角色(表格中操作按钮)
+        var subsiteSingleEditForm = function (subsiteId) {
+            var lo = window.parent.layer.open({
+                type: 2,
+                title: "编辑角色",
+                closeBtn: 1,
+                shadeClose: false,
+                shade: 0.3,
+                area: ['850px', '550px'],
+                maxmin: true,
+                //move: false,
+                content: '{{ request.url_for("admin.subsite_modify") }}?subsite_id=' + subsiteId
+            });
         };
         // 删除站点(表格中操作按钮)
         var subSiteSingleDelConfirm = function (subsiteId, subsiteName) {

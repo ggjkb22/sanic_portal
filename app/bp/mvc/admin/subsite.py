@@ -7,6 +7,7 @@ import orjson
 from typing import Dict, Any, List, Union, Tuple
 from datetime import datetime
 from sanic import Request, json
+from sanic.exceptions import NotFound
 from sanic.views import HTTPMethodView
 from sanic.response import ResponseStream
 from tortoise.expressions import Q
@@ -20,7 +21,7 @@ from app.verify.args.admin import SubSiteSearchArgs
 from app.verify.form.admin.subsite import *
 from app.tools.data_export import async_data_export_xlsx
 
-__all__ = ("SubSiteTableView", "SubSitesDataView", "SubSiteAddView", "SubSiteDelView", "SubSiteIndexView",
+__all__ = ("SubSiteTableView", "SubSitesDataView", "SubSiteAddView", "SubSiteDelView", "SubSiteModifyView", "SubSiteIndexView",
            "SubSitesCanEnterDataView")
 
 
@@ -101,12 +102,12 @@ class SubSitesDataView(HTTPMethodView):
             self.res_json["errors"] = data.get(list(data.keys())[0])
             return json(self.res_json)
         offset, limit, order, sort = data.offset, data.limit, data.order, data.sort
-        values = ["id", "name", "prefix_path", "description", "recycled_delete_days",
+        values = ["id", "name", "prefix_path", "description", "sort_num", "recycled_delete_days",
                   "creator", "views_today", "views_week", "views_month", "views_total", "create_datetime",
                   "modify_datetime"]
         if sort not in values:
             sort = "id"
-        del values[5]
+        del values[6]
         search_dict = data.dict(exclude_unset=True, exclude_none=True, exclude={"offset", "limit", "order", "sort"})
         need_filter, q_express = generate_search_q(search_dict)
         if not need_filter:
@@ -116,7 +117,7 @@ class SubSitesDataView(HTTPMethodView):
         if request.args.get("export") == "xlsx":
             subsites = await search_filter.order_by(f"{order}{sort}").values(*values, creator="creator__username")
             byte_stream = await async_data_export_xlsx(subsites,
-                                                       ["子站ID", "站点名称", "站点路径前缀", "描述",
+                                                       ["子站ID", "站点名称", "站点路径前缀", "描述", "排序顺序",
                                                         "回收站定期清理间隔", "当日访问量", "周访问量", "月访问量",
                                                         "总访问量", "创建时间", "修改时间", "创建者"])
 
@@ -161,10 +162,10 @@ class SubSitesCanEnterDataView(HTTPMethodView):
             self.res_json["errors"] = data.get(list(data.keys())[0])
             return json(self.res_json)
         offset, limit, order, sort = data.offset, data.limit, data.order, data.sort
-        values = ["id", "name", "prefix_path", "description", "recycled_delete_days",
+        values = ["id", "name", "prefix_path", "description", "sort_num", "recycled_delete_days",
                   "creator", "views_today", "views_week", "views_month", "views_total", "create_datetime",
                   "modify_datetime"]
-        del values[5]
+        del values[6]
         if sort not in values:
             sort = "id"
         search_dict = data.dict(exclude_unset=True, exclude_none=True, exclude={"offset", "limit", "order", "sort"})
@@ -178,7 +179,7 @@ class SubSitesCanEnterDataView(HTTPMethodView):
             subsites = [subsite for subsite in subsites if
                         f"/mvc/admin/subsite/{subsite['prefix_path']}/index" in current_user_menu_permissions]
             byte_stream = await async_data_export_xlsx(subsites,
-                                                       ["子站ID", "站点名称", "站点路径前缀", "描述",
+                                                       ["子站ID", "站点名称", "站点路径前缀", "描述", "排序顺序",
                                                         "回收站定期清理间隔", "当日访问量", "周访问量", "月访问量",
                                                         "总访问量", "创建时间", "修改时间", "创建者"])
 
@@ -290,6 +291,58 @@ class SubSiteDelView(HTTPMethodView):
         return json(self.res_json)
 
 
+class SubSiteModifyView(HTTPMethodView):
+    """子站修改视图"""
+    def __init__(self):
+        self.res_json = {
+            "status_code": 200,
+            "message": "站点修改成功"
+        }
+
+    async def get(self, request: Request):
+        # 登录状态验证
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        await hplus_menu_permission_check(current_user, request.path)
+        # 站点ID验证
+        subsite_id = request.args.get("subsite_id")
+        if subsite_id is None:
+            return await jinja2_async_render("hplus/admin/layer_iframe_error.html", {"error_msg": "未提供站点ID"})
+        subsite = await SubSite.get_or_none(pk=subsite_id)
+        if subsite is None:
+            return await jinja2_async_render("hplus/admin/layer_iframe_error.html", {"error_msg": "该站点不存在"})
+        temp_ctx = {
+            "request": request,
+            "subsite": subsite,
+        }
+        return await jinja2_async_render("hplus/admin/subsite/subsite_modify_form.html", temp_ctx)
+
+    async def post(self, request: Request):
+        # 登录状态验证
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        await hplus_menu_permission_check(current_user, request.path)
+        # 表单验证
+        success, data = SubSiteModifyForm.validate_sanic_form(request)
+        if not success:
+            self.res_json["status_code"] = 406
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["errors"] = data
+            return json(self.res_json)
+        # 站点是否存在
+        subsite = await SubSite.get_or_none(pk=data.role_id)
+        if subsite is None:
+            self.res_json["status_code"] = 406
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["errors"] = {"subsite_id": "该站点不存在"}
+            return json(self.res_json)
+        # 修改信息与信息最后更改时间
+        await subsite.auto_modify(data)
+        return json(self.res_json)
+
+
 class SubSiteIndexView(HTTPMethodView):
     """单个子站的后台管理界面视图"""
 
@@ -298,6 +351,10 @@ class SubSiteIndexView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
+        # 检查站点是否存在
+        subsite = await SubSite.get_or_none(prefix_path=prefix)
+        if subsite is None:
+            raise NotFound("未找到该站点")
         await hplus_menu_permission_check(current_user, request.path)
         temp_ctx = {
             "request": request,

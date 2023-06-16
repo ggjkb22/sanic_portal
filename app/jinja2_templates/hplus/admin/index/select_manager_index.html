@@ -226,7 +226,7 @@
             uniqueId: 'id',
             cache: false,
             // striped: true,
-            sortName: 'id',
+            sortName: 'sort_num',
             sortOrder: "asc",
             minimumCountColumns: 2,
             pagination: true,
@@ -323,7 +323,12 @@
                 title: '描述',
                 align: 'center',
                 sortable: true,
-            },{
+            }, {
+                field: 'sort_num',
+                title: '排序顺序',
+                align: 'center',
+                sortable: true,
+            }, {
                 field: 'recycled_delete_days',
                 title: '回收站定期清理时间',
                 align: 'center',
