@@ -113,14 +113,24 @@ class SubSite(AbstractPKModel, MixinTimeFiled, MixinViewCountFiled):
             cache_redis = Sanic.get_app().ctx.cache_redis
             await cache_redis.flushdb()
 
-    async def auto_modify(self, subsite_id: int, data: SubSiteModifyForm):
+    async def auto_modify(self, data: SubSiteModifyForm):
         """修改站点重要信息"""
+        # 开启SQL输出
+        import logging
+        logging.basicConfig()
+        logging.getLogger('tortoise').setLevel(logging.DEBUG)
+        print(self.name, self.prefix_path)
+        print(data.name, data.prefix_path)
         async with in_transaction() as connection:
             # 修改菜单权限
-            MenuPermission.filter(name=f"{self.name}管理").update(name=RawSQL(f"REPLACE(name, '{self.name}', '{data.name}')"))
-            MenuPermission.filter(code__icontains=self.prefix_path).update(code=RawSQL(f"REPLACE(code, '{self.prefix_path}', '{data.prefix_path}')"))
+            mg_name_mus = await MenuPermission.filter(Q(name=f"{self.name}管理", code__contains=self.prefix_path) | Q(code__contains=self.prefix_path))
+            for mg in mg_name_mus:
+                mg.name = mg.name.replace(self.name, data.name)
+                mg.code = mg.code.replace(self.prefix_path, data.prefix_path)
+            await MenuPermission.bulk_update(mg_name_mus, fields=["name", "code"])
             # 修改站点数据
             await self.update_from_dict(data.dict(exclude={"subsite_id",}))
+            await self.save()
             # 都修改之后清空数据db的缓存
             cache_redis = Sanic.get_app().ctx.cache_redis
             await cache_redis.flushdb()

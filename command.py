@@ -151,7 +151,9 @@ def testdb():
         await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
         # res = await SubSite.all().select_related("creator")
         # pprint(res)
-        await User.filter(id=1).update(description=RawSQL("REPLACE(description, '初始', '原始')"))
+        a = "初始"
+        b = "原始"
+        await User.filter(id=1).update(description=RawSQL(f"REPLACE(description, '{a}', '{b}')"))
 
     run_async(inner())
 

@@ -332,7 +332,7 @@ class SubSiteModifyView(HTTPMethodView):
             self.res_json["errors"] = data
             return json(self.res_json)
         # 站点是否存在
-        subsite = await SubSite.get_or_none(pk=data.role_id)
+        subsite = await SubSite.get_or_none(pk=data.subsite_id)
         if subsite is None:
             self.res_json["status_code"] = 406
             self.res_json["message"] = "表单验证失败"
