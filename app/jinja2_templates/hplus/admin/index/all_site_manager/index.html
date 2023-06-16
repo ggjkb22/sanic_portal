@@ -1,6 +1,6 @@
 {% extends 'hplus/base.html' %}
 
-{% block title %}内容管理系统后台{% endblock title %}
+{% block title %}全站管理后台{% endblock title %}
 
 {% block head_css %}
     <link href="{{ request.url_for('static', filename='hplus/css/bootstrap.min.css') }}" rel="stylesheet">
@@ -42,6 +42,7 @@
                             <span class="nav-label">主页</span>
                         </a>
                     </li>
+                    {% if "/mvc/admin/user/menu" in menu_permissions %}
                     <li>
                         <a href="javascript:;">
                             <i class="fa fa-users"></i>
@@ -49,17 +50,20 @@
                             <span class="fa arrow"></span>
                         </a>
                         <ul class="nav nav-second-level">
+                            {% if "/mvc/admin/user/table" in menu_permissions %}
                             <li>
                                 <a class="J_menuItem" href="{{ request.url_for('admin.user_table') }}">用户管理</a>
                             </li>
+                            {% endif %}
+                            {% if "/mvc/admin/role/table" in menu_permissions %}
                             <li>
                                 <a class="J_menuItem" href="{{ request.url_for('admin.role_table') }}">角色管理</a>
                             </li>
-                            <li>
-                                <a href="index_v5.html" target="_blank">blank新窗口链接</a>
-                            </li>
+                            {% endif %}
                         </ul>
                     </li>
+                    {% endif %}
+                    {% if "/mvc/admin/system/menu" in menu_permissions %}
                     <li>
                         <a href="javascript:;">
                             <i class="fa fa-desktop"></i>
@@ -67,18 +71,23 @@
                             <span class="fa arrow"></span>
                         </a>
                         <ul class="nav nav-second-level">
+                            {% if "/mvc/admin/system/auth/modify" in menu_permissions %}
                             <li>
                                 <a class="J_menuItem"
                                    href="{{ request.url_for('admin.system_auth_modify') }}">认证配置</a>
                             </li>
+                            {% endif %}
                         </ul>
                     </li>
+                    {% endif %}
+                    {% if "/mvc/admin/subsite/table" in menu_permissions %}
                     <li>
                         <a class="J_menuItem" href="{{ request.url_for('admin.subsite_table') }}" data-index="0">
                             <i class="fa fa-institution"></i>
                             <span class="nav-label">子站管理</span>
                         </a>
                     </li>
+                    {% endif %}
                     <li>
                         <a href="{{ request.url_for('admin.select_index') }}">
                             <i class="fa fa-map-o"></i>

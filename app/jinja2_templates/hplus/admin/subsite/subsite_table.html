@@ -320,8 +320,9 @@
                 sortable: false,
                 width: 140,
                 formatter: function (value, row, index) {
-                    var html_str = '<a class="btn btn-danger btn-xs " style="margin-right: 5px;" href="javascript:;" onclick="subSiteSingleDelConfirm(' + row.id + ',\'' + row.name + '\')"><i class="fa fa-remove"></i>删除</a>';
-                    return html_str;
+                    var html_str1 = '<a class="btn btn-info btn-xs " style="margin-right: 5px;" target="_blank" href="' + "{{ request.scheme }}://{{ request.host }}/mvc/admin/subsite/" + row.prefix_path + "/index" + '"><i class="fa fa-external-link"></i>进入</a>';
+                    var html_str2 = '<a class="btn btn-danger btn-xs " style="margin-right: 5px;" href="javascript:;" onclick="subSiteSingleDelConfirm(' + row.id + ',\'' + row.name + '\')"><i class="fa fa-remove"></i>删除</a>';
+                    return html_str1 + html_str2;
                 }
             }]
         });

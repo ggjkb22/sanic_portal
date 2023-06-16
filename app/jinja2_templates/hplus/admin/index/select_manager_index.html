@@ -63,6 +63,9 @@
                     <div class="row">
                         <div class="col-sm-12">
                             <div class="ibox ">
+                                <div class="ibox-title">
+                                    <span style="font-weight: bold;">站点选择</span>
+                                </div>
                                 <div class="ibox-content">
                                     <form id="customSearchForm" role="form" class="form-inline" style="display: block; margin-bottom: 15px;">
                                         <div class="form-group inline-form">
@@ -365,6 +368,16 @@
                 align: 'center',
                 sortable: true,
                 visible: false
+            }, {
+                field: 'operations',
+                title: '操作',
+                align: 'center',
+                sortable: false,
+                width: 140,
+                formatter: function (value, row, index) {
+                    var html_str = '<a class="btn btn-info btn-xs " style="margin-right: 5px;" target="_blank" href="' + "{{ request.scheme }}://{{ request.host }}/mvc/admin/subsite/" + row.prefix_path + "/index" + '"><i class="fa fa-external-link"></i>进入</a>';
+                    return html_str;
+                }
             }
             ]
         });

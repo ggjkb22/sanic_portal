@@ -8002,3 +8002,10 @@ form textarea {
     margin-top: 0px;
     margin-bottom: 5px;
 }
+
+.ztree-border {
+    margin-top: 10px;
+    border: 1px solid #e5e6e7;
+    background: #fff none;
+    border-radius: 4px;
+}
