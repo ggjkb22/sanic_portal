@@ -54,3 +54,5 @@ admin_bp.add_route(TopicTableView.as_view(), "/mvc/admin/<prefix:slug>/topic/tab
 
 # 系统设置
 admin_bp.add_route(SystemAuthSettingsView.as_view(), "/system/auth/modify", name="system_auth_modify")
+# 清空缓存
+admin_bp.add_route(CacheClearView.as_view(), "/system/cache/clear", name="system_cache_clear")

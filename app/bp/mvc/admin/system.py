@@ -14,7 +14,7 @@ from app.verify.form.admin.system import SystemAuthSettingForm
 from app.tools.state_check.permission_check import hplus_menu_permission_check
 
 
-__all__ = ("SystemAuthSettingsView",)
+__all__ = ("SystemAuthSettingsView", "CacheClearView")
 
 
 class SystemAuthSettingsView(HTTPMethodView):
@@ -56,5 +56,29 @@ class SystemAuthSettingsView(HTTPMethodView):
         async with in_transaction() as connection:
             await SystemSetting.update_settings(**data)
         return json(self.res_json)
+
+
+class CacheClearView(HTTPMethodView):
+    """清空缓存视图"""
+    def __init__(self):
+        self.res_json = {
+            "status_code": 200,
+            "message": "系统缓存清空成功"
+        }
+
+    async def post(self, request: Request):
+        # 登录状态验证
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        await hplus_menu_permission_check(current_user, request.path)
+        # 清空redis的缓存db
+        try:
+            await request.app.ctx.cache_redis.flushdb()
+        except Exception as e:
+            self.res_json["status_code"] = 406
+            self.res_json["errors"] = "系统缓存清空失败"
+        finally:
+            return json(self.res_json)
 
 

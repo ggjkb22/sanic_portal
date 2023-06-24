@@ -108,39 +108,8 @@
                         <strong style="float: left; margin: 13px 5px 5px 20px; font-size: 22px; color: inherit;">内容管理系统</strong>
                     </div>
                     <ul class="nav navbar-top-links navbar-right">
-                        <li class="dropdown">
-                            <a class="dropdown-toggle count-info" data-toggle="dropdown" href="javascript:;"> <i
-                                    class="fa fa-envelope"></i> <span class="label label-warning">16</span> </a>
-                            <ul class="dropdown-menu dropdown-messages">
-                                <li class="m-t-xs">
-                                    <div class="dropdown-messages-box">
-                                        <div class="media-body">
-                                            <small class="pull-right">46小时前</small>
-                                            <strong>小四：</strong> 这个在日本投降书上签字的军官，建国后一定是个不小的干部吧？
-                                            <br/>
-                                            <small class="text-muted">3天前 2014.11.8</small>
-                                        </div>
-                                    </div>
-                                </li>
-                                <li class="divider"></li>
-                                <li>
-                                    <div class="dropdown-messages-box">
-                                        <div class="media-body">
-                                            <small class="pull-right text-navy">25小时前</small>
-                                            <strong>国民岳父：</strong> 如何看待“男子不满自己爱犬被称为狗，刺伤路人”？——这人比犬还凶
-                                            <br/>
-                                            <small class="text-muted">昨天</small>
-                                        </div>
-                                    </div>
-                                </li>
-                                <li class="divider"></li>
-                                <li>
-                                    <div class="text-center link-block">
-                                        <a class="J_menuItem" href="mailbox.html"> <i class="fa fa-envelope"></i>
-                                            <strong> 查看所有消息</strong> </a>
-                                    </div>
-                                </li>
-                            </ul>
+                        <li>
+                            <a href="javascript:;" onclick="clearCache()"><i class="fa fa-eraser"></i></a>
                         </li>
                         <li class="dropdown">
                             <a class="dropdown-toggle count-info" data-toggle="dropdown" href="javascript:;"> <i
@@ -278,6 +247,38 @@
     <script src="{{ request.url_for('static', filename='hplus/js/plugins/pace/pace.min.js') }}"></script>
     <script src="{{ request.url_for('static', filename='hplus/js/plugins/toastr/toastr.min.js ') }}"></script>
     <script type="text/javascript">
+        function clearCache() {
+            var index = layer.confirm("确定清空系统缓存吗？", {
+                    btn: ['确定', '取消'],
+                    shade: 0.3
+                }, function () {
+                    $.ajax({
+                        type: 'post',
+                        url: '{{ request.url_for("admin.system_cache_clear") }}',
+                        traditional: true,
+                        success: function (res) {
+                            var code = res.status_code
+                            if (code === 200) {
+                                parent.toastr.success("系统缓存清空成功");
+                            } else if (code === 403) {
+                                window.parent.toastr.warning(res.message)
+                            } else if (code === 406) {
+                                layer.msg(res.errors);
+                            } else {
+                                parent.toastr.error("未指定的错误！");
+                            }
+                            ;
+                        },
+                        error: function (xhr, status, error) {
+                            parent.toastr.error("未指定的错误！");
+                        }
+                    });
+                    layer.close(index);
+                }, function () {
+                    layer.close(index);
+                }
+            );
+        };
         toastr.options = {
             "closeButton": true,
             "debug": false,

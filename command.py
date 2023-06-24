@@ -94,6 +94,8 @@ async def init_menu_permission():
                                                                           parent=all_site_manager_permission)
             await MenuPermission.create(name="认证配置", code="/mvc/admin/system/auth/modify",
                                         parent=system_settings_menu_permission)
+            await MenuPermission.create(name="清空缓存", code="/mvc/admin/system/cache/clear",
+                                        parent=system_settings_menu_permission)
     except IntegrityError as e:
         click.echo("初始化权限失败，已有需初始化的权限存在")
 
