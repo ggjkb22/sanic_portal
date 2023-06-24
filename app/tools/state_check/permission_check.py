@@ -7,20 +7,9 @@ from typing import Optional, Tuple, Dict
 from sanic import Request, json, html
 from sanic.exceptions import SanicException
 from app.orm.models.auth import User
+from app.orm.models.cms.topic import Topic, TopicDataPermission
 from app.tools.template import jinja2_async_render
-
-
-async def menu_permission_check(user: User, menu_permission_code: str) -> bool:
-    """
-    菜单权限检查
-    @Return: 权限不足则返回 False
-    """
-    # 验证参数类型
-    if not isinstance(user, User) or not isinstance(menu_permission_code, str):
-        return False
-    # 获取用户权限
-    menu_permissions = await user.auto_get_menu_permissions()
-    return menu_permission_code in menu_permissions
+from app.tools.permissions_custom_type import LevelPermissionDict
 
 
 class PermissionDeniedError(SanicException):
@@ -47,8 +36,41 @@ class PermissionDeniedError(SanicException):
         return response
 
 
+async def menu_permission_check(user: User, menu_permission_code: str) -> bool:
+    """
+    菜单权限检查
+    @Params:
+        user: 用户的数据实例
+        menu_permission_code: 菜单权限代码
+    @Return: 权限不足则返回 False
+    """
+    # 验证参数类型
+    if not isinstance(user, User) or not isinstance(menu_permission_code, str):
+        return False
+    # 获取用户权限
+    menu_permissions = await user.auto_get_menu_permissions()
+    return menu_permission_code in menu_permissions
+
+
 async def hplus_menu_permission_check(user: User, menu_permission_code: str):
     """适配DWZ前端框架的菜单权限检查"""
     allow = await menu_permission_check(user, menu_permission_code)
     if not allow:
         raise PermissionDeniedError()
+    
+
+async def data_permission_check(user: User, topic: Topic, data_level: TopicDataPermission) -> bool:
+    """
+    数据权限检查
+    @Params:
+        user: 用户的数据实例
+        topic: 栏目的数据实例
+        data_level: 栏目的数据等级(枚举)
+    @Return: 权限不足则返回 False
+    """
+    # 验证参数类型
+    if not isinstance(user, User) or not isinstance(topic, Topic) or not isinstance(data_level, TopicDataPermission):
+        return False
+    # 获取用户权限
+    menu_permissions = await user.auto_get_menu_permissions()
+    return menu_permission_code in menu_permissions

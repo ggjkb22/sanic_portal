@@ -11,7 +11,7 @@ from app.tools.state_check.login_state import login_check
 from app.orm.models.system import SystemSetting
 from app.orm.models.auth import User
 from app.verify.form.admin.system import SystemAuthSettingForm
-from app.tools.state_check.menu_permission_check import hplus_menu_permission_check
+from app.tools.state_check.permission_check import hplus_menu_permission_check
 
 
 __all__ = ("SystemAuthSettingsView",)

@@ -8,7 +8,7 @@ from sanic.request import Request
 from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
 from app.orm.models.auth import User
-from app.tools.state_check.menu_permission_check import hplus_menu_permission_check
+from app.tools.state_check.permission_check import hplus_menu_permission_check
 
 __all__ = ("AdminSelectIndexView", "AdminAmIndexView", "AdminAmIndexWelcomeView")
 
@@ -43,7 +43,7 @@ class AdminAmIndexView(HTTPMethodView):
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
         await hplus_menu_permission_check(current_user, request.path)
-        # 获取当前登录用户的权限, 用于控制前端菜单的显示
+        # 获取当前登录用户的菜单权限, 用于控制前端菜单的显示
         menu_permissions = await current_user.auto_get_menu_permissions()
         temp_ctx = {
             "request": request,

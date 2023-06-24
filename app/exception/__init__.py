@@ -7,7 +7,7 @@ from tortoise.exceptions import IntegrityError
 from sanic import Sanic, Blueprint
 from app.tools.csrf_protect import CsrfValidateException
 from app.tools.state_check.login_state import LoginCheckError, LogoutCheckError
-from app.tools.state_check.menu_permission_check import PermissionDeniedError
+from app.tools.state_check.permission_check import PermissionDeniedError
 from .integreity_err_handler import integrity_mvc_error_handler
 
 

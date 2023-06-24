@@ -15,7 +15,7 @@ from tortoise.expressions import Q
 from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
 from app.orm.models.auth import Role, User, MenuPermission
-from app.tools.state_check.menu_permission_check import hplus_menu_permission_check
+from app.tools.state_check.permission_check import hplus_menu_permission_check
 from app.verify.form.admin.role import *
 from app.verify.args.admin import RoleSearchArgs
 from app.tools.data_export import async_data_export_xlsx

@@ -16,13 +16,13 @@ from app.orm.models.auth import User
 from app.orm.models.cms import SubSite
 from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
-from app.tools.state_check.menu_permission_check import hplus_menu_permission_check
+from app.tools.state_check.permission_check import hplus_menu_permission_check
 from app.verify.args.admin import SubSiteSearchArgs
 from app.verify.form.admin.subsite import *
 from app.tools.data_export import async_data_export_xlsx
 
 __all__ = ("SubSiteTableView", "SubSitesDataView", "SubSiteAddView", "SubSiteDelView", "SubSiteModifyView", "SubSiteIndexView",
-           "SubSitesCanEnterDataView")
+           "SubSitesCanEnterDataView", "SubSiteIndexWelcomeView")
 
 
 def generate_search_q(search_dict: Dict[str, Any]) -> Tuple[bool, Union[List[Q], None]]:
@@ -356,7 +356,33 @@ class SubSiteIndexView(HTTPMethodView):
         if subsite is None:
             raise NotFound("未找到该站点")
         await hplus_menu_permission_check(current_user, request.path)
+        # 获取当前登录用户的菜单权限, 用于控制前端菜单的显示
+        menu_permissions = await current_user.auto_get_menu_permissions()
         temp_ctx = {
             "request": request,
+            "user": current_user,
+            "subsite": subsite,
+            "menu_permissions": menu_permissions,
         }
         return await jinja2_async_render("hplus/admin/index/subsite/index.html", temp_ctx)
+
+
+class SubSiteIndexWelcomeView(HTTPMethodView):
+    """单个子站的后台管理介绍页面视图"""
+
+    async def get(self, request: Request, prefix: str):
+        # 登录状态验证
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        # 检查站点是否存在
+        subsite = await SubSite.get_or_none(prefix_path=prefix)
+        if subsite is None:
+            raise NotFound("未找到该站点")
+        await hplus_menu_permission_check(current_user, f"/mvc/admin/subsite/{subsite.prefix_path}/index")
+        
+        temp_ctx = {
+            "request": request,
+            "subsite": subsite,
+        }
+        return await jinja2_async_render("hplus/admin/index/subsite/welcome.html", ctx=temp_ctx)

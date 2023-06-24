@@ -1,6 +1,9 @@
 {# 通过layer iframe 渲染的表单打开失败时返回 #}
 {# 用于显示错误信息与关闭空白iframe #}
 <script>
+    window.onerror = function(message, source, lineno, colno, error) {
+        document.write("{{ warn_msg }}");
+    }
     window.parent.toastr.error('{{ error_msg }}');
     var index = parent.parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
     parent.layer.close(index); //再执行关闭

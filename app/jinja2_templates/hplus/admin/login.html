@@ -75,7 +75,7 @@
                 url: $(this).attr('action'),
                 data: $(this).serialize(),
                 success: function (res) {
-                    layer.msg("正在登录,请稍后...")
+                    layer.msg("正在登录,请稍后...", {time: 700})
                     var code = res.status_code;
                     if (code === 200) {
                         window.location.href = res.url

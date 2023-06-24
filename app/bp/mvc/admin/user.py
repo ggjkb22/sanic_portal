@@ -14,7 +14,7 @@ from app.tools.template import jinja2_async_render
 from app.orm.models.system import SystemSetting
 from app.orm.models.auth import User, Role
 from app.verify.form.admin import *
-from app.tools.state_check.menu_permission_check import hplus_menu_permission_check
+from app.tools.state_check.permission_check import hplus_menu_permission_check
 from app.tools.state_check.login_state import login_check
 from app.verify.args.admin import UserSearchArgs
 from app.tools.data_export import async_data_export_xlsx

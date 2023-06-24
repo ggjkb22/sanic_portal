@@ -1,0 +1,530 @@
+{% extends 'hplus/base.html' %}
+{% block title %}站点管理页面{% endblock title %}
+
+{% block head_css %}
+    <link href="{{ request.url_for('static', filename='hplus/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ request.url_for('static', filename='hplus/css/font-awesome.css') }}" rel="stylesheet">
+    <link href="{{ request.url_for('static', filename='hplus/css/plugins/bootstrap-table/bootstrap-table.min.css') }}"
+          rel="stylesheet">
+    <link href="{{ request.url_for('static', filename='hplus/css/plugins/laydate/laydate.css') }}" rel="stylesheet">
+    <link href="{{ request.url_for('static', filename='hplus/css/style.css ') }}" rel="stylesheet">
+    <style>
+        table thead {
+            background-color: #eff3f8;
+        }
+    </style>
+{% endblock head_css %}
+
+
+{% block body %}
+    <body class="gray-bg">
+    <div class="wrapper wrapper-content fadeInRight">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="ibox" id="customSearchDiv" style="display: block; margin-bottom: 5px;">
+                    <div class="ibox-content" style="padding: 10px 20px 10px 20px;">
+                        <form role="form" class="form-inline" id="customSearchForm">
+                            <div class="form-group inline-form">
+                                <label class="control-label inline-form-label">关键词：</label>
+                                <div class="input-group-btn btn-inline">
+                                    <button data-toggle="dropdown" class="btn btn-white dropdown-toggle" type="button"
+                                            id="keywordSearchButton" field="all_keyword_field">全文检索<span
+                                            class="caret"></span></button>
+                                    <ul class="dropdown-menu search-menu">
+                                        <li><a href="javascript:;"
+                                               onclick="changeDropMenuButton('#keywordSearchButton', 'id', '站点ID')">站点ID</a>
+                                        </li>
+                                        <li><a href="javascript:;"
+                                               onclick="changeDropMenuButton('#keywordSearchButton', 'name', '站点名称')">站点名称</a>
+                                        </li>
+                                        <li><a href="javascript:;"
+                                               onclick="changeDropMenuButton('#keywordSearchButton', 'prefix_path', '站点路径前缀')">站点路径前缀</a>
+                                        </li>
+                                        <li><a href="javascript:;"
+                                               onclick="changeDropMenuButton('#keywordSearchButton', 'description', '描述')">描述</a>
+                                        </li>
+                                        <li><a href="javascript:;"
+                                               onclick="changeDropMenuButton('#keywordSearchButton', 'creator', '创建者')">创建者</a>
+                                        </li>
+                                        <li><a href="javascript:;"
+                                               onclick="changeDropMenuButton('#keywordSearchButton', 'recycled_delete_days', '回收站定期清理时间')">回收站定期清理时间</a>
+                                        </li>
+                                        <li><a id="keywordDefaultA" href="javascript:;"
+                                               onclick="changeDropMenuButton('#keywordSearchButton', 'all_keyword_field', '全文检索')">全文检索</a>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <input type="text" placeholder="请输入关键词" id="keywordSearchInput" class="form-control">
+                            </div>
+                            <div class="form-group inline-form">
+                                <label class="control-label inline-form-label">时间范围：</label>
+                                <div class="input-group-btn btn-inline">
+                                    <button data-toggle="dropdown" class="btn btn-white dropdown-toggle" type="button"
+                                            id="dtRangeSearchButton" field="all_dt_field">所有时间<span
+                                            class="caret"></span></button>
+                                    <ul class="dropdown-menu search-menu">
+                                        <li><a href="javascript:;"
+                                               onclick="changeDropMenuButton('#dtRangeSearchButton', 'create_datetime', '创建日期')">创建日期</a>
+                                        </li>
+                                        <li><a href="javascript:;"
+                                               onclick="changeDropMenuButton('#dtRangeSearchButton', 'modify_datetime', '修改日期')">修改日期</a>
+                                        </li>
+                                        <li><a href="javascript:;"
+                                               onclick="changeDropMenuButton('#dtRangeSearchButton', 'all_dt_field', '所有时间')">所有时间</a>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <input placeholder="开始时间" class="form-control layer-date" id="startDt"
+                                       autocomplete="off">
+                                &nbsp;-&nbsp;
+                                <input placeholder="结束时间" class="form-control layer-date" id="endDt"
+                                       autocomplete="off">
+                            </div>
+                            <a class="btn btn-primary btn-rounded btn-sm" onclick="commitCustomSearchForm()"><i
+                                    class="fa fa-search"></i>&nbsp;搜索</a>
+                            <a class="btn btn-warning btn-rounded btn-sm" onclick="resetCustomSearchForm()"><i
+                                    class="fa fa-refresh"></i>&nbsp;重置</a>
+                        </form>
+                    </div>
+                </div>
+                <div class="ibox ">
+                    <div class="ibox-content">
+                        <div class="btn-group-sm" id="SubsiteTableToolbar" role="group">
+                            <a class="btn btn-success" onclick="subsiteAddFrame()"><i class="fa fa-plus"></i>新增</a>
+                            <a class="btn btn-primary" onclick="subsiteEditForm()"><i class="fa fa-edit"></i>编辑</a>
+                            <a class="btn btn-danger" onclick="subsiteDelConfirm()"><i class="fa fa-remove"></i>删除</a>
+                            <a class="btn btn-warning" onclick="dataExport()"><i class="fa fa-download"></i>导出</a>
+                        </div>
+                        <table id="SubsiteTable"></table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </body>
+{% endblock body %}
+
+{% block body_end_js %}
+    <!-- 全局js -->
+    <script src="{{ request.url_for('static', filename='hplus/js/jquery.min.js') }}"></script>
+    <script src="{{ request.url_for('static', filename='hplus/js/bootstrap.min.js') }}"></script>
+    <!-- Bootstrap table -->
+    <script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/bootstrap-table.min.js') }}"></script>
+    <script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/bootstrap-table-mobile.min.js') }}"></script>
+    <script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/locale/bootstrap-table-zh-CN.min.js') }}"></script>
+    <script src="{{ request.url_for('static', filename='hplus/js/plugins/layer/laydate/laydate.js') }}"></script>
+    <!-- 自定义js -->
+    <script>
+        // toggle元素
+        function toggleDom(jqStr) {
+            $(jqStr).toggle();
+        };
+
+        // 修改dropMenu
+        function changeDropMenuButton(jqStr, field, textStr) {
+            $(jqStr).attr("field", field);
+            $(jqStr).html(textStr + "<span class='caret'></span>");
+        };
+
+        // 重置自定义表单
+        function resetCustomSearchForm() {
+            document.getElementById('customSearchForm').reset();
+            $("#keywordDefaultA").click();
+            $("#dtDefaultA").click();
+            commitCustomSearchForm();
+        };
+
+        // 提交自定义查询
+        function commitCustomSearchForm() {
+            $("#SubsiteTable").bootstrapTable("refresh");
+        };
+
+        // 刷新当前标签页
+        function refreshTab() {
+            var a = window.parent.document.querySelector('.page-tabs-content');
+            var currentId = $(a).find('.active').attr('data-id');
+            var target = window.parent.document.querySelector('.J_iframe[data-id="' + currentId + '"]');
+            var url = $(target).attr('src');
+            $(target).attr('src', url).ready();
+        };
+        // 日期处理
+        var dtHandler = function (res) {
+            if (res) {
+                var dt = new Date(res)
+                var year = dt.getFullYear();
+                var month = dt.getMonth() + 1 < 10 ? "0" + (dt.getMonth() + 1) : dt.getMonth() + 1;
+                var date = dt.getDate() < 10 ? "0" + dt.getDate() : dt.getDate();
+                var hour = dt.getHours() < 10 ? "0" + dt.getHours() : dt.getHours();
+                var minute = dt.getMinutes() < 10 ? "0" + dt.getMinutes() : dt.getMinutes();
+                var second = dt.getSeconds() < 10 ? "0" + dt.getSeconds() : dt.getSeconds();
+                return year + "-" + month + "-" + date + " " + hour + ":" + minute + ":" + second;
+            } else {
+                return res
+            }
+            ;
+        };
+        // 初始化表格
+        $('#SubsiteTable').bootstrapTable({
+            url: '{{ request.url_for("admin.subsite_data") }}',
+            toolbar: '#SubsiteTableToolbar',
+            uniqueId: 'id',
+            cache: false,
+            // striped: true,
+            sortName: 'sort_num',
+            sortOrder: "asc",
+            minimumCountColumns: 2,
+            pagination: true,
+            sidePagination: "server",
+            paginationLoop: false,
+            commonSearch: true,
+            showRefresh: true,
+            showToggle: true,
+            showColumns: true,
+            clickToSelect: true,
+            pageSize: 15,
+            pageList: [15, 30, 50, 100, 200, 300],
+            paginationPreText: "上一页",
+            paginationNextText: "下一页",
+            undefinedText: '-',
+            ajaxOptions: {
+                traditional: true
+            },
+            queryParams: function (params) {
+                var keywordField = $("#keywordSearchButton").attr("field");
+                var keywordVal = $("#keywordSearchInput").val();
+                var dtRangeSearchField = $("#dtRangeSearchButton").attr("field");
+                var startDt = $("#startDt").val();
+                var endDt = $("#endDt").val();
+                var temp = {
+                    sort: params.sort,
+                    order: params.order,
+                    offset: params.offset,
+                    limit: params.limit,
+                    [keywordField]: keywordVal,
+                    [dtRangeSearchField]: [startDt, endDt]
+                };
+                return temp
+            },
+            onLoadSuccess: function (data) {
+                if (data.status_code === 200) {
+                    // 对上下页进行限制
+                    var page = $("#SubsiteTable").bootstrapTable("getOptions");
+                    if (page.pageNumber == 1) {
+                        $(".page-pre").addClass("disabled");
+                        $(".page-next").removeClass("disabled");
+                    } else if (page.pageNumber == page.totalPages) {
+                        $(".page-pre").removeClass("disabled");
+                        $(".page-next").addClass("disabled");
+                    } else {
+                        $(".page-pre").removeClass("disabled");
+                        $(".page-next").removeClass("disabled");
+                    }
+                    ;
+                    // 添加搜索按钮
+                    if ($("#customSearch").length === 0) {
+                        $("button.btn.btn-default[name='refresh']").before("<button id='customSearch' class='btn btn-default' type='button' title='高级检索' onclick='toggleDom(\"#customSearchDiv\")'><i class='glyphicon glyphicon-search icon-search'></i></button>");
+                    }
+                    ;
+                } else {
+                    window.parent.toastr.error(data.errors || "未指定的错误");
+                    $('#SubsiteTable').bootstrapTable("removeAll");
+                }
+                ;
+            },
+            onLoadError: function (status, res) {
+                if ($("#customSearch").length === 0) {
+                    $("button.btn.btn-default[name='refresh']").before("<button id='customSearch' class='btn btn-default' type='button' title='高级检索' onclick='toggleDom(\"#customSearchDiv\")'><i class='glyphicon glyphicon-search icon-search'></i></button>");
+                }
+                ;
+                if (res.responseText.indexOf("权限不足") != -1) {
+                    window.parent.toastr.warning("当前用户权限不足！");
+                } else {
+                    window.parent.toastr.error("站点数据加载失败，请稍后刷新重试！");
+                }
+                ;
+            },
+            columns: [{
+                checkbox: true
+            }, {
+                field: 'id',
+                title: '子站ID',
+                align: 'center',
+                sortable: true
+            }, {
+                field: 'name',
+                title: '站点名称',
+                align: 'center',
+                sortable: true,
+                formatter: function (value, row, index) {
+                    var html_str = '<a target="_blank" href="' + "{{ request.scheme }}://{{ request.host }}/mvc/admin/subsite/" + row.prefix_path + "/index" + '">' + value + '</a>';
+                    return html_str;
+                }
+            }, {
+                field: 'prefix_path',
+                title: '站点路径前缀',
+                align: 'center',
+                sortable: true,
+            }, {
+                field: 'description',
+                title: '描述',
+                align: 'center',
+                sortable: true,
+            }, {
+                field: 'sort_num',
+                title: '排序顺序',
+                align: 'center',
+                sortable: true,
+            }, {
+                field: 'recycled_delete_days',
+                title: '回收站定期清理时间',
+                align: 'center',
+                sortable: true,
+            }, {
+                field: 'creator',
+                title: '创建者',
+                align: 'center',
+            }, {
+                field: 'create_datetime',
+                title: '创建时间',
+                align: 'center',
+                sortable: true,
+                formatter: dtHandler
+            }, {
+                field: 'modify_datetime',
+                title: '修改时间',
+                align: 'center',
+                sortable: true,
+                visible: false,
+                formatter: dtHandler
+            }, {
+                field: 'views_today',
+                title: '当日访问量',
+                align: 'center',
+                sortable: true,
+            }, {
+                field: 'views_week',
+                title: '周访问量',
+                align: 'center',
+                sortable: true,
+                visible: false
+            }, {
+                field: 'views_month',
+                title: '月访问量',
+                align: 'center',
+                sortable: true,
+                visible: false
+            }, {
+                field: 'views_total',
+                title: '总访问量',
+                align: 'center',
+                sortable: true,
+                visible: false
+            }, {
+                field: 'operations',
+                title: '操作',
+                align: 'center',
+                sortable: false,
+                formatter: function (value, row, index) {
+                    var html_str1 = '<a class="btn btn-info btn-xs " style="margin-right: 5px;" target="_blank" href="' + "{{ request.scheme }}://{{ request.host }}/mvc/admin/subsite/" + row.prefix_path + "/index" + '"><i class="fa fa-external-link"></i>进入</a>';
+                    var html_str2 = '<a class="btn btn-success btn-xs" style="margin-right: 5px;" ef="javascript:;" onclick="subsiteSingleEditForm(' + row.id + ')"><i class="fa fa-edit"></i>编辑</a>'
+                    var html_str3 = '<a class="btn btn-danger btn-xs " style="margin-right: 5px;" href="javascript:;" onclick="subSiteSingleDelConfirm(' + row.id + ',\'' + row.name + '\')"><i class="fa fa-remove"></i>删除</a>';
+                    return html_str1 + html_str2 + html_str3;
+                }
+            }]
+        });
+        // 初始化日期搜索框
+        var start = {
+            elem: '#startDt',
+            event: 'click',
+            format: 'YYYY-MM-DD hh:mm:ss',
+            min: '1970-06-16 23:59:59', //最小日期
+            max: '2999-06-16 23:59:59', //最大日期
+            istime: true,
+            istoday: true,
+            isclear: true,
+            issure: true,
+            festival: true,
+            start: laydate.now(),
+            fixed: true,
+            zIndex: 9999999,
+            choose: function (datas) {
+                end.min = datas; //开始日选好后，重置结束日的最小日期
+                end.start = datas //将结束日的初始值设定为开始日
+            }
+        };
+        var end = {
+            elem: '#endDt',
+            event: 'click',
+            format: 'YYYY-MM-DD hh:mm:ss',
+            min: '1970-06-16 23:59:59', //最小日期
+            max: '2999-06-16 23:59:59', //最大日期
+            istime: true,
+            istoday: true,
+            isclear: true,
+            issure: true,
+            festival: true,
+            start: laydate.now(),
+            fixed: true,
+            zIndex: 9999999,
+            choose: function (datas) {
+                start.max = datas; //结束日选好后，重置开始日的最大日期
+            }
+        };
+        laydate(start);
+        laydate(end);
+        // 添加站点弹窗(上方按钮)
+        var subsiteAddFrame = function () {
+            var lo = window.parent.layer.open({
+                type: 2,
+                title: "添加站点",
+                closeBtn: 1,
+                shadeClose: false,
+                shade: 0.3,
+                area: ['850px', '650px'],
+                maxmin: true,
+                //move: false,
+                content: '{{ request.url_for("admin.subsite_add") }}', //iframe的url，no代表不显示滚动条
+                yes: function (index) {
+                    var iframeForm = window.parent.layer.getChildFrame('form', index);
+                    iframeForm.submit();
+                }
+            });
+        };
+        // 编辑站点(上方按钮)
+        var subsiteEditForm = function () {
+            var select_rows = $('#SubsiteTable').bootstrapTable("getSelections");
+            var select_rows_length = select_rows.length;
+            if (select_rows_length <= 0) {
+                parent.layer.msg("请选择一条记录")
+            } else {
+                var lo = window.parent.layer.open({
+                    type: 2,
+                    title: "编辑站点",
+                    closeBtn: 1,
+                    shadeClose: false,
+                    shade: 0.3,
+                    area: ['850px', '550px'],
+                    maxmin: true,
+                    //move: false,
+                    content: '{{ request.url_for("admin.subsite_modify") }}?subsite_id=' + select_rows[0].id
+                });
+            }
+            ;
+        };
+        // 删除站点(上方按钮)
+        var subsiteDelConfirm = function () {
+            var select_rows = $('#SubsiteTable').bootstrapTable("getSelections");
+            var select_rows_length = select_rows.length;
+            if (select_rows_length <= 0) {
+                parent.layer.msg("请至少选择一条记录")
+            } else {
+                var index = parent.layer.confirm("确定删除选中的" + select_rows_length + "条数据吗？", {
+                        btn: ['确定', '取消'],
+                        shade: 0.3
+                    }, function () {
+                        var subsite_ids = [];
+                        for (var i = 0; i < select_rows_length; i++) {
+                            subsite_ids.push(select_rows[i].id);
+                        }
+                        ;
+                        $.ajax({
+                            type: 'post',
+                            url: '{{ request.url_for("admin.subsite_del") }}',
+                            traditional: true,
+                            data: {
+                                subsite_ids: subsite_ids
+                            },
+                            success: function (res) {
+                                var code = res.status_code
+                                if (code === 200) {
+                                    refreshTab();
+                                    parent.toastr.success("站点删除成功");
+                                } else if (code === 403) {
+                                    window.parent.toastr.warning(res.message)
+                                } else if (code === 406) {
+                                    parent.layer.msg(res.errors);
+                                } else {
+                                    parent.toastr.error("未指定的错误！");
+                                }
+                                ;
+                            },
+                            error: function (xhr, status, error) {
+                                parent.toastr.error("未指定的错误！");
+                            }
+                        });
+                        parent.layer.close(index);
+                    }, function () {
+                        parent.layer.close(index);
+                    }
+                );
+            }
+            ;
+        };
+        // 编辑角色(表格中操作按钮)
+        var subsiteSingleEditForm = function (subsiteId) {
+            var lo = window.parent.layer.open({
+                type: 2,
+                title: "编辑角色",
+                closeBtn: 1,
+                shadeClose: false,
+                shade: 0.3,
+                area: ['850px', '550px'],
+                maxmin: true,
+                //move: false,
+                content: '{{ request.url_for("admin.subsite_modify") }}?subsite_id=' + subsiteId
+            });
+        };
+        // 删除站点(表格中操作按钮)
+        var subSiteSingleDelConfirm = function (subsiteId, subsiteName) {
+            var index = parent.layer.confirm("确定删除该站点( " + subsiteName + " )吗？", {
+                    btn: ['确定', '取消'],
+                    shade: 0.3
+                }, function () {
+                    $.ajax({
+                        type: 'post',
+                        url: '{{ request.url_for("admin.subsite_del") }}?subsite_id=' + subsiteId,
+                        traditional: true,
+                        success: function (res) {
+                            var code = res.status_code
+                            if (code === 200) {
+                                refreshTab();
+                                parent.toastr.success("站点删除成功");
+                            } else if (code === 403) {
+                                window.parent.toastr.warning(res.message)
+                            } else if (code === 406) {
+                                parent.layer.msg(res.errors);
+                            } else {
+                                parent.toastr.error("未指定的错误！");
+                            }
+                            ;
+                        },
+                        error: function (xhr, status, error) {
+                            parent.toastr.error("未指定的错误！");
+                        }
+                    });
+                    parent.layer.close(index);
+                }, function () {
+                    parent.layer.close(index);
+                }
+            );
+        };
+        // 数据导出
+        function dataExport(){
+            var keywordField = $("#keywordSearchButton").attr("field");
+            var keywordVal = $("#keywordSearchInput").val();
+            var dtRangeSearchField = $("#dtRangeSearchButton").attr("field");
+            var startDt = $("#startDt").val();
+            var endDt = $("#endDt").val();
+            var table = $("#SubsiteTable").bootstrapTable("getOptions")
+            var temp = {
+                sort: table.sortName,
+                order: table.sortOrder,
+                [keywordField]: keywordVal,
+                [dtRangeSearchField]: [startDt, endDt],
+                export: 'xlsx'
+            };
+            var params = $.param(temp)
+            window.open('{{ request.url_for("admin.subsite_data") }}?' + params)
+        };
+    </script>
+{% endblock body_end_js %}
