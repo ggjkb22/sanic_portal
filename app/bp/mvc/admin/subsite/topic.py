@@ -20,7 +20,7 @@ from app.tools.state_check.permission_check import hplus_menu_permission_check
 from app.tools.data_export import async_data_export_xlsx
 
 
-__all__ = ("TopicTableView", )
+__all__ = ("TopicTableView", "TopicsDataView")
 
 
 class TopicTableView(HTTPMethodView):
@@ -76,7 +76,6 @@ class TopicsDataView(HTTPMethodView):
                 else:
                     q_list.append(Q(Q(id__icontains=filter_v), Q(name__icontains=filter_v),
                                     Q(description__icontains=filter_v), Q(prefix_path__icontains=filter_v),
-                                    Q(recycled_delete_days__icontains=filter_v),
                                     Q(creator__username__icontains=filter_v),
                                     join_type="OR"))
             elif isinstance(filter_v, tuple) or isinstance(filter_v, list):
@@ -90,27 +89,28 @@ class TopicsDataView(HTTPMethodView):
                               join_type="OR"))
         return True, q_list
 
-    async def get(self, request: Request):
+    async def get(self, request: Request, prefix: str):
         # 登录状态验证
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
         await hplus_menu_permission_check(current_user, request.path)
-        success, data = SubSiteSearchArgs.validate_sanic_args(request)
+        success, data = TopicSearchArgs.validate_sanic_args(request)
         if not success:
             self.res_json["status_code"] = 406
             self.res_json["message"] = "查询参数验证失败"
             self.res_json["errors"] = data.get(list(data.keys())[0])
             return json(self.res_json)
         offset, limit, order, sort = data.offset, data.limit, data.order, data.sort
-        values = ["id", "name", "prefix_path", "description", "sort_num", "recycled_delete_days",
-                  "creator", "views_today", "views_week", "views_month", "views_total", "create_datetime",
-                  "modify_datetime"]
+        values = ["id", "name", "prefix_path", "description", "sort_num", "creator", 
+                  "create_datetime", "modify_datetime"]
         if sort not in values:
             sort = "id"
-        del values[6]
+        elif sort == "creator":
+            sort = "creator__username"
+        del values[5]
         search_dict = data.dict(exclude_unset=True, exclude_none=True, exclude={"offset", "limit", "order", "sort"})
-        need_filter, q_express = generate_search_q(search_dict)
+        need_filter, q_express = self.generate_search_q(search_dict)
         if not need_filter:
             search_filter = SubSite.all().select_related("creator")
         else:

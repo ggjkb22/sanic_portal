@@ -113,9 +113,9 @@ class SubSitesDataView(HTTPMethodView):
         search_dict = data.dict(exclude_unset=True, exclude_none=True, exclude={"offset", "limit", "order", "sort"})
         need_filter, q_express = generate_search_q(search_dict)
         if not need_filter:
-            search_filter = SubSite.all().select_related("creator")
+            search_filter = SubSite.all().select_related("creator__username")
         else:
-            search_filter = SubSite.filter(Q(*q_express, join_type="AND")).select_related("creator")
+            search_filter = SubSite.filter(Q(*q_express, join_type="AND")).select_related("creator__username")
         if request.args.get("export") == "xlsx":
             subsites = await search_filter.order_by(f"{order}{sort}").values(*values, creator="creator__username")
             byte_stream = await async_data_export_xlsx(subsites,
