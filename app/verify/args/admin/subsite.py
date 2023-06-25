@@ -12,7 +12,7 @@ __all__ = ("SubSiteSearchArgs",)
 
 
 class SubSiteSearchArgs(SanicVerifyBaseModel):
-    """用户信息查询的请求参数验证"""
+    """子站信息查询的请求参数验证"""
     sort: Optional[str] = Field(default=None, description="用于排序的字段")
     order: Optional[str] = Field(default=None, description="排序方式")
     offset: Optional[int] = Field(default=None, ge=0, description="偏移量")

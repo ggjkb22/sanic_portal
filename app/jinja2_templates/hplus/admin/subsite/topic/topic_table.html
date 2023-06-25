@@ -6,6 +6,8 @@
     <link href="{{ request.url_for('static', filename='hplus/css/font-awesome.css') }}" rel="stylesheet">
     <link href="{{ request.url_for('static', filename='hplus/css/plugins/bootstrap-table/bootstrap-table.min.css') }}"
           rel="stylesheet">
+    <link href="{{ request.url_for('static', filename='hplus/css/plugins/bootstrap-table-tree/jquery.treegrid.min.css') }}"
+          rel="stylesheet">
     <link href="{{ request.url_for('static', filename='hplus/css/plugins/laydate/laydate.css') }}" rel="stylesheet">
     <link href="{{ request.url_for('static', filename='hplus/css/style.css ') }}" rel="stylesheet">
     <style>
@@ -106,12 +108,13 @@
 
 {% block body_end_js %}
     <!-- 全局js -->
-    <script src="{{ request.url_for('static', filename='hplus/js/jquery.min.js') }}"></script>
+    <script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table-tree/jquery.min.js') }}"></script>
     <script src="{{ request.url_for('static', filename='hplus/js/bootstrap.min.js') }}"></script>
     <!-- Bootstrap table -->
     <script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/bootstrap-table.min.js') }}"></script>
-    <script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/bootstrap-table-mobile.min.js') }}"></script>
     <script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table/locale/bootstrap-table-zh-CN.min.js') }}"></script>
+    <script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table-tree/bootstrap-table-treegrid.js') }}"></script>
+    <script src="{{ request.url_for('static', filename='hplus/js/plugins/bootstrap-table-tree/jquery.treegrid.min.js') }}"></script>
     <script src="{{ request.url_for('static', filename='hplus/js/plugins/layer/laydate/laydate.js') }}"></script>
     <!-- 自定义js -->
     <script>
@@ -186,6 +189,8 @@
             paginationPreText: "上一页",
             paginationNextText: "下一页",
             undefinedText: '-',
+            treeShowField: 'name',
+            parentIdField: 'zid',
             ajaxOptions: {
                 traditional: true
             },

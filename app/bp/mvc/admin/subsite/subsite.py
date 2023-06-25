@@ -107,6 +107,8 @@ class SubSitesDataView(HTTPMethodView):
                   "modify_datetime"]
         if sort not in values:
             sort = "id"
+        elif sort == "creator":
+            sort = "creator__username"
         del values[6]
         search_dict = data.dict(exclude_unset=True, exclude_none=True, exclude={"offset", "limit", "order", "sort"})
         need_filter, q_express = generate_search_q(search_dict)

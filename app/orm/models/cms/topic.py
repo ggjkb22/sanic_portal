@@ -22,8 +22,8 @@ class Topic(AbstractPKModel, MixinTimeFiled, MixinViewCountFiled):
     prefix_path = fields.CharField(max_length=320, null=False, unique=True, index=True, description="栏目路径前缀")
     description = fields.CharField(max_length=500, null=True, description="备注")
     external_link = fields.CharField(max_length=2083, null=True, description="外部链接")
-    has_text = fields.BooleanField(default=False, description="是否有内容")
-    custom_topic_template = fields.CharField(max_length=500, null=False, description="栏目的前端渲染模板")
+    has_text = fields.BooleanField(default=False, description="栏目本身是否有内容")
+    custom_topic_template = fields.CharField(max_length=500, null=False, description="栏目内容的前端渲染模板")
     custom_topic_text_template = fields.CharField(max_length=500, null=False, description="栏目本身内容的前端渲染模板")
     sort_num = fields.IntField(default=1, null=False, description="排序顺序")
     parent = fields.ForeignKeyField("all_models.Topic", on_delete=fields.RESTRICT, null=True, related_name="childrens",

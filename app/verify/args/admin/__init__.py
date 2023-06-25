@@ -5,4 +5,5 @@
 from .user import *
 from .role import *
 from .subsite import *
+from .topic import *
 
