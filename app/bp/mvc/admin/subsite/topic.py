@@ -34,7 +34,7 @@ class TopicTableView(HTTPMethodView):
         subsite = await SubSite.get_or_none(prefix_path=subsite_prefix)
         if subsite is None:
             raise NotFound("未找到该站点")
-        await hplus_menu_permission_check(current_user, f"/mvc/admin/{subsite.prefix_path}/topic/table")
+        await hplus_menu_permission_check(current_user, request.path)
         temp_ctx = {
             "request": request,
             "subsite": subsite,
@@ -93,6 +93,7 @@ class TopicsDataView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
+        print(request.path)
         await hplus_menu_permission_check(current_user, request.path)
         # 检查站点是否存在
         subsite = await SubSite.get_or_none(prefix_path=subsite_prefix)

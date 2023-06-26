@@ -255,7 +255,7 @@ class SubSiteAddView(HTTPMethodView):
         if subsite_exists:
             self.res_json["status_code"] = 406
             self.res_json["message"] = "表单验证失败"
-            self.res_json["errors"] = {"name": "该站点路径前缀已存在"}
+            self.res_json["errors"] = {"prefix_path": "该站点路径前缀已存在"}
             return json(self.res_json)
         # 创建站点
         create_data = data.dict()
@@ -289,6 +289,7 @@ class SubSiteDelView(HTTPMethodView):
             self.res_json["message"] = "表单验证失败"
             self.res_json["errors"] = "表单参数错误"
             return json(self.res_json)
+        # 删除站点
         await SubSite.auto_del(data.subsite_ids)
         return json(self.res_json)
 
@@ -357,6 +358,7 @@ class SubSiteIndexView(HTTPMethodView):
         subsite = await SubSite.get_or_none(prefix_path=prefix)
         if subsite is None:
             raise NotFound("未找到该站点")
+        print(request.path)
         await hplus_menu_permission_check(current_user, request.path)
         # 获取当前登录用户的菜单权限, 用于控制前端菜单的显示
         menu_permissions = await current_user.auto_get_menu_permissions()

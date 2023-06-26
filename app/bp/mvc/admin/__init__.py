@@ -50,8 +50,8 @@ admin_bp.add_route(SubSitesCanEnterDataView.as_view(), "/subsite/canenter/data",
 admin_bp.add_route(SubSiteIndexView.as_view(), "/subsite/<prefix:slug>/index", name="subsite_index")
 admin_bp.add_route(SubSiteIndexWelcomeView.as_view(), "/subsite/<prefix:slug>/welcome", name="subsite_welcome")
 # 子站栏目管理
-admin_bp.add_route(TopicTableView.as_view(), "/mvc/admin/<subsite_prefix:slug>/topic/table", name="subsite_topic_table")
-admin_bp.add_route(TopicsDataView.as_view(), "/mvc/admin/<subsite_prefix:slug>/topic/data", name="subsite_topic_data")
+admin_bp.add_route(TopicTableView.as_view(), "/<subsite_prefix:slug>/topic/table", name="subsite_topic_table")
+admin_bp.add_route(TopicsDataView.as_view(), "/<subsite_prefix:slug>/topic/data", name="subsite_topic_data")
 
 # 系统设置
 admin_bp.add_route(SystemAuthSettingsView.as_view(), "/system/auth/modify", name="system_auth_modify")

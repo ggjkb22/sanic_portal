@@ -45,7 +45,7 @@
                     {% set st_url = "/mvc/admin/" + subsite.prefix_path + "/topic/table" %}
                     {% if st_url in menu_permissions %}
                     <li>
-                        <a class="J_menuItem" href="{{ request.url_for('admin.subsite_topic_table', prefix=subsite.prefix_path) }}">
+                        <a class="J_menuItem" href="{{ request.url_for('admin.subsite_topic_table', subsite_prefix=subsite.prefix_path) }}">
                             <i class="fa fa-barcode"></i>
                             <span class="nav-label">栏目管理</span>
                         </a>

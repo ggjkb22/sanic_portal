@@ -173,21 +173,15 @@
             sortName: 'sort_num',
             sortOrder: "asc",
             minimumCountColumns: 2,
-            pagination: true,
-            sidePagination: "server",
-            paginationLoop: false,
+            pagination: false,
             commonSearch: true,
             showRefresh: true,
-            showToggle: true,
             showColumns: true,
             clickToSelect: true,
-            pageSize: 15,
-            pageList: [15, 30, 50, 100, 200, 300],
-            paginationPreText: "上一页",
-            paginationNextText: "下一页",
             undefinedText: '-',
             treeShowField: 'name',
             parentIdField: 'parent_id',
+            singleSelect: true,
             ajaxOptions: {
                 traditional: true
             },
@@ -200,38 +194,10 @@
                 var temp = {
                     sort: params.sort,
                     order: params.order,
-                    offset: params.offset,
-                    limit: params.limit,
                     [keywordField]: keywordVal,
                     [dtRangeSearchField]: [startDt, endDt]
                 };
                 return temp
-            },
-            onLoadSuccess: function (data) {
-                if (data.status_code === 200) {
-                    // 对上下页进行限制
-                    var page = $("#TopicTable").bootstrapTable("getOptions");
-                    if (page.pageNumber == 1) {
-                        $(".page-pre").addClass("disabled");
-                        $(".page-next").removeClass("disabled");
-                    } else if (page.pageNumber == page.totalPages) {
-                        $(".page-pre").removeClass("disabled");
-                        $(".page-next").addClass("disabled");
-                    } else {
-                        $(".page-pre").removeClass("disabled");
-                        $(".page-next").removeClass("disabled");
-                    }
-                    ;
-                    // 添加搜索按钮
-                    if ($("#customSearch").length === 0) {
-                        $("button.btn.btn-default[name='refresh']").before("<button id='customSearch' class='btn btn-default' type='button' title='高级检索' onclick='toggleDom(\"#customSearchDiv\")'><i class='glyphicon glyphicon-search icon-search'></i></button>");
-                    }
-                    ;
-                } else {
-                    window.parent.toastr.error(data.errors || "未指定的错误");
-                    $('#TopicTable').bootstrapTable("removeAll");
-                }
-                ;
             },
             onLoadError: function (status, res) {
                 if ($("#customSearch").length === 0) {
@@ -249,38 +215,24 @@
                 checkbox: true
             }, {
                 field: 'id',
-                title: '子站ID',
+                title: '栏目ID',
                 align: 'center',
-                sortable: true
             }, {
                 field: 'name',
-                title: '站点名称',
+                title: '栏目名称',
                 align: 'center',
-                sortable: true,
-                formatter: function (value, row, index) {
-                    var html_str = '<a target="_blank" href="' + "{{ request.scheme }}://{{ request.host }}/mvc/admin/subsite/" + row.prefix_path + "/index" + '">' + value + '</a>';
-                    return html_str;
-                }
             }, {
                 field: 'prefix_path',
-                title: '站点路径前缀',
+                title: '栏目路径前缀',
                 align: 'center',
-                sortable: true,
             }, {
                 field: 'description',
                 title: '描述',
                 align: 'center',
-                sortable: true,
             }, {
                 field: 'sort_num',
                 title: '排序顺序',
                 align: 'center',
-                sortable: true,
-            }, {
-                field: 'recycled_delete_days',
-                title: '回收站定期清理时间',
-                align: 'center',
-                sortable: true,
             }, {
                 field: 'creator',
                 title: '创建者',
@@ -289,43 +241,36 @@
                 field: 'create_datetime',
                 title: '创建时间',
                 align: 'center',
-                sortable: true,
                 formatter: dtHandler
             }, {
                 field: 'modify_datetime',
                 title: '修改时间',
                 align: 'center',
-                sortable: true,
                 visible: false,
                 formatter: dtHandler
             }, {
                 field: 'views_today',
                 title: '当日访问量',
                 align: 'center',
-                sortable: true,
             }, {
                 field: 'views_week',
                 title: '周访问量',
                 align: 'center',
-                sortable: true,
                 visible: false
             }, {
                 field: 'views_month',
                 title: '月访问量',
                 align: 'center',
-                sortable: true,
                 visible: false
             }, {
                 field: 'views_total',
                 title: '总访问量',
                 align: 'center',
-                sortable: true,
                 visible: false
             }, {
                 field: 'operations',
                 title: '操作',
                 align: 'center',
-                sortable: false,
                 formatter: function (value, row, index) {
                     var html_str1 = '<a class="btn btn-info btn-xs " style="margin-right: 5px;" target="_blank" href="' + "{{ request.scheme }}://{{ request.host }}/mvc/admin/subsite/" + row.prefix_path + "/index" + '"><i class="fa fa-external-link"></i>进入</a>';
                     var html_str2 = '<a class="btn btn-success btn-xs" style="margin-right: 5px;" ef="javascript:;" onclick="subsiteSingleEditForm(' + row.id + ')"><i class="fa fa-edit"></i>编辑</a>'
