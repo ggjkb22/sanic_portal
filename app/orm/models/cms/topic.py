@@ -2,10 +2,13 @@
 # Date:   2023-6-10
 # Desc:   CMS栏目数据模型
 
-
+import orjson
 from enum import IntEnum
 from tortoise import fields
+from sanic import Sanic
+from sanic.exceptions import NotFound
 from app.orm.models.base import AbstractPKModel, MixinTimeFiled, MixinViewCountFiled
+from app.orm.models.cms.subsite import SubSite
 
 
 class Topic(AbstractPKModel, MixinTimeFiled, MixinViewCountFiled):
@@ -29,9 +32,9 @@ class Topic(AbstractPKModel, MixinTimeFiled, MixinViewCountFiled):
     parent = fields.ForeignKeyField("all_models.Topic", on_delete=fields.RESTRICT, null=True, related_name="childrens",
                                     description="父栏目")
     creator = fields.ForeignKeyField("all_models.User", on_delete=fields.RESTRICT, null=False, related_name="topics",
-                                    description="创建者")
+                                     description="创建者")
     subsite = fields.ForeignKeyField("all_models.SubSite", related_name="topics", null=False, on_delete=fields.RESTRICT,
-                                    description="所属子站")
+                                     description="所属子站")
     childrens: fields.ReverseRelation["Topic"]
     contents: fields.ReverseRelation["Content"]
     topic_text: fields.ReverseRelation["TopicText"]  # 栏目内容
@@ -45,7 +48,34 @@ class Topic(AbstractPKModel, MixinTimeFiled, MixinViewCountFiled):
     class Meta:
         table = "cms_topic"
         table_description = "CMS栏目数据模型"
-        ordering = ("id",)
+        ordering = ("sort_num", "id")
+
+    @classmethod
+    async def auto_get_all_topic(cls, subsite_prefix: str, return_type: str = "str"):
+        """
+        配合缓存获取单个子站的栏目的小部分信息
+        主要用于所有站点数据权限的快速显示
+        """
+        # 检查站点是否存在
+        subsite = await SubSite.get_or_none(prefix_path=subsite_prefix)
+        if subsite is None:
+            raise NotFound("该站点不存在")
+        cache_redis = Sanic.get_app().ctx.cache_redis
+        # 从缓存中读取子站的所有栏目
+        topics_cache, set_topics_cache = await cache_redis.auto_cache(f"{subsite_prefix}_all_topic_permissions",
+                                                                      return_type=return_type)
+        # 缓存没有则去sql读取
+        if topics_cache is None:
+            topics_cache = await cls.filter(subsite=subsite).values("id", "name", "prefix_path", "sort_num",
+                                                                    "parent_id")
+            res_json = orjson.dumps(topics_cache)
+            await set_topics_cache(res_json)
+            if return_type == "str":
+                return res_json
+            else:
+                return topics_cache
+        else:
+            return topics_cache
 
 
 class TopicText(AbstractPKModel):
@@ -56,7 +86,7 @@ class TopicText(AbstractPKModel):
     """
     text = fields.TextField(null=True, description="栏目内容文本")
     topic = fields.OneToOneField("all_models.Topic", null=False, on_delete=fields.CASCADE,
-                                related_name="topic_text")
+                                 related_name="topic_text")
 
     class Meta:
         table = "cms_topic_text"
@@ -75,7 +105,7 @@ class RoleTopicRel(AbstractPKModel):
     role = fields.ForeignKeyField("all_models.Role", related_name="role_topic_rel", null=False,
                                   on_delete=fields.CASCADE, description="与角色关联的外键")
     topic = fields.ForeignKeyField("all_models.Topic", related_name="role_topic_rel", null=False,
-                                  on_delete=fields.CASCADE, description="与栏目关联的外键")
+                                   on_delete=fields.CASCADE, description="与栏目关联的外键")
     data_level = fields.IntEnumField(TopicDataPermission, null=False, description="角色的栏目数据权限等级")
 
     class Meta:

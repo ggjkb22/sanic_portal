@@ -31,8 +31,6 @@ class Role(AbstractPKModel, MixinTimeFiled):
     users: fields.ManyToManyRelation["User"]  # 与User多对多关系
     user_role_rel: fields.ReverseRelation["UserRoleRel"]  # 与auth_user_role_rel中间表一对多关系
 
-
-
     class Meta:
         table = 'auth_role'
         table_description = '权限系统中的角色数据模型'
@@ -40,7 +38,7 @@ class Role(AbstractPKModel, MixinTimeFiled):
 
     async def auto_get_menu_permissions(self):
         """配合缓存获取角色的菜单权限"""
-        # 读取角色的菜单权限
+        # 获取缓存对象
         cache_redis = Sanic.get_app().ctx.cache_redis
         # 从缓存中读取角色的菜单权限
         menu_permissions_cache, set_menu_permissions_cache = await cache_redis.auto_cache(
@@ -70,6 +68,19 @@ class Role(AbstractPKModel, MixinTimeFiled):
             await self.menu_permissions.add(*new_menu_permissions)
         await self.clear_menu_permissions_cache()
 
+    # async def auto_get_data_permissions(self):
+    #     """配合缓存获取角色的数据权限"""
+    #     # 获取缓存对象
+    #     cache_redis = Sanic.get_app().ctx.cache_redis
+    #     # 从缓存中读取角色的数据权限
+    #     data_permissions_cache, set_data_permissions_cache = await cache_redis.auto_cache(
+    #         f"role_{self.pk}_data_permissions", return_type="dict")
+    #     if data_permissions_cache is None:
+    #         data_permissions_cache = await self.menu_permissions.all().values_list("code", flat=True)
+    #         res_json = ujson.dumps(menu_permissions_cache)
+    #         await set_menu_permissions_cache(res_json)
+    #     return menu_permissions_cache
+
 
 class UserRoleRel(AbstractPKModel):
     """User与Role多对多关联表"""
@@ -84,5 +95,3 @@ class UserRoleRel(AbstractPKModel):
         table_description = '权限系统中的用户与角色的多对多中间表'
         ordering = ('id',)
         unique_together = (('user', 'role'),)  # 联合唯一(用户ID与角色ID)
-
-

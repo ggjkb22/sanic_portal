@@ -34,22 +34,19 @@
                                             class="caret"></span></button>
                                     <ul class="dropdown-menu search-menu">
                                         <li><a href="javascript:;"
-                                               onclick="changeDropMenuButton('#keywordSearchButton', 'id', '站点ID')">站点ID</a>
+                                               onclick="changeDropMenuButton('#keywordSearchButton', 'id', '栏目ID')">栏目ID</a>
                                         </li>
                                         <li><a href="javascript:;"
-                                               onclick="changeDropMenuButton('#keywordSearchButton', 'name', '站点名称')">站点名称</a>
+                                               onclick="changeDropMenuButton('#keywordSearchButton', 'name', '栏目名称')">栏目名称</a>
                                         </li>
                                         <li><a href="javascript:;"
-                                               onclick="changeDropMenuButton('#keywordSearchButton', 'prefix_path', '站点路径前缀')">站点路径前缀</a>
+                                               onclick="changeDropMenuButton('#keywordSearchButton', 'prefix_path', '栏目路径前缀')">栏目路径前缀</a>
                                         </li>
                                         <li><a href="javascript:;"
                                                onclick="changeDropMenuButton('#keywordSearchButton', 'description', '描述')">描述</a>
                                         </li>
                                         <li><a href="javascript:;"
                                                onclick="changeDropMenuButton('#keywordSearchButton', 'creator', '创建者')">创建者</a>
-                                        </li>
-                                        <li><a href="javascript:;"
-                                               onclick="changeDropMenuButton('#keywordSearchButton', 'recycled_delete_days', '回收站定期清理时间')">回收站定期清理时间</a>
                                         </li>
                                         <li><a id="keywordDefaultA" href="javascript:;"
                                                onclick="changeDropMenuButton('#keywordSearchButton', 'all_keyword_field', '全文检索')">全文检索</a>
@@ -91,13 +88,13 @@
                 </div>
                 <div class="ibox ">
                     <div class="ibox-content">
-                        <div class="btn-group-sm" id="SubsiteTableToolbar" role="group">
+                        <div class="btn-group-sm" id="TopicTableToolbar" role="group">
                             <a class="btn btn-success" onclick="subsiteAddFrame()"><i class="fa fa-plus"></i>新增</a>
                             <a class="btn btn-primary" onclick="subsiteEditForm()"><i class="fa fa-edit"></i>编辑</a>
                             <a class="btn btn-danger" onclick="subsiteDelConfirm()"><i class="fa fa-remove"></i>删除</a>
                             <a class="btn btn-warning" onclick="dataExport()"><i class="fa fa-download"></i>导出</a>
                         </div>
-                        <table id="SubsiteTable"></table>
+                        <table id="TopicTable"></table>
                     </div>
                 </div>
             </div>
@@ -139,7 +136,7 @@
 
         // 提交自定义查询
         function commitCustomSearchForm() {
-            $("#SubsiteTable").bootstrapTable("refresh");
+            $("#TopicTable").bootstrapTable("refresh");
         };
 
         // 刷新当前标签页
@@ -167,9 +164,9 @@
             ;
         };
         // 初始化表格
-        $('#SubsiteTable').bootstrapTable({
-            url: '{{ request.url_for("admin.subsite_data") }}',
-            toolbar: '#SubsiteTableToolbar',
+        $('#TopicTable').bootstrapTable({
+            url: '{{ request.url_for("admin.subsite_topic_data", subsite_prefix=subsite.prefix_path) }}',
+            toolbar: '#TopicTableToolbar',
             uniqueId: 'id',
             cache: false,
             // striped: true,
@@ -190,7 +187,7 @@
             paginationNextText: "下一页",
             undefinedText: '-',
             treeShowField: 'name',
-            parentIdField: 'zid',
+            parentIdField: 'parent_id',
             ajaxOptions: {
                 traditional: true
             },
@@ -213,7 +210,7 @@
             onLoadSuccess: function (data) {
                 if (data.status_code === 200) {
                     // 对上下页进行限制
-                    var page = $("#SubsiteTable").bootstrapTable("getOptions");
+                    var page = $("#TopicTable").bootstrapTable("getOptions");
                     if (page.pageNumber == 1) {
                         $(".page-pre").addClass("disabled");
                         $(".page-next").removeClass("disabled");
@@ -232,7 +229,7 @@
                     ;
                 } else {
                     window.parent.toastr.error(data.errors || "未指定的错误");
-                    $('#SubsiteTable').bootstrapTable("removeAll");
+                    $('#TopicTable').bootstrapTable("removeAll");
                 }
                 ;
             },
@@ -397,7 +394,7 @@
         };
         // 编辑站点(上方按钮)
         var subsiteEditForm = function () {
-            var select_rows = $('#SubsiteTable').bootstrapTable("getSelections");
+            var select_rows = $('#TopicTable').bootstrapTable("getSelections");
             var select_rows_length = select_rows.length;
             if (select_rows_length <= 0) {
                 parent.layer.msg("请选择一条记录")
@@ -418,7 +415,7 @@
         };
         // 删除站点(上方按钮)
         var subsiteDelConfirm = function () {
-            var select_rows = $('#SubsiteTable').bootstrapTable("getSelections");
+            var select_rows = $('#TopicTable').bootstrapTable("getSelections");
             var select_rows_length = select_rows.length;
             if (select_rows_length <= 0) {
                 parent.layer.msg("请至少选择一条记录")
@@ -520,7 +517,7 @@
             var dtRangeSearchField = $("#dtRangeSearchButton").attr("field");
             var startDt = $("#startDt").val();
             var endDt = $("#endDt").val();
-            var table = $("#SubsiteTable").bootstrapTable("getOptions")
+            var table = $("#TopicTable").bootstrapTable("getOptions")
             var temp = {
                 sort: table.sortName,
                 order: table.sortOrder,

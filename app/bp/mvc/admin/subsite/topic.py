@@ -2,7 +2,7 @@
 # Date:   2023-6-24
 # Desc:   后台站点栏目管理相关视图函数
 
-
+import orjson
 from typing import Dict, Any, List, Union, Tuple
 from datetime import datetime
 from sanic import Request, json
@@ -12,13 +12,12 @@ from sanic.exceptions import NotFound
 from tortoise.expressions import Q
 from tortoise.transactions import in_transaction
 from app.orm.models.auth import User
-from app.orm.models.cms import SubSite
+from app.orm.models.cms import SubSite, Topic
 from app.verify.args.admin import TopicSearchArgs
 from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
 from app.tools.state_check.permission_check import hplus_menu_permission_check
 from app.tools.data_export import async_data_export_xlsx
-
 
 __all__ = ("TopicTableView", "TopicsDataView")
 
@@ -26,13 +25,13 @@ __all__ = ("TopicTableView", "TopicsDataView")
 class TopicTableView(HTTPMethodView):
     """栏目列表视图"""
 
-    async def get(self, request: Request, prefix: str):
+    async def get(self, request: Request, subsite_prefix: str):
         # 登录状态验证
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
         # 检查站点是否存在
-        subsite = await SubSite.get_or_none(prefix_path=prefix)
+        subsite = await SubSite.get_or_none(prefix_path=subsite_prefix)
         if subsite is None:
             raise NotFound("未找到该站点")
         await hplus_menu_permission_check(current_user, f"/mvc/admin/{subsite.prefix_path}/topic/table")
@@ -89,38 +88,45 @@ class TopicsDataView(HTTPMethodView):
                               join_type="OR"))
         return True, q_list
 
-    async def get(self, request: Request, prefix: str):
+    async def get(self, request: Request, subsite_prefix: str):
         # 登录状态验证
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
         await hplus_menu_permission_check(current_user, request.path)
+        # 检查站点是否存在
+        subsite = await SubSite.get_or_none(prefix_path=subsite_prefix)
+        if subsite is None:
+            raise NotFound("未找到该站点")
+        # 查询参数查询
         success, data = TopicSearchArgs.validate_sanic_args(request)
         if not success:
             self.res_json["status_code"] = 406
             self.res_json["message"] = "查询参数验证失败"
             self.res_json["errors"] = data.get(list(data.keys())[0])
             return json(self.res_json)
-        offset, limit, order, sort = data.offset, data.limit, data.order, data.sort
-        values = ["id", "name", "prefix_path", "description", "sort_num", "creator", 
-                  "create_datetime", "modify_datetime"]
+        order, sort = data.order, data.sort
+        values = ["id", "name", "prefix_path", "description", "sort_num", "creator", "views_today", "views_week",
+                  "views_month", "views_total", "create_datetime", "modify_datetime"]
         if sort not in values:
             sort = "id"
         elif sort == "creator":
             sort = "creator__username"
         del values[5]
-        search_dict = data.dict(exclude_unset=True, exclude_none=True, exclude={"offset", "limit", "order", "sort"})
+        search_dict = data.dict(exclude_unset=True, exclude_none=True, exclude={"order", "sort"})
         need_filter, q_express = self.generate_search_q(search_dict)
+
         if not need_filter:
-            search_filter = SubSite.all().select_related("creator")
+            search_filter = Topic.filter(subsite=subsite).select_related("creator__username")
         else:
-            search_filter = SubSite.filter(Q(*q_express, join_type="AND")).select_related("creator")
+            search_filter = SubSite.filter(subsite=subsite).filter(Q(*q_express, join_type="AND")).select_related(
+                "creator__username")
         if request.args.get("export") == "xlsx":
-            subsites = await search_filter.order_by(f"{order}{sort}").values(*values, creator="creator__username")
-            byte_stream = await async_data_export_xlsx(subsites,
-                                                       ["子站ID", "站点名称", "站点路径前缀", "描述", "排序顺序",
-                                                        "回收站定期清理间隔", "当日访问量", "周访问量", "月访问量",
-                                                        "总访问量", "创建时间", "修改时间", "创建者"])
+            topics = await search_filter.order_by(f"{order}{sort}").values(*values, creator="creator__username")
+            byte_stream = await async_data_export_xlsx(topics,
+                                                       ["栏目ID", "栏目名称", "栏目路径前缀", "描述", "排序顺序",
+                                                        "当日访问量", "周访问量", "月访问量", "总访问量", "创建时间",
+                                                        "修改时间", "创建者"])
 
             async def _stream_fn(response):
                 while True:
@@ -130,12 +136,12 @@ class TopicsDataView(HTTPMethodView):
                     await response.write(content)
 
             response = ResponseStream(_stream_fn, content_type="application/octet-stream")
-            response.headers["Content-Disposition"] = "attachment; filename=站点数据导出.xlsx"
+            response.headers["Content-Disposition"] = f"attachment; filename={subsite.name}站点栏目数据导出.xlsx"
             return response
         else:
-            subsites = await search_filter.order_by(f"{order}{sort}").offset(offset).limit(limit).values(*values,
-                                                                                                         creator="creator__username")
-            subsite_total = await search_filter.count()
-            self.res_json["rows"] = subsites
-            self.res_json["total"] = subsite_total
+            topics = await search_filter.order_by(f"{order}{sort}").values(*values, "parent_id",
+                                                                           creator="creator__username")
+            topic_total = await search_filter.count()
+            self.res_json["rows"] = topics
+            self.res_json["total"] = topic_total
             return json(self.res_json, dumps=orjson.dumps)

@@ -207,6 +207,7 @@ class RoleModifyView(HTTPMethodView):
         all_menu_permissions = await MenuPermission.auto_get_all_menu_permissions(return_type="dict")
         # 获取角色当前菜单权限
         current_role_menu_permissions = await role.auto_get_menu_permissions()
+        # 设置前端树状结构的开闭情况
         for m_p in all_menu_permissions:
             if m_p["parent_id"] is None:
                 m_p["open"] = True
