@@ -57,3 +57,27 @@ def validate_prefix_regexp(prefix: str):
     if re_res is None:
         raise ValueError("只能包含字母数字与横线")
     return prefix
+
+
+def validate_external_link(external_link: Optional[str], values):
+    """
+    外部链接验证(have_external_link字段需要在external_link字段之前声明)
+    1.当外部链接为None, 但have_external_link为True时, 修改have_external_link为False
+    2.当外部链接不为None时, 修改have_external_link为True
+    """
+    if external_link is None and values["have_external_link"]:
+        values["have_external_link"] = False
+    elif external_link is not None and not values["have_external_link"]:
+        values["have_external_link"] = True
+
+
+def validate_topic_text(topic_text: Optional[str], values):
+    """
+    栏目本身内容验证(have_topic_text字段需要在topic_text字段之前声明)
+    1.当topic_text为None, 但have_topic_text为True时, 修改have_topic_text为False
+    2.当topic_text不为None时, 修改have_topic_text为True
+    """
+    if topic_text is None and values["have_topic_text"]:
+        values["have_topic_text"] = False
+    elif topic_text is not None and not values["have_topic_text"]:
+        values["have_topic_text"] = True

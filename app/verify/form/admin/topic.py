@@ -3,12 +3,13 @@
 # Desc:   后台子站表单验证
 
 
-from typing import Set, Optional
-from pydantic import Field, validator, Json
+from typing import Set, List, Optional
+from pydantic import Field, validator, Json, constr
 from app.verify import SanicVerifyBaseModel
-from app.verify.utils_validates import validate_prefix_regexp
+from app.verify.utils_validates import validate_prefix_regexp, validate_external_link, validate_topic_text
 
-__all__ = ()
+
+__all__ = ("TopicAddForm")
 
 
 class TopicAddForm(SanicVerifyBaseModel):
@@ -21,7 +22,13 @@ class TopicAddForm(SanicVerifyBaseModel):
     have_external_link: bool = Field(default=False, description="是否存在外链")
     external_link: Optional[str] = Field(default=None, description="外部链接")
     custom_topic_template: Optional[str] = Field(default=None, description="栏目所属内容的前端渲染模板")
-    have_text: bool = Field(default=False, description="栏目本身是否有内容")
+    have_topic_text: bool = Field(default=False, description="栏目本身是否有内容")
+    topic_text: Optional[str] = Field(default=None, description="栏目本身内容")
     custom_topic_text_template: Optional[str] = Field(default=None, description="栏目本身内容的前端渲染模板")
+    attachment_images: Optional[Json[List[constr(strip_whitespace=True, min_length=1, max_length=600)]]] = Field(default=None, description="封面图")
+    attachment_videos: Optional[Json[List[constr(strip_whitespace=True, min_length=1, max_length=600)]]] = Field(default=None, description="视频")
+    attachment_files: Optional[Json[List[constr(strip_whitespace=True, min_length=1, max_length=600)]]] = Field(default=None, description="附件")
 
     _validate_prefix_regexp = validator("prefix_path", allow_reuse=True)(validate_prefix_regexp)
+    _validate_external_link = validator("external_link", allow_reuse=True, always=True)(validate_external_link)
+    _validate_topic_text = validator("topic_text", allow_reuse=True, always=True)(validate_topic_text)
