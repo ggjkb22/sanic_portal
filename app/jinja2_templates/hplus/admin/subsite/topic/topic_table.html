@@ -89,7 +89,7 @@
                 <div class="ibox ">
                     <div class="ibox-content">
                         <div class="btn-group-sm" id="TopicTableToolbar" role="group">
-                            <a class="btn btn-success" onclick="subsiteAddFrame()"><i class="fa fa-plus"></i>新增</a>
+                            <a class="btn btn-success" onclick="topicAddFrame()"><i class="fa fa-plus"></i>新增</a>
                             <a class="btn btn-primary" onclick="subsiteEditForm()"><i class="fa fa-edit"></i>编辑</a>
                             <a class="btn btn-danger" onclick="subsiteDelConfirm()"><i class="fa fa-remove"></i>删除</a>
                             <a class="btn btn-warning" onclick="dataExport()"><i class="fa fa-download"></i>导出</a>
@@ -170,8 +170,6 @@
             uniqueId: 'id',
             cache: false,
             // striped: true,
-            sortName: 'sort_num',
-            sortOrder: "asc",
             minimumCountColumns: 2,
             pagination: false,
             commonSearch: true,
@@ -192,8 +190,6 @@
                 var startDt = $("#startDt").val();
                 var endDt = $("#endDt").val();
                 var temp = {
-                    sort: params.sort,
-                    order: params.order,
                     [keywordField]: keywordVal,
                     [dtRangeSearchField]: [startDt, endDt]
                 };
@@ -233,6 +229,17 @@
                 field: 'sort_num',
                 title: '排序顺序',
                 align: 'center',
+            }, {
+                field: 'have_external_link',
+                title: '是否存在外链',
+                align: 'center',
+                formatter: function (res) {
+                    if (res) {
+                        return "是"
+                    } else {
+                        return "否"
+                    }
+                }
             }, {
                 field: 'creator',
                 title: '创建者',
@@ -320,10 +327,10 @@
         laydate(start);
         laydate(end);
         // 添加站点弹窗(上方按钮)
-        var subsiteAddFrame = function () {
+        var topicAddFrame = function () {
             var lo = window.parent.layer.open({
                 type: 2,
-                title: "添加站点",
+                title: "{{ subsite.name }}站点添加栏目",
                 closeBtn: 1,
                 shadeClose: false,
                 shade: 0.3,
@@ -464,8 +471,6 @@
             var endDt = $("#endDt").val();
             var table = $("#TopicTable").bootstrapTable("getOptions")
             var temp = {
-                sort: table.sortName,
-                order: table.sortOrder,
                 [keywordField]: keywordVal,
                 [dtRangeSearchField]: [startDt, endDt],
                 export: 'xlsx'

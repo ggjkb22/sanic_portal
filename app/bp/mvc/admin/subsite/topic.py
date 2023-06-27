@@ -8,9 +8,7 @@ from datetime import datetime
 from sanic import Request, json
 from sanic.views import HTTPMethodView
 from sanic.response import ResponseStream
-from sanic.exceptions import NotFound
 from tortoise.expressions import Q
-from tortoise.transactions import in_transaction
 from app.orm.models.auth import User
 from app.orm.models.cms import SubSite, Topic
 from app.verify.args.admin import TopicSearchArgs
@@ -18,8 +16,9 @@ from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
 from app.tools.state_check.permission_check import hplus_menu_permission_check
 from app.tools.data_export import async_data_export_xlsx
+from app.tools.state_check.subsite_check import subsite_exists_check
 
-__all__ = ("TopicTableView", "TopicsDataView")
+__all__ = ("TopicTableView", "TopicsDataView", "TopicAddView")
 
 
 class TopicTableView(HTTPMethodView):
@@ -31,9 +30,7 @@ class TopicTableView(HTTPMethodView):
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
         # 检查站点是否存在
-        subsite = await SubSite.get_or_none(prefix_path=subsite_prefix)
-        if subsite is None:
-            raise NotFound("未找到该站点")
+        subsite = await subsite_exists_check(subsite_prefix)
         await hplus_menu_permission_check(current_user, request.path)
         temp_ctx = {
             "request": request,
@@ -93,12 +90,9 @@ class TopicsDataView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        print(request.path)
         await hplus_menu_permission_check(current_user, request.path)
         # 检查站点是否存在
-        subsite = await SubSite.get_or_none(prefix_path=subsite_prefix)
-        if subsite is None:
-            raise NotFound("未找到该站点")
+        subsite = await subsite_exists_check(subsite_prefix)
         # 查询参数查询
         success, data = TopicSearchArgs.validate_sanic_args(request)
         if not success:
@@ -106,28 +100,22 @@ class TopicsDataView(HTTPMethodView):
             self.res_json["message"] = "查询参数验证失败"
             self.res_json["errors"] = data.get(list(data.keys())[0])
             return json(self.res_json)
-        order, sort = data.order, data.sort
-        values = ["id", "name", "prefix_path", "description", "sort_num", "creator", "views_today", "views_week",
-                  "views_month", "views_total", "create_datetime", "modify_datetime"]
-        if sort not in values:
-            sort = "id"
-        elif sort == "creator":
-            sort = "creator__username"
-        del values[5]
+        values = ["id", "name", "prefix_path", "description", "sort_num", "have_external_link", "creator",
+                  "views_today", "views_week", "views_month", "views_total", "create_datetime", "modify_datetime"]
+        del values[6]
         search_dict = data.dict(exclude_unset=True, exclude_none=True, exclude={"order", "sort"})
         need_filter, q_express = self.generate_search_q(search_dict)
-
         if not need_filter:
             search_filter = Topic.filter(subsite=subsite).select_related("creator__username")
         else:
             search_filter = SubSite.filter(subsite=subsite).filter(Q(*q_express, join_type="AND")).select_related(
                 "creator__username")
         if request.args.get("export") == "xlsx":
-            topics = await search_filter.order_by(f"{order}{sort}").values(*values, creator="creator__username")
+            topics = await search_filter.order_by("sort_num").values(*values, creator="creator__username")
             byte_stream = await async_data_export_xlsx(topics,
                                                        ["栏目ID", "栏目名称", "栏目路径前缀", "描述", "排序顺序",
-                                                        "当日访问量", "周访问量", "月访问量", "总访问量", "创建时间",
-                                                        "修改时间", "创建者"])
+                                                        "是否存在外链", "当日访问量", "周访问量", "月访问量",
+                                                        "总访问量", "创建时间", "修改时间", "创建者"])
 
             async def _stream_fn(response):
                 while True:
@@ -140,9 +128,69 @@ class TopicsDataView(HTTPMethodView):
             response.headers["Content-Disposition"] = f"attachment; filename={subsite.name}站点栏目数据导出.xlsx"
             return response
         else:
-            topics = await search_filter.order_by(f"{order}{sort}").values(*values, "parent_id",
-                                                                           creator="creator__username")
+            topics = await search_filter.order_by("sort_num").values(*values, "parent_id",
+                                                                     creator="creator__username")
             topic_total = await search_filter.count()
             self.res_json["rows"] = topics
             self.res_json["total"] = topic_total
             return json(self.res_json, dumps=orjson.dumps)
+
+
+class TopicAddView(HTTPMethodView):
+    """添加栏目视图"""
+
+    def __init__(self):
+        self.res_json = {
+            "status_code": 200,
+            "message": "栏目添加成功"
+        }
+
+    async def get(self, request: Request, subsite_prefix: str):
+        # 登录状态验证
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        await hplus_menu_permission_check(current_user, request.path)
+        # 检查站点是否存在
+        subsite = await subsite_exists_check(subsite_prefix)
+        # 获取所有菜单权限
+        temp_ctx = {
+            "request": request,
+            "subsite": subsite,
+        }
+        return await jinja2_async_render("hplus/admin/subsite/topic/topic_add_form.html", temp_ctx)
+
+    async def post(self, request: Request, subsite_prefix: str):
+        # 登录状态验证
+        current_user_id = await login_check(request)
+        # 用户权限检查
+        current_user = await User.get_or_none(pk=current_user_id)
+        await hplus_menu_permission_check(current_user, request.path)
+        # 检查站点是否存在
+        subsite = await subsite_exists_check(subsite_prefix)
+        # 验证表单
+        success, data = SubSiteAddForm.validate_sanic_form(request)
+        if not success:
+            self.res_json["status_code"] = 406
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["errors"] = data
+            return json(self.res_json)
+        # 验证站点名称是否存在
+        subsite_exists = await SubSite.exists(name=data.name)
+        if subsite_exists:
+            self.res_json["status_code"] = 406
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["errors"] = {"name": "该站点名称已存在"}
+            return json(self.res_json)
+        # 验证站点路径前缀是否存在
+        subsite_exists = await SubSite.exists(prefix_path=data.prefix_path)
+        if subsite_exists:
+            self.res_json["status_code"] = 406
+            self.res_json["message"] = "表单验证失败"
+            self.res_json["errors"] = {"prefix_path": "该站点路径前缀已存在"}
+            return json(self.res_json)
+        # 创建站点
+        create_data = data.dict()
+        create_data.update({"creator": current_user})
+        await SubSite.auto_create(create_data)
+        return json(self.res_json)

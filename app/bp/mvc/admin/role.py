@@ -87,7 +87,7 @@ class RolesDataView(HTTPMethodView):
         current_user_id = await login_check(request)
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
-        # await hplus_menu_permission_check(current_user, request.path)
+        await hplus_menu_permission_check(current_user, request.path)
         success, data = RoleSearchArgs.validate_sanic_args(request)
         if not success:
             self.res_json["status_code"] = 406

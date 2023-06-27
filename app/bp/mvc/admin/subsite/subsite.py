@@ -20,6 +20,7 @@ from app.tools.state_check.permission_check import hplus_menu_permission_check
 from app.verify.args.admin import SubSiteSearchArgs
 from app.verify.form.admin.subsite import *
 from app.tools.data_export import async_data_export_xlsx
+from app.tools.state_check import subsite_exists_check
 
 __all__ = ("SubSiteTableView", "SubSitesDataView", "SubSiteAddView", "SubSiteDelView", "SubSiteModifyView", "SubSiteIndexView",
            "SubSitesCanEnterDataView", "SubSiteIndexWelcomeView")
@@ -355,10 +356,7 @@ class SubSiteIndexView(HTTPMethodView):
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
         # 检查站点是否存在
-        subsite = await SubSite.get_or_none(prefix_path=prefix)
-        if subsite is None:
-            raise NotFound("未找到该站点")
-        print(request.path)
+        subsite = await subsite_exists_check(prefix)
         await hplus_menu_permission_check(current_user, request.path)
         # 获取当前登录用户的菜单权限, 用于控制前端菜单的显示
         menu_permissions = await current_user.auto_get_menu_permissions()
@@ -380,9 +378,7 @@ class SubSiteIndexWelcomeView(HTTPMethodView):
         # 用户权限检查
         current_user = await User.get_or_none(pk=current_user_id)
         # 检查站点是否存在
-        subsite = await SubSite.get_or_none(prefix_path=prefix)
-        if subsite is None:
-            raise NotFound("未找到该站点")
+        subsite = await subsite_exists_check(prefix)
         await hplus_menu_permission_check(current_user, f"/mvc/admin/subsite/{subsite.prefix_path}/index")
         
         temp_ctx = {

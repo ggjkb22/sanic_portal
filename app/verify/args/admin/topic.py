@@ -14,8 +14,6 @@ __all__ = ("TopicSearchArgs",)
 
 class TopicSearchArgs(SanicVerifyBaseModel):
     """栏目信息查询的请求参数验证"""
-    sort: Optional[str] = Field(default=None, description="用于排序的字段")
-    order: Optional[str] = Field(default=None, description="排序方式")
     id: Optional[str] = Field(default=None, description="栏目ID字段的查询关键词")
     name: Optional[str] = Field(default=None, description="栏目名称字段的查询关键词")
     prefix_path: Optional[str] = Field(default=None, description="栏目路径前缀字段的查询关键词")
@@ -29,7 +27,5 @@ class TopicSearchArgs(SanicVerifyBaseModel):
     # 验证器
     # 出于性能考虑， 默认值为None且值也为None时， 默认情况下不会调用validator
     # 需要添加always=True来调用， 且always=True最好和pre=True一起使用
-    _validate_sort = validator("sort", allow_reuse=True, always=True)(sort_validate)
-    _validate_order = validator("order", allow_reuse=True, always=True)(order_validate)
     _validate_dt_order = validator("create_datetime", "modify_datetime", "all_dt_field", allow_reuse=True)(
         dt_range_tuple_asc)

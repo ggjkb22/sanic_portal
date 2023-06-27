@@ -28,8 +28,8 @@ async def validate_password_length(psw: str) -> Tuple[bool, Optional[str]]:
     """
     psw_length = len(psw)
     system_setting = await SystemSetting.auto_get_settings()
-    min_psw_length = system_setting["min_psw_length"]
-    max_psw_length = system_setting["max_psw_length"]
+    min_psw_length = int(system_setting["min_psw_length"])
+    max_psw_length = int(system_setting["max_psw_length"])
     if psw_length < min_psw_length or psw_length > max_psw_length:
         return False, f"密码长度应为{min_psw_length}-{max_psw_length}个字符"
     return True, None
@@ -47,7 +47,7 @@ class UserAddForm(SanicVerifyBaseModel):
     """用户添加表单"""
     username: str = Field(default=..., min_length=3, max_length=20, description="用户名")
     password: str = Field(default=..., description="密码")
-    description: str = Field(default=None, max_length=300, description='备注')
+    description: Optional[str] = Field(default=None, max_length=300, description='备注')
     can_use: bool = Field(default=True, description='是否可用')
     roles: Set[conint(gt=0)] = Field(default=set(), description="所属角色")
 
@@ -63,13 +63,13 @@ class UserDelForm(SanicVerifyBaseModel):
 
 class UserInfoModifyForm(SanicVerifyBaseModel):
     """用户信息修改表单(用户自身使用)"""
-    description: str = Field(default=None, max_length=300, description='备注')
+    description: Optional[str] = Field(default=None, max_length=300, description='备注')
 
 
 class UserInfoAdminModifyForm(SanicVerifyBaseModel):
     """用户信息修改表单(管理员使用)"""
     user_id: int = Field(default=..., gt=0, description="所选的用户ID")
-    description: str = Field(default=None, max_length=300, description='备注')
+    description: Optional[str] = Field(default=None, max_length=300, description='备注')
     can_use: bool = Field(default=True, description='是否可用')
     roles: Set[conint(gt=0)] = Field(default=set(), description="所属角色")
 
