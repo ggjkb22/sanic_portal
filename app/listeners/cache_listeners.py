@@ -2,7 +2,7 @@
 # Date:   2023-4-16
 # Desc:   缓存监听器
 
-import aioredis
+from redis import asyncio as aioredis
 from sanic import Sanic
 from app.conf import get_config
 from app.tools.cache_redis import CacheRedis
