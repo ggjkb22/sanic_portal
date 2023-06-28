@@ -2,7 +2,6 @@
 # Date:   2023-4-4
 # Desc:   Auth表单验证
 
-from typing import Optional, List, Union, Set, Dict
 from pydantic import Field, validator
 from .admin.user import validate_username_regexp
 from app.verify import SanicVerifyBaseModel

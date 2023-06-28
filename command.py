@@ -9,7 +9,7 @@ from pprint import pprint
 from tortoise import Tortoise, run_async
 from tortoise.transactions import in_transaction
 from tortoise.exceptions import IntegrityError
-from tortoise.expressions import F, RawSQL
+from tortoise.expressions import F, RawSQL, Q
 from app.orm.models.auth import *
 from app.orm.models.cms import *
 from app.orm.models.system import SystemSetting
@@ -151,11 +151,8 @@ def testdb():
         from typing import List
         custom_config = get_config()
         await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
-        # res = await SubSite.all().select_related("creator")
-        # pprint(res)
-        a = "初始"
-        b = "原始"
-        await User.filter(id=1).update(description=RawSQL(f"REPLACE(description, '{a}', '{b}')"))
+        u_test = await User.exists(username="qrj", id__lt=100)
+        print(u_test)
 
     run_async(inner())
 

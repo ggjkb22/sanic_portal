@@ -31,6 +31,11 @@ class SubSite(AbstractPKModel, MixinTimeFiled, MixinViewCountFiled):
     # 与栏目的关系
     topics: fields.ReverseRelation["Topic"]
 
+    class Meta:
+        table = "cms_subsite"
+        table_description = "CMS子站数据模型"
+        ordering = ("sort_num", "id")
+
     @property
     def index_menu_permission_code(self):
         """进入本站点管理后台的菜单权限代码"""
@@ -60,11 +65,6 @@ class SubSite(AbstractPKModel, MixinTimeFiled, MixinViewCountFiled):
     def topic_modify_menu_permission_code(self):
         """本站点修改栏目的菜单权限代码"""
         return f"/mvc/admin/{self.prefix_path}/topic/modify"
-
-    class Meta:
-        table = "cms_subsite"
-        table_description = "CMS子站数据模型"
-        ordering = ("sort_num", "id")
 
     @classmethod
     async def auto_create(cls, create_data: Dict[str, str]) -> "SubSite":
@@ -115,12 +115,6 @@ class SubSite(AbstractPKModel, MixinTimeFiled, MixinViewCountFiled):
 
     async def auto_modify(self, data: SubSiteModifyForm):
         """修改站点重要信息"""
-        # 开启SQL输出
-        import logging
-        logging.basicConfig()
-        logging.getLogger('tortoise').setLevel(logging.DEBUG)
-        print(self.name, self.prefix_path)
-        print(data.name, data.prefix_path)
         async with in_transaction() as connection:
             # 修改菜单权限
             mg_name_mus = await MenuPermission.filter(Q(name=f"{self.name}管理", code__contains=self.prefix_path) | Q(code__contains=self.prefix_path))

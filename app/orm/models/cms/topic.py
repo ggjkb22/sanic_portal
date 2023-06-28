@@ -3,12 +3,15 @@
 # Desc:   CMS栏目数据模型
 
 import orjson
+from typing import Dict
 from enum import IntEnum
 from tortoise import fields
 from sanic import Sanic
 from sanic.exceptions import NotFound
+from tortoise.transactions import in_transaction
 from app.orm.models.base import AbstractPKModel, MixinTimeFiled, MixinViewCountFiled
 from app.orm.models.cms.subsite import SubSite
+from app.tools.state_check.subsite_check import subsite_exists_check
 
 
 class Topic(AbstractPKModel, MixinTimeFiled, MixinViewCountFiled):
@@ -22,7 +25,7 @@ class Topic(AbstractPKModel, MixinTimeFiled, MixinViewCountFiled):
         6.parent_topic为空则表示
     """
     name = fields.CharField(max_length=160, null=False, description="栏目名称")
-    prefix_path = fields.CharField(max_length=320, null=False, unique=True, index=True, description="栏目路径前缀")
+    prefix_path = fields.CharField(max_length=320, null=False, index=True, description="栏目路径前缀")
     description = fields.CharField(max_length=500, null=True, description="备注")
     sort_num = fields.IntField(default=1, null=False, description="排序顺序")
     have_external_link = fields.BooleanField(default=False, description="是否有外部链接")
@@ -50,6 +53,17 @@ class Topic(AbstractPKModel, MixinTimeFiled, MixinViewCountFiled):
         table = "cms_topic"
         table_description = "CMS栏目数据模型"
         ordering = ("sort_num", "id")
+        unique_together = (('subsite', 'prefix_path'),)  # 联合唯一(用户ID与角色ID)
+
+    @classmethod
+    async def auto_create(cls, create_data: Dict[str, str], subsite_prefix: str) -> "Topic":
+        """创建站点栏目"""
+        async with in_transaction() as connect:
+            topic = await cls.create(**create_data)
+            # 清空当前站点的栏目缓存
+            cache_redis = Sanic.get_app().ctx.cache_redis
+            await cache_redis.del_cache(f"{subsite_prefix}_all_topic_permissions")
+        return topic
 
     @classmethod
     async def auto_get_all_topic(cls, subsite_prefix: str, return_type: str = "str"):
@@ -58,9 +72,7 @@ class Topic(AbstractPKModel, MixinTimeFiled, MixinViewCountFiled):
         主要用于所有站点数据权限的快速显示
         """
         # 检查站点是否存在
-        subsite = await SubSite.get_or_none(prefix_path=subsite_prefix)
-        if subsite is None:
-            raise NotFound("该站点不存在")
+        subsite = await subsite_exists_check(subsite_prefix)
         cache_redis = Sanic.get_app().ctx.cache_redis
         # 从缓存中读取子站的所有栏目
         topics_cache, set_topics_cache = await cache_redis.auto_cache(f"{subsite_prefix}_all_topic_permissions",

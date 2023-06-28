@@ -10,8 +10,9 @@ from sanic.views import HTTPMethodView
 from sanic.response import ResponseStream
 from tortoise.expressions import Q
 from app.orm.models.auth import User
-from app.orm.models.cms import SubSite, Topic
+from app.orm.models.cms import Topic
 from app.verify.args.admin import TopicSearchArgs
+from app.verify.form.admin.topic import TopicAddForm
 from app.tools.template import jinja2_async_render
 from app.tools.state_check.login_state import login_check
 from app.tools.state_check.permission_check import hplus_menu_permission_check
@@ -108,7 +109,7 @@ class TopicsDataView(HTTPMethodView):
         if not need_filter:
             search_filter = Topic.filter(subsite=subsite).select_related("creator__username")
         else:
-            search_filter = SubSite.filter(subsite=subsite).filter(Q(*q_express, join_type="AND")).select_related(
+            search_filter = Topic.filter(subsite=subsite).filter(Q(*q_express, join_type="AND")).select_related(
                 "creator__username")
         if request.args.get("export") == "xlsx":
             topics = await search_filter.order_by("sort_num").values(*values, creator="creator__username")
@@ -169,28 +170,21 @@ class TopicAddView(HTTPMethodView):
         # 检查站点是否存在
         subsite = await subsite_exists_check(subsite_prefix)
         # 验证表单
-        success, data = SubSiteAddForm.validate_sanic_form(request)
+        success, data = TopicAddForm.validate_sanic_form(request)
         if not success:
             self.res_json["status_code"] = 406
             self.res_json["message"] = "表单验证失败"
             self.res_json["errors"] = data
             return json(self.res_json)
-        # 验证站点名称是否存在
-        subsite_exists = await SubSite.exists(name=data.name)
-        if subsite_exists:
+        # 验证当前站点的该栏目路径前缀是否存在
+        topic_exists = await Topic.filter(subsite=subsite, prefix_path=data.prefix_path).exists()
+        if topic_exists:
             self.res_json["status_code"] = 406
             self.res_json["message"] = "表单验证失败"
-            self.res_json["errors"] = {"name": "该站点名称已存在"}
+            self.res_json["errors"] = {"prefix_path": "当前站点的该栏目路径前缀已存在"}
             return json(self.res_json)
-        # 验证站点路径前缀是否存在
-        subsite_exists = await SubSite.exists(prefix_path=data.prefix_path)
-        if subsite_exists:
-            self.res_json["status_code"] = 406
-            self.res_json["message"] = "表单验证失败"
-            self.res_json["errors"] = {"prefix_path": "该站点路径前缀已存在"}
-            return json(self.res_json)
-        # 创建站点
+        # 创建站点栏目
         create_data = data.dict()
         create_data.update({"creator": current_user})
-        await SubSite.auto_create(create_data)
+        await Topic.auto_create(create_data, subsite_prefix)
         return json(self.res_json)

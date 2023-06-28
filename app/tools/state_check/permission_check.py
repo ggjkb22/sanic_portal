@@ -30,7 +30,8 @@ class PermissionDeniedError(SanicException):
     async def mvc_error_handler(request: Request, exception: SanicException):
         """MVC模式(带有toastr插件)的权限不足异常处理"""
         if request.method == "GET":
-            response = await jinja2_async_render("hplus/admin/layer_iframe_warning.html", {"warn_msg": "当前用户权限不足！"})
+            response = await jinja2_async_render("hplus/admin/layer_iframe_warning.html",
+                                                 {"warn_msg": "当前用户权限不足！"})
         else:
             response = json({"status_code": 403, "message": "当前用户权限不足！"})
         return response
@@ -57,7 +58,7 @@ async def hplus_menu_permission_check(user: User, menu_permission_code: str):
     allow = await menu_permission_check(user, menu_permission_code)
     if not allow:
         raise PermissionDeniedError()
-    
+
 
 async def data_permission_check(user: User, topic: Topic, data_level: TopicDataPermission) -> bool:
     """
@@ -71,6 +72,5 @@ async def data_permission_check(user: User, topic: Topic, data_level: TopicDataP
     # 验证参数类型
     if not isinstance(user, User) or not isinstance(topic, Topic) or not isinstance(data_level, TopicDataPermission):
         return False
-    # 获取用户权限
-    menu_permissions = await user.auto_get_menu_permissions()
-    return menu_permission_code in menu_permissions
+    # 获取用户数据权限
+    # 未完成待补充

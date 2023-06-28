@@ -39,4 +39,3 @@ class SubSiteModifyForm(SanicVerifyBaseModel):
     recycled_delete_days: int = Field(default=30, ge=1, le=90, description="回收站定期清理时间")  # 单位:天
 
     _validate_prefix_regexp = validator("prefix_path", allow_reuse=True)(validate_prefix_regexp)
-

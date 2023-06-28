@@ -52,6 +52,8 @@ admin_bp.add_route(SubSiteIndexWelcomeView.as_view(), "/subsite/<prefix:slug>/we
 # 子站栏目管理
 admin_bp.add_route(TopicTableView.as_view(), "/<subsite_prefix:slug>/topic/table", name="subsite_topic_table")
 admin_bp.add_route(TopicsDataView.as_view(), "/<subsite_prefix:slug>/topic/data", name="subsite_topic_data")
+admin_bp.add_route(TopicAddView.as_view(), "/<subsite_prefix:slug>/topic/add", name="subsite_topic_add")
+
 
 # 系统设置
 admin_bp.add_route(SystemAuthSettingsView.as_view(), "/system/auth/modify", name="system_auth_modify")

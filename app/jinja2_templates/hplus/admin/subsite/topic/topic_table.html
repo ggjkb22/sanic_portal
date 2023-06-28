@@ -90,7 +90,7 @@
                     <div class="ibox-content">
                         <div class="btn-group-sm" id="TopicTableToolbar" role="group">
                             <a class="btn btn-success" onclick="topicAddFrame()"><i class="fa fa-plus"></i>新增</a>
-                            <a class="btn btn-primary" onclick="subsiteEditForm()"><i class="fa fa-edit"></i>编辑</a>
+                            <a class="btn btn-primary" onclick="topicEditForm()"><i class="fa fa-edit"></i>编辑</a>
                             <a class="btn btn-danger" onclick="subsiteDelConfirm()"><i class="fa fa-remove"></i>删除</a>
                             <a class="btn btn-warning" onclick="dataExport()"><i class="fa fa-download"></i>导出</a>
                         </div>
@@ -330,7 +330,7 @@
         var topicAddFrame = function () {
             var lo = window.parent.layer.open({
                 type: 2,
-                title: "{{ subsite.name }}站点添加栏目",
+                title: "{{ subsite.name }}站点栏目添加",
                 closeBtn: 1,
                 shadeClose: false,
                 shade: 0.3,
@@ -344,8 +344,8 @@
                 }
             });
         };
-        // 编辑站点(上方按钮)
-        var subsiteEditForm = function () {
+        // 编辑栏目(上方按钮)
+        var topicEditForm = function () {
             var select_rows = $('#TopicTable').bootstrapTable("getSelections");
             var select_rows_length = select_rows.length;
             if (select_rows_length <= 0) {
@@ -353,7 +353,7 @@
             } else {
                 var lo = window.parent.layer.open({
                     type: 2,
-                    title: "编辑站点",
+                    title: "编辑栏目",
                     closeBtn: 1,
                     shadeClose: false,
                     shade: 0.3,
@@ -365,7 +365,7 @@
             }
             ;
         };
-        // 删除站点(上方按钮)
+        // 删除栏目(上方按钮)
         var subsiteDelConfirm = function () {
             var select_rows = $('#TopicTable').bootstrapTable("getSelections");
             var select_rows_length = select_rows.length;
@@ -392,7 +392,7 @@
                                 var code = res.status_code
                                 if (code === 200) {
                                     refreshTab();
-                                    parent.toastr.success("站点删除成功");
+                                    parent.toastr.success("栏目删除成功");
                                 } else if (code === 403) {
                                     window.parent.toastr.warning(res.message)
                                 } else if (code === 406) {
@@ -476,7 +476,7 @@
                 export: 'xlsx'
             };
             var params = $.param(temp)
-            window.open('{{ request.url_for("admin.subsite_data") }}?' + params)
+            window.open('{{ request.url_for("admin.subsite_topic_data") }}?' + params)
         };
     </script>
 {% endblock body_end_js %}
