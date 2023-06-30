@@ -18,7 +18,3 @@ def register_listener(app: Sanic):
 
     # 注册arq的redis连接池
     register_arq(app)
-
-
-
-    

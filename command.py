@@ -15,6 +15,7 @@ from app.orm.models.cms import *
 from app.orm.models.system import SystemSetting
 from app.conf import get_config
 
+from redis.commands.search import AsyncSearch
 
 # 开启SQL输出
 # import logging
