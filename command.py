@@ -5,6 +5,7 @@
 import os
 import click
 import asyncio
+import platform
 from pprint import pprint
 from tortoise import Tortoise, run_async
 from tortoise.transactions import in_transaction
@@ -32,6 +33,13 @@ def cli():
 @cli.command()
 def init_db():
     """初始化数据库"""
+    system = platform.system()
+    if system == "Windows":
+        os.system("del pyproject.toml")
+        os.system("rmdir /s /q migrations")
+    else:
+        os.system("rm -rf pyproject.toml")
+        os.system("rm -rf migrations")
     os.system("aerich init -t aerich_orm.TORTOISE_ORM_CONF")
     os.system("aerich init-db")
 
@@ -148,12 +156,12 @@ def testdb():
     """ORM测试"""
 
     async def inner():
-        from tortoise.contrib.pydantic.creator import pydantic_model_creator, pydantic_queryset_creator
-        from typing import List
+        import json, orjson, ujson
         custom_config = get_config()
         await Tortoise.init(config=custom_config.CUSTOM_TORTOISE_ORM_CFG)
-        u_test = await User.exists(username="qrj", id__lt=100)
-        print(u_test)
+        user = await User.get(pk=1)
+        us = (await user.all().values())[0]
+        print(orjson.dumps(us).decode())
 
     run_async(inner())
 

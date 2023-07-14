@@ -4,12 +4,11 @@
 
 
 import ujson
+import orjson
 from sanic import Sanic
 from typing import Union, Dict
 from tortoise import fields, Model
-from tortoise.transactions import in_transaction
 from app.orm.models.base import AbstractPKModel
-from app.orm.utils import t_instance_serialize
 from app.conf import get_config
 from app.conf import LoginFieldLockPolicy
 
@@ -47,23 +46,22 @@ class SystemSetting(AbstractPKModel):
         """
         setting = await cls.first()
         if setting is None:
-            async with in_transaction() as connection:
-                setting = await cls.create()
+            setting = await cls.create()
         if serialize:
-            setting = await t_instance_serialize(cls, setting, name="system_get_or_init_settings_sql")
+            setting = (await setting.all().values())[0]
         return setting
 
     @classmethod
     async def update_settings(cls, **kwargs) -> Model:
         """更新sql中的系统配置信息,并将配置存入缓存中"""
         setting = await cls.get_or_init_settings_sql(serialize=False)
-        async with in_transaction() as connection:
-            setting = await setting.update_from_dict(kwargs)
-            await setting.save()
+        setting = setting.update_from_dict(kwargs)
+        await setting.save()
         cache_redis = Sanic.get_app().ctx.cache_redis
         _, set_settings_cache = await cache_redis.auto_cache(custom_config.CUSTOM_APP_SETTINGS_KEY,
                                                              return_type="dict")
-        setting_json = await t_instance_serialize(cls, setting, name="system_update_settings", return_type="json")
+        setting = (await setting.all().values())[0]
+        setting_json = orjson.dumps(setting).decode()
         await set_settings_cache(setting_json)
         return setting
 
@@ -78,7 +76,7 @@ class SystemSetting(AbstractPKModel):
                                                                           return_type="dict")
         if settings_cache is None:
             setting = await cls.get_or_init_settings_sql()
-            setting_json = ujson.dumps(setting)
+            setting_json = orjson.dumps(setting).decode()
             await set_settings_cache(setting_json)
             settings_cache, _ = await cache_redis.auto_cache(custom_config.CUSTOM_APP_SETTINGS_KEY, return_type="dict")
         return settings_cache
